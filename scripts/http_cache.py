@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -158,7 +159,9 @@ class RateLimitedClient:
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
                 wait = float(retry_after) if retry_after and retry_after.isdigit() else 2 ** attempt
                 self.sleeper(min(wait, 30.0))
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError):
+                # A server that stops answering part-way raises socket.timeout, which
+                # before Python 3.10 is not a TimeoutError and must be named itself.
                 if attempt + 1 >= self.max_attempts:
                     raise
                 self.sleeper(min(2 ** attempt, 30.0))

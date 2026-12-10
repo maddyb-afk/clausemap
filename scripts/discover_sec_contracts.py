@@ -330,8 +330,15 @@ def search_hits(query: str, start_date: str, end_date: str, client: SecClient, p
             "startdt": start_date,
             "enddt": end_date,
         })
-        body, _ = client.get(f"{SEARCH_URL}?{params}")
-        payload = json.loads(body.decode("utf-8"))
+        try:
+            body, _ = client.get(f"{SEARCH_URL}?{params}")
+            payload = json.loads(body.decode("utf-8"))
+        except (OSError, ValueError) as exc:
+            # The search service is sometimes slow or briefly down. The request has
+            # already been retried; give up on this query only, not on the whole
+            # agreement type, and let a later run pick it up.
+            print(f"skip search {query} (page {page + 1}): {type(exc).__name__}: {exc}", file=sys.stderr)
+            return
         hits = payload.get("hits", {}).get("hits", [])
         if not hits:
             break

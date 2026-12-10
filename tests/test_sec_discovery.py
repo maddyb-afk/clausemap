@@ -310,6 +310,26 @@ class SecDiscoveryTests(unittest.TestCase):
                 self.assertEqual(requested, [])  # already at target: nothing is requested again
                 self.assertEqual(len(discover_sec_contracts.read_candidates(output)), 2)
 
+    def test_a_failed_search_page_ends_that_query_not_the_whole_search(self):
+        import socket
+
+        class FlakyClient:
+            def __init__(self):
+                self.requests = []
+
+            def get(self, url):
+                self.requests.append(url)
+                if "first" in url:
+                    raise socket.timeout("The read operation timed out")
+                return json.dumps({"hits": {"hits": [{"_id": "a:b"}]}}).encode(), url
+
+        client = FlakyClient()
+        with mock.patch("builtins.print"):
+            self.assertEqual(list(discover_sec_contracts.search_hits("first", "2020-01-01", "2020-12-31", client, 3)), [])
+        self.assertEqual(len(client.requests), 1)  # no further pages of the failed query
+        hits = list(discover_sec_contracts.search_hits("second", "2020-01-01", "2020-12-31", client, 3))
+        self.assertEqual(hits, [{"_id": "a:b"}])
+
     def test_a_target_law_is_matched_as_a_whole_word(self):
         india = {"id": "india", "search_phrases": ['"laws of India"'], "accept": ["india"]}
         governed = "This Agreement shall be governed by and construed in accordance with the laws of the State of {}."

@@ -27,6 +27,38 @@ class HttpCacheTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 cache.load(url)
 
+    def test_a_read_timeout_is_retried_with_a_pause(self):
+        import socket
+
+        class Response:
+            headers = mock.Mock(get_content_type=lambda: "text/html")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self, size):
+                return b"agreement text"
+
+            def geturl(self):
+                return "https://example.com/a"
+
+        pauses = []
+        client = RateLimitedClient("ClauseMap test", delay=0, timeout=5, sleeper=pauses.append)
+        with mock.patch("urllib.request.urlopen", side_effect=[socket.timeout("The read operation timed out"), Response()]) as urlopen:
+            response = client.get("https://example.com/a")
+        self.assertEqual(response.body, b"agreement text")
+        self.assertEqual(urlopen.call_count, 2)
+        self.assertEqual(pauses, [1])
+
+        # After the last attempt the timeout is reported, not swallowed.
+        client = RateLimitedClient("ClauseMap test", delay=0, timeout=5, max_attempts=2, sleeper=pauses.append)
+        with mock.patch("urllib.request.urlopen", side_effect=socket.timeout("timed out")):
+            with self.assertRaises(socket.timeout):
+                client.get("https://example.com/a")
+
     def test_offline_client_serves_the_cache_and_never_uses_the_network(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = VerifiedDownloadCache(Path(directory))
