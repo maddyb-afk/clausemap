@@ -6,8 +6,8 @@ Machine classifications are provisional and not lawyer-validated.
 
 ## Summary
 
-- Registry records: 969
-- Local documents: 958
+- Registry records: 978
+- Local documents: 967
 - Recorded failures: 11
 - Not attempted: 0
 
@@ -46,6 +46,15 @@ Machine classifications are provisional and not lawyer-validated.
 | `cm-efb8af570075e14a` | User Agreement | `online_service_terms` | `canonical_web` | `success` | [source](https://redditinc.com/policies/user-agreement) |
 | `cm-854d4b95d0b06d0d` | User Terms of Service | `online_service_terms` | `canonical_web` | `success` | [source](https://slack.com/terms-of-service/user) |
 | `cm-c0568eeccab03108` | Zendesk Customer Agreement | `online_service_terms` | `canonical_web` | `success` | [source](https://www.zendesk.com/company/agreements-and-terms/zendesk-customer-agreement/) |
+| `cm-6304b126650a3c50` | Conditions of listing for issuers seeking listing on SME Exchange - Model SME Equity Listing Agreement (SEBI circular, May 17, 2010) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/1288155506095.pdf) |
+| `cm-96954c0b55c8ac4f` | Listing Agreement for Indian Depository Receipts (IDRs) (SEBI circular, Apr 03, 2006) | `regulator_standard_agreement` | `regulator_web` | `success` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/1301644788322.pdf) |
+| `cm-c935cc697df55b96` | Listing Agreement for Securitized Debt Instruments (SEBI circular, Mar 16, 2011) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/1300794690530.pdf) |
+| `cm-bac9b50486b642f3` | Model Listing Agreement for listing of Debt Securities (SEBI circular, Nov 01, 2004) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/1293190540595.pdf) |
+| `cm-58912bd5ac6b8c54` | Model Listing Agreement for listing of Indian Depository Receipts (IDRs) (SEBI circular, Jun 16, 2009) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/1289884711040.pdf) |
+| `cm-69008ff46ea27d41` | Model Tripartite Agreement between the Issuer Company, Existing Share Transfer Agent and New Share Transfer Agent as per Regulation 7(4) of SEBI (LODR) Regulation, 2015 (SEBI circular, May 25, 2023) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/may-2023/1685019568224.pdf) |
+| `cm-34e231e851ece26c` | Simplification of demat account opening process (SEBI circular, Dec 04, 2013) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/commondocs/may-2019/rightsandobligationsciranndec2013_p.pdf) |
+| `cm-865d71f7c8821589` | Simplified Listing Agreement for Debt Securities (SEBI circular, May 11, 2009) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/1289899445455.pdf) |
+| `cm-aed061ac867f58ef` | Simplified Listing Agreement for Debt Securities - As Amended till January 07, 2010 (SEBI circular, Jan 07, 2010) | `regulator_standard_agreement` | `regulator_web` | `success_needs_structure_review` | [source](https://www.sebi.gov.in/sebi_data/attachdocs/1288602869837.pdf) |
 | `cm-7f9b981d441bed9f` | (裕汉光电子科技(上海)有限公司) TRADEMARK LICENSE AGREEMENT CONTENTS Clause Page 1 | `brand_content_license` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1158114/000110465922100456/tm2225831d1_ex10-1.htm) |
 | `cm-aa3059ddf252c7bd` | 01 PER SHARE AMENDED AND RESTATED SALES AGENCY AGREEMENT November 5, 2019 Sandler O’Neill & Partners, L | `marketing_promotion` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1631569/000110465919060133/a19-21661_3ex10d1.htm) |
 | `cm-1844dcccf2b92edc` | 01 PER SHARE SALES AGENCY AGREEMENT August 31, 2018 Sandler O’Neill & Partners, L | `marketing_promotion` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1301236/000119312518265149/d612953dex1051.htm) |

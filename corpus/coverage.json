@@ -1,8 +1,8 @@
 {
   "categories": {
     "assignment": {
-      "candidate_documents": 843,
-      "candidate_spans": 3174
+      "candidate_documents": 845,
+      "candidate_spans": 3176
     },
     "confidentiality": {
       "candidate_documents": 721,
@@ -13,16 +13,16 @@
       "candidate_spans": 1221
     },
     "disclaimers": {
-      "candidate_documents": 519,
-      "candidate_spans": 1011
+      "candidate_documents": 527,
+      "candidate_spans": 1028
     },
     "dispute_resolution": {
-      "candidate_documents": 718,
-      "candidate_spans": 2118
+      "candidate_documents": 723,
+      "candidate_spans": 2124
     },
     "fees_payment": {
-      "candidate_documents": 889,
-      "candidate_spans": 6430
+      "candidate_documents": 897,
+      "candidate_spans": 6458
     },
     "force_majeure": {
       "candidate_documents": 530,
@@ -33,8 +33,8 @@
       "candidate_spans": 1491
     },
     "indemnification": {
-      "candidate_documents": 782,
-      "candidate_spans": 2938
+      "candidate_documents": 783,
+      "candidate_spans": 2939
     },
     "ip_ownership": {
       "candidate_documents": 264,
@@ -49,12 +49,12 @@
       "candidate_spans": 1371
     },
     "modification_amendment": {
-      "candidate_documents": 742,
-      "candidate_spans": 3111
+      "candidate_documents": 745,
+      "candidate_spans": 3116
     },
     "parties": {
-      "candidate_documents": 576,
-      "candidate_spans": 1053
+      "candidate_documents": 577,
+      "candidate_spans": 1054
     },
     "renewal": {
       "candidate_documents": 202,
@@ -65,8 +65,8 @@
       "candidate_spans": 5311
     },
     "termination": {
-      "candidate_documents": 910,
-      "candidate_spans": 7768
+      "candidate_documents": 913,
+      "candidate_spans": 7771
     },
     "warranties": {
       "candidate_documents": 796,
@@ -74,11 +74,11 @@
     }
   },
   "classification_status": "machine_candidate_unvalidated",
-  "documents_indexed": 958,
+  "documents_indexed": 967,
   "documents_missing_locally": 0,
   "extraction_pipeline_version": "clausemap-canonical-v1",
   "search_cue_version": "1.0.0",
-  "spans_indexed": 50129,
+  "spans_indexed": 50667,
   "taxonomy_version": "1.0.0",
   "warning": "Counts are deterministic search candidates, not lawyer-validated clause classifications."
 }

@@ -10,6 +10,7 @@
     "logistics_operations": 33,
     "marketing_promotion": 95,
     "online_service_terms": 31,
+    "regulator_standard_agreement": 9,
     "saas_cloud_data": 31,
     "sales_distribution": 58,
     "services": 132,
@@ -18,8 +19,8 @@
   },
   "category_candidate_coverage": {
     "assignment": {
-      "candidate_documents": 843,
-      "candidate_spans": 3174
+      "candidate_documents": 845,
+      "candidate_spans": 3176
     },
     "confidentiality": {
       "candidate_documents": 721,
@@ -30,16 +31,16 @@
       "candidate_spans": 1221
     },
     "disclaimers": {
-      "candidate_documents": 519,
-      "candidate_spans": 1011
+      "candidate_documents": 527,
+      "candidate_spans": 1028
     },
     "dispute_resolution": {
-      "candidate_documents": 718,
-      "candidate_spans": 2118
+      "candidate_documents": 723,
+      "candidate_spans": 2124
     },
     "fees_payment": {
-      "candidate_documents": 889,
-      "candidate_spans": 6430
+      "candidate_documents": 897,
+      "candidate_spans": 6458
     },
     "force_majeure": {
       "candidate_documents": 530,
@@ -50,8 +51,8 @@
       "candidate_spans": 1491
     },
     "indemnification": {
-      "candidate_documents": 782,
-      "candidate_spans": 2938
+      "candidate_documents": 783,
+      "candidate_spans": 2939
     },
     "ip_ownership": {
       "candidate_documents": 264,
@@ -66,12 +67,12 @@
       "candidate_spans": 1371
     },
     "modification_amendment": {
-      "candidate_documents": 742,
-      "candidate_spans": 3111
+      "candidate_documents": 745,
+      "candidate_spans": 3116
     },
     "parties": {
-      "candidate_documents": 576,
-      "candidate_spans": 1053
+      "candidate_documents": 577,
+      "candidate_spans": 1054
     },
     "renewal": {
       "candidate_documents": 202,
@@ -82,8 +83,8 @@
       "candidate_spans": 5311
     },
     "termination": {
-      "candidate_documents": 910,
-      "candidate_spans": 7768
+      "candidate_documents": 913,
+      "candidate_spans": 7771
     },
     "warranties": {
       "candidate_documents": 796,
@@ -92,12 +93,13 @@
   },
   "classification_status": "machine_audit_unvalidated",
   "completeness_status_counts": {
-    "appears_complete_unverified": 593,
+    "appears_complete_unverified": 602,
     "partially_redacted": 365
   },
   "document_nature_counts": {
     "amendment_or_supplement_candidate": 11,
     "executed_agreement_candidate": 537,
+    "regulator_standard_form": 9,
     "sec_filing_exhibit_unclassified": 335,
     "standard_online_terms": 31,
     "template_or_model_form_candidate": 44
@@ -105,6 +107,7 @@
   "duplicate_documents": 39,
   "execution_status_counts": {
     "appears_executed_unverified": 545,
+    "not_applicable_standard_form": 9,
     "not_applicable_standard_terms": 31,
     "possible_template_or_model_form": 44,
     "unknown": 338
@@ -113,10 +116,10 @@
   "generated_on": "2026-12-10",
   "integrity": {
     "all_local_ids_unique": true,
-    "unique_collected_document_ids": 958
+    "unique_collected_document_ids": 967
   },
-  "local_documents": 958,
-  "local_provenance_clusters": 919,
+  "local_documents": 967,
+  "local_provenance_clusters": 928,
   "potential_overall_gate": {
     "machine_potentially_eligible_clusters": 508,
     "machine_potentially_eligible_documents": 508,
@@ -125,7 +128,7 @@
     "threshold_status": "not_human_validated",
     "warning": "Potential eligibility does not establish execution, completeness for any clause category, or independent provenance."
   },
-  "registry_records": 969,
+  "registry_records": 978,
   "review_queue": [
     {
       "audit_flags": [
@@ -399,6 +402,95 @@
       "document_id": "cm-b9e66c88fba45e54",
       "document_nature": "standard_online_terms",
       "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-6304b126650a3c50",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Conditions of listing for issuers seeking listing on SME Exchange - Model SME Equity Listing Agreement (SEBI circular, May 17, 2010)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-96954c0b55c8ac4f",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Listing Agreement for Indian Depository Receipts (IDRs) (SEBI circular, Apr 03, 2006)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-c935cc697df55b96",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Listing Agreement for Securitized Debt Instruments (SEBI circular, Mar 16, 2011)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-bac9b50486b642f3",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Model Listing Agreement for listing of Debt Securities (SEBI circular, Nov 01, 2004)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-58912bd5ac6b8c54",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Model Listing Agreement for listing of Indian Depository Receipts (IDRs) (SEBI circular, Jun 16, 2009)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-69008ff46ea27d41",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Model Tripartite Agreement between the Issuer Company, Existing Share Transfer Agent and New Share Transfer Agent as per Regulation 7(4) of SEBI (LODR) Regulation, 2015 (SEBI circular, May 25, 2023)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-34e231e851ece26c",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Simplification of demat account opening process (SEBI circular, Dec 04, 2013)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-865d71f7c8821589",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Simplified Listing Agreement for Debt Securities (SEBI circular, May 11, 2009)"
+    },
+    {
+      "audit_flags": [
+        "governing_law_implied_by_source",
+        "no_structured_markdown_headings",
+        "regulator_standard_form"
+      ],
+      "document_id": "cm-aed061ac867f58ef",
+      "document_nature": "regulator_standard_form",
+      "document_title": "Simplified Listing Agreement for Debt Securities - As Amended till January 07, 2010 (SEBI circular, Jan 07, 2010)"
     },
     {
       "audit_flags": [
@@ -879,6 +971,7 @@
     },
     {
       "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
         "no_structured_markdown_headings",
         "parties_machine_extracted_unvalidated",
         "possible_template_or_model_form",
@@ -976,6 +1069,7 @@
     },
     {
       "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
         "no_structured_markdown_headings",
         "parties_machine_extracted_unvalidated",
         "sec_filing_exhibit"
@@ -1631,6 +1725,7 @@
     },
     {
       "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
         "no_structured_markdown_headings",
         "parties_machine_extracted_unvalidated",
         "redacted_or_omitted_text",
@@ -4822,6 +4917,7 @@
     },
     {
       "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
         "no_structured_markdown_headings",
         "sec_filing_exhibit"
       ],
@@ -8363,6 +8459,7 @@
     },
     {
       "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
         "no_structured_markdown_headings",
         "sec_filing_exhibit"
       ],
@@ -9353,6 +9450,7 @@
     },
     {
       "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
         "no_structured_markdown_headings",
         "possible_template_or_model_form",
         "sec_filing_exhibit"
@@ -10262,6 +10360,7 @@
   "schema_version": "1.0.0",
   "source_kind_counts": {
     "canonical_web": 31,
+    "regulator_web": 9,
     "sec_edgar": 927
   },
   "warning": "All classifications, clusters, and category counts are provisional until reviewed by a lawyer."
