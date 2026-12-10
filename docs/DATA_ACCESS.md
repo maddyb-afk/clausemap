@@ -26,8 +26,9 @@ before trying again.
 In practice the run is far below the ceiling. Measured during the second
 2026-12-10 run, three processes made between one and three requests a second,
 because each waits for the SEC's answer before sending the next; around the opening
-of the US market the SEC answered so slowly that this fell below one request every
-five seconds.
+of the US market the SEC answered so slowly that this fell below one request every five seconds. The
+second run downloaded about 8 GB in one evening; check any data allowance before a
+run of that size.
 
 The 2026-12-10 run made its requests in about 70 minutes, recorded 23 skipped filings
 (gateway errors, one timeout and three exhibits over the 10 MB safety limit) and no
@@ -125,8 +126,10 @@ It is installed in this copy; a new copy of the repository needs it installed ag
 cp scripts/hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 ```
 
-To publish, make a separate copy of the repository, remove those 31 files from
-every version in that copy, and push the copy. This was rehearsed on 2026-12-10 on
+To publish, run `scripts/make_public_copy.sh DESTINATION` and push from the copy it
+makes. It copies main and the tags, removes every agreement text that is not an SEC
+exhibit from every version of the copy, checks that none is left, and installs the
+guard there. This was rehearsed on 2026-12-10 on
 a scratch copy: all three versions and both branches came out identical apart from
 the 31 texts, with authors, dates and messages unchanged. The original is never
 rewritten.
