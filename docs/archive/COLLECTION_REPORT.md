@@ -6,8 +6,8 @@ Machine classifications are provisional and not lawyer-validated.
 
 ## Summary
 
-- Registry records: 978
-- Local documents: 967
+- Registry records: 976
+- Local documents: 965
 - Recorded failures: 11
 - Not attempted: 0
 
@@ -623,10 +623,8 @@ Machine classifications are provisional and not lawyer-validated.
 | `cm-12d122ee527db369` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1753347/000149315225028010/ex10-11.htm) |
 | `cm-1711a976a5734ab9` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1731289/000119312522232754/d366604dex103.htm) |
 | `cm-3c2cab8279bffcc8` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1486957/000148695722000035/exhibit102_93022x10q.htm) |
-| `cm-46eb53573af63147` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1333274/000119312526444106/d159472dex992.htm) |
 | `cm-5922ff966a699e97` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/75208/000149315221018876/ex10-1.htm) |
 | `cm-667958d14a5e0921` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1670869/000166357718000308/ex10_32.htm) |
-| `cm-9d1e57370de2fd0b` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1296205/000129620518000046/investorconferenceslides.htm) |
 | `cm-b8d9aa7556d0e245` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/1337013/000162828023016802/infu-20230331xexx10111.htm) |
 | `cm-ca4a495384a656e0` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/38723/000003872325000082/exhibit101.htm) |
 | `cm-f2fff06bb5a245fa` | Non-Disclosure Agreement | `confidentiality_agreement` | `sec_edgar` | `success_needs_structure_review` | [source](https://www.sec.gov/Archives/edgar/data/320187/000032018718000142/nke-5312018xexhibit1017.htm) |
