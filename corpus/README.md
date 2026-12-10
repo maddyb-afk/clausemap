@@ -1,11 +1,13 @@
 # Corpus
 
 `categories.json` defines what is searched for: 13 kinds of agreement filed with the
-SEC, plus published online terms, each with its search phrases, the titles that count
-as that kind of agreement, and its practice area.
+SEC, published online terms, and the standard agreements SEBI (India) prescribes, each
+with its search phrases, the titles that count as that kind of agreement, and its
+practice area. It also lists the governing laws the SEC search can target.
 
 `sec_candidates.csv` lists every SEC exhibit the search found, whether it was
-selected or rejected, and the reason for each rejection. `source_registry.csv` is the
+selected or rejected, and the reason for each rejection. `sebi_candidates.csv` does
+the same for SEBI circulars. `source_registry.csv` is the
 reproducible list of sources to collect. `sources.csv` records the latest collection
 attempt, including failures. `manifest.csv` is the richer ClauseMap inventory (type,
 practice area, governing law, execution status, duplicates). `coverage.json` reports
@@ -32,6 +34,20 @@ python scripts/build_corpus_manifest.py
 python scripts/validate_manifest.py
 clausemap build
 ```
+
+## SEBI (India)
+
+SEBI needs no identity and takes about two minutes:
+
+```
+python scripts/discover_sebi_agreements.py
+python scripts/build_registry.py --per-category 200
+python scripts/collect.py --source-kind regulator_web --delay 1
+```
+
+The texts land in `documents/` but are not kept in Git (see the reuse terms in
+`docs/DATA_ACCESS.md`). A fresh copy of the repository builds its index without them
+until the last command above is run.
 
 ## The agreement text
 

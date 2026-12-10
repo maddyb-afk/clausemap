@@ -59,10 +59,41 @@ used. Both discovery and collection share the same implementation. The default
 0.25-second SEC delay remains a conservative four-request-per-second configured pace,
 excluding network time.
 
-## Rights note
+## SEBI (India) policy check
 
-The SEC FAQ states that public filing content is free to access and reuse. ClauseMap
-nonetheless keeps complete third-party agreement text as local working data because
-filed exhibits may contain third-party drafting and because a conservative public
-repository does not need to bulk-republish source texts. This is a release policy,
-not a legal conclusion about any particular document.
+- **Policy checked:** 2026-12-10
+- **Robots file:** https://www.sebi.gov.in/robots.txt (allows everything except the
+  site's script and style folders)
+- **Website policy:** https://www.sebi.gov.in/website-policy.html
+
+SEBI is not an Indian EDGAR. Companies do not file their contracts with it, so its
+website holds prospectuses, orders and circulars, not agreements. The exception is
+the small set of standard agreements SEBI itself prescribes, each published as an
+annexure to a circular. `scripts/discover_sebi_agreements.py` finds those through
+the site's own title search of circulars, with a generic client name, one request a
+second, and no personal identity. The 2026-12-10 run considered 87 circulars and
+kept 9.
+
+**Deliberately not collected.** Under SEBI's issue rules a company going public
+must let investors inspect its material contracts online. Those contracts (offer,
+registrar, escrow, underwriting and shareholders' agreements, among others) sit on
+each company's own website, usually only while the offer is open, behind a
+click-through disclaimer. The disclaimer checked on 2026-12-10 limited the material
+to residents of India, for the visitor's own use, and forbade copying or
+redistribution. The files can be reached without clicking through, but collecting
+them would mean accepting those terms on someone's behalf and then acting against
+them. ClauseMap does not do this.
+
+## Reuse terms by source
+
+What each source says about reuse, as checked on the dates above. This is a record
+of the publishers' stated terms, not a legal conclusion about any document.
+
+| Source | Publisher's stated terms | In the repository? |
+|---|---|---|
+| SEC EDGAR exhibits | The SEC's webmaster FAQ says public filing content is free to access and reuse. The SEC does not own the agreements; their authors do. Filed agreements have been republished for years by commercial databases and by open research datasets, one of which states that it makes no representation about the status of the underlying contracts. | Yes, with source URL and filing identifiers for every document |
+| Published online terms (31) | Each is a company's own web page under that company's copyright. No reuse licence was checked page by page. | Yes at present; the least clear of the three to republish |
+| SEBI standard agreements (9) | SEBI's website policy allows its material to be reproduced free of charge after asking permission by email, accurately and with the source acknowledged. | No. Kept on the local computer only, until permission is asked for and given |
+
+Whether a public copy of this repository should carry the full agreement texts is
+the maintainer's decision. Nothing has been published: the repository has no remote.

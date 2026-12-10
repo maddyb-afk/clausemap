@@ -14,10 +14,21 @@ Last updated: 2026-12-10
 - The corpus is uneven. Confidentiality agreements (15), energy and construction
   agreements (32) and logistics agreements (33) are thin, because few such exhibits
   filed with the SEC are complete agreements of that type. Almost all agreements
-  come from US public-company filings; governing law is extracted for 78% of
-  documents and about one in seven of those names a non-US jurisdiction. There are
-  no agreements sourced from Indian, UK, Australian, Singapore or Hong Kong
-  registries.
+  come from US public-company filings; governing law is recorded for 79% of
+  documents and about one in seven of those names a non-US jurisdiction.
+- Coverage outside the United States is thin. The only non-US source is SEBI, and
+  it supplies 9 standard agreements written by the regulator for India's securities
+  market, not contracts negotiated between companies. Among SEC exhibits one names
+  Indian law and one Australian. There are no agreements from UK, Australian,
+  Singapore or Hong Kong registries. A search of SEC filings by governing law is
+  written but has not been run.
+- No comparable public source of negotiated Indian contracts was found that can be
+  collected on fair terms. SEBI does not hold them; companies going public post them
+  on their own websites behind a disclaimer that forbids copying (see
+  `docs/DATA_ACCESS.md`).
+- Agreements published as PDF are read from the PDF's text layer. Words the PDF
+  itself splits ("agre ement") stay split, tables and signature blocks become loose
+  lines, and a scanned PDF cannot be read at all, since there is no OCR.
 - About 4 in 10 SEC exhibits are partly redacted, so commercial terms such as prices
   and caps are often missing from otherwise complete clauses.
 - The 30-executed-agreement/15-independent-cluster gate has not been established.

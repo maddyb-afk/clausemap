@@ -9,10 +9,24 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 
 - A versioned, extensible taxonomy of 18 baseline commercial clause categories, with
   neutral definitions and boundary guidance (`taxonomy/clause-categories.v1.json`).
-- A source registry of 969 public-source records (`corpus/manifest.csv`): 958 documents
-  collected (927 SEC EDGAR exhibits and 31 standard online terms), 11 collection
-  failures recorded, and no records left unattempted.
-- The 958 collected documents ship in `corpus/documents/`, with source URL, filing
+- A source registry of 978 public-source records (`corpus/manifest.csv`): 967 documents
+  collected (927 SEC EDGAR exhibits, 31 standard online terms and 9 SEBI standard
+  agreements), 11 collection failures recorded, and no records left unattempted.
+- SEBI's website was searched for agreements the regulator publishes itself
+  (`scripts/discover_sebi_agreements.py`). Of 87 circulars whose titles matched, 9 set
+  out a whole agreement (seven listing agreements, a share-transfer-agent tripartite
+  agreement, and the depository rights-and-obligations terms); the other 78 are
+  recorded with the reason for rejection in `corpus/sebi_candidates.csv` (52
+  amendments, 14 circulars about an agreement, 6 with no readable agreement attached,
+  6 other). SEBI does not hold companies' own contracts, and none was collected.
+- PDF sources are read by `scripts/clean_pdf.py`: page numbers, running headers and
+  mis-decoded letterheads are removed, wrapped lines are rejoined into paragraphs,
+  and a regulator's covering circular is dropped so the document starts at the
+  agreement. A scanned PDF with no text layer is refused; there is no OCR.
+- 958 collected documents ship in `corpus/documents/`; the 9 SEBI texts are kept
+  locally only (SEBI's website policy asks for permission before reproduction) and
+  are re-fetched with `scripts/collect.py --source-kind regulator_web`. Every
+  document has its source URL, filing
   metadata and SHA-256 hashes recorded in the manifest. Manifest validation passes:
   every document's recorded hash matches its verified raw download where one is cached.
 - The SEC search found 1,523 candidate exhibits across 13 agreement types
@@ -29,12 +43,20 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   no text and 133 stored documents were missing more than 10% of theirs).
 - `scripts/collect.py --offline` rebuilds documents from the verified download cache
   without contacting the network.
-- Every collected document carries a practice area (903 commercial, 55 corporate) and
-  a machine-assigned agreement type taken from the first title the document states.
-- A governing-law phrase is machine-extracted for 749 of the 958 documents (78%).
-  About 105 of those name a jurisdiction outside the United States, most often
-  England and Wales, Canada, Hong Kong and Singapore. These values are unvalidated.
-- `clausemap build` produces a deterministic local index of 50,129 heading-aware source
+- Every collected document carries a practice area (903 commercial, 55 corporate, 9
+  capital markets) and a machine-assigned agreement type taken from the first title
+  the document states.
+- A governing law is recorded for 764 of the 967 documents (79%): machine-extracted
+  from the text for 755, and for the 9 SEBI forms, which have no governing-law clause,
+  taken as India from the source and flagged as implied. Among SEC exhibits, 22 name
+  England or the United Kingdom, 15 Canada, 13 Hong Kong, 10 Singapore, 1 Australia
+  and 1 India. These values are unvalidated.
+- The SEC search can look for a given governing law specifically
+  (`--governing-law india`, and likewise England, Singapore, Hong Kong, Australia):
+  it pairs each agreement-type search with the usual wording of that law and keeps an
+  exhibit only if its own governing-law clause names it. This is tested with stubbed
+  responses; it has not yet been run against the SEC.
+- `clausemap build` produces a deterministic local index of 50,667 heading-aware source
   spans. Each span carries canonical offsets, document and text hashes, and an
   extraction-pipeline version.
 - The corpus audit identifies 39 duplicate relationships and assigns 919 provisional
@@ -99,7 +121,18 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   agreements are wrongly rejected (for example where the title follows a long
   confidentiality legend), and some wrong-type documents may remain.
 - Agreement types, practice areas and governing-law values are machine-assigned and
-  unvalidated; governing law is unknown for 209 documents.
+  unvalidated; governing law is unknown for 203 documents.
+- The governing-law search of SEC filings, the deeper general search (filings from
+  2010, up to 400 agreements per type) and the wider confidentiality-agreement search
+  (tender-offer filings) are written and unit-tested but have not been run: an SEC
+  download needs the maintainer's contact email, typed by them.
+- Contracts that Indian companies must make available to investors under SEBI's
+  rules (offer, registrar, escrow, underwriting and shareholders' agreements) are not
+  collected. They sit on each company's website behind a click-through disclaimer
+  that forbids copying.
+- Text read from PDF keeps the PDF's own spacing faults (an occasional split word),
+  and tables and signature blocks come out as loose lines. The 9 SEBI documents were
+  checked at their openings only.
 - Only one model reply has been put through the automated step. How often a model
   miscopies a quotation, and how the verifier's fallbacks behave at scale, is
   unmeasured.

@@ -5,10 +5,11 @@ to your client's position, with every quotation traceable to its source.**
 
 When negotiating a clause, a lawyer usually wants to know how other parties have
 actually drafted it. General-purpose AI answers from memory and can invent
-precedent. ClauseMap answers only from a local corpus of 958 public agreements: 927
+precedent. ClauseMap answers only from a local corpus of 967 public agreements: 927
 exhibits filed with the US Securities and Exchange Commission (SEC) through its EDGAR
-filing system, covering 13 kinds of commercial and corporate agreement, and 31
-published technology-company terms of service. Its finalizer
+filing system, covering 13 kinds of commercial and corporate agreement, 31
+published technology-company terms of service, and 9 standard agreements prescribed
+by the Securities and Exchange Board of India (SEBI). Its finalizer
 refuses to output any quotation that does not match the stored source text exactly.
 
 Built by Madhav Behl, a corporate lawyer (Bar Council of India), as an open-source
@@ -43,8 +44,9 @@ redline (`redline.diff`).
    terminations, side letters and unrelated filings (loans, offer letters, press
    releases) are left out, and each rejection is recorded with its reason in
    `corpus/sec_candidates.csv`. Every agreement is labelled with its type, practice
-   area (commercial or corporate) and, where stated, governing law.
-2. **Evidence index.** Documents are normalized and split into 50,129 heading-aware
+   area (commercial, corporate or capital markets) and, where stated, governing law.
+   Agreements published as PDF (the SEBI ones) are read from the PDF's text.
+2. **Evidence index.** Documents are normalized and split into 50,667 heading-aware
    clause spans with fixed character offsets, searchable with SQLite full-text search
    across 18 clause categories (termination, limitation of liability,
    indemnification, confidentiality, data privacy, governing law and 12 more).
@@ -183,7 +185,8 @@ No performance figure is claimed until the review is finished. See
   backend (see [verified claims](CLAIMS.md)).
 - The corpus is not a market survey. Most documents are SEC exhibits, which skew
   towards US public companies and US governing law, and about 4 in 10 are partly
-  redacted. The screens that keep out amendments and unrelated filings are
+  redacted. Indian law is represented by 9 regulator-written standard forms and one
+  SEC exhibit, not by negotiated Indian contracts. The screens that keep out amendments and unrelated filings are
   automatic and were checked by sampling, not by reading every document.
 - Clause-category tags are machine candidates, not lawyer-confirmed labels.
 - Not legal advice and not a production system. All output needs lawyer review.
@@ -198,4 +201,6 @@ Details: [limitations](docs/LIMITATIONS.md) · [methodology](docs/methodology.md
 MIT for code and original documentation. Third-party agreement text in
 `corpus/documents/` remains the property of its authors and is included for
 research and reference; source URLs and filing identifiers are recorded in
-`corpus/manifest.csv`.
+`corpus/manifest.csv`. Each source has its own reuse terms, set out in the
+[data-access policy](docs/DATA_ACCESS.md#reuse-terms-by-source); the SEBI texts are
+kept on the local computer only and are not part of the repository.

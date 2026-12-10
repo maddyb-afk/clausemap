@@ -4,6 +4,37 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
+## Towards v4 — in progress — More agreements, more jurisdictions
+
+Not yet a version. The SEC part below is written and tested but has not been run,
+because an SEC download needs the maintainer's own contact email.
+
+- **SEBI (India).** SEBI's website was checked as a source. It holds prospectuses and
+  circulars, not companies' contracts, so the only agreements on it are the standard
+  forms SEBI prescribes. A new collector searches its circulars and keeps the nine
+  that set out a whole agreement: seven listing agreements, a share-transfer-agent
+  tripartite agreement and the depository account terms. They carry a new practice
+  area, capital markets, so they are never presented as commercial precedent. Their
+  text stays on the local computer, because SEBI asks for permission before its
+  material is reproduced.
+- **Not collected, on purpose.** The contracts Indian companies must show investors
+  when going public are on the companies' own websites behind a click-through
+  disclaimer that forbids copying. They were left alone.
+- **Reading PDFs.** Sources outside the United States publish agreements as PDF. The
+  collector now turns a PDF's lines of print back into paragraphs and drops a
+  regulator's covering letter, so the document starts at the agreement. Scanned
+  PDFs are refused; there is no OCR.
+- **SEC search by governing law.** The search can look specifically for agreements
+  under Indian, English, Singapore, Hong Kong or Australian law, including the
+  annual-report exhibits foreign companies use, and keeps an exhibit only if its own
+  governing-law clause names that law.
+- **A deeper SEC search.** Filings back to 2010 (2018 before), up to 400 agreements a
+  type (150 before), up to 200 corporate transactions (80 before), and
+  confidentiality agreements from tender-offer filings.
+- **Governing law named by adjective.** "Governed by English law" is now read, which
+  gave six existing agreements a governing law.
+- **Reuse terms per source** are recorded in `docs/DATA_ACCESS.md`.
+
 ## v3 — 2026-12-10 — A larger, cleaner, labelled corpus
 
 The corpus grew from 156 to 958 public agreements, and every one is screened and
