@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/dealbrief/eval-label.schema.json",
+  "title": "DealBrief human label",
+  "type": "object",
+  "required": ["case_id", "label_status", "reviewer", "source", "categories"],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "label_status": {"enum": ["machine_draft_unvalidated", "human_validated"]},
+    "reviewer": {
+      "type": "object",
+      "required": ["name", "reviewed_at"],
+      "properties": {
+        "name": {"type": ["string", "null"]},
+        "reviewed_at": {"type": ["string", "null"]},
+        "qualifications_or_role": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["company", "document_title", "source_url", "retrieved_at", "content_sha256"],
+      "properties": {
+        "company": {"type": "string"},
+        "document_title": {"type": "string"},
+        "source_url": {"type": "string", "format": "uri"},
+        "retrieved_at": {"type": "string"},
+        "content_sha256": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "categories": {
+      "type": "object",
+      "minProperties": 18,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["present", "section", "attributes", "notes"],
+        "properties": {
+          "present": {"type": ["boolean", "null"]},
+          "section": {"type": ["string", "null"]},
+          "attributes": {"type": "object"},
+          "notes": {"type": ["string", "null"]}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
+

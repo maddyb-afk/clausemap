@@ -1,0 +1,20 @@
+{
+  "playbook_id": "demo-assignment-customer",
+  "playbook_version": "1.0.0",
+  "status": "demonstration",
+  "category_id": "assignment",
+  "represented_role": "customer",
+  "purpose": "Demonstrate transparent playbook rules for one reproducible sample; this is not universal legal advice or a product-priority category.",
+  "rules": [
+    {
+      "rule_id": "assignment-affiliate-transfer",
+      "issue": "Customer transfer to an affiliate or successor",
+      "preferred": "Customer may assign without consent to an affiliate or successor in a merger, reorganization, or sale of substantially all relevant assets.",
+      "acceptable_fallback": "Consent is required but may not be unreasonably withheld, conditioned, or delayed.",
+      "escalate_if": "Supplier has unrestricted assignment rights while Customer has no affiliate or successor exception.",
+      "unacceptable": "An absolute prohibition on Customer assignment combined with unrestricted Supplier assignment.",
+      "required_supporting_language": "The permitted assignee assumes the assigning party's obligations."
+    }
+  ],
+  "legal_review_status": "machine_drafted_unvalidated"
+}

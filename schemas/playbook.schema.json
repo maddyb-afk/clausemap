@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/playbook.v1.json",
+  "title": "ClauseMap negotiation playbook",
+  "type": "object",
+  "required": [
+    "playbook_id", "playbook_version", "status", "category_id", "represented_role",
+    "purpose", "rules", "legal_review_status"
+  ],
+  "properties": {
+    "playbook_id": {"type": "string"},
+    "playbook_version": {"type": "string"},
+    "status": {"enum": ["demonstration", "client_approved"]},
+    "category_id": {"type": "string"},
+    "represented_role": {"type": "string"},
+    "purpose": {"type": "string"},
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "issue", "preferred", "acceptable_fallback", "escalate_if", "unacceptable", "required_supporting_language"]
+      }
+    },
+    "legal_review_status": {"enum": ["machine_drafted_unvalidated", "lawyer_validated"]}
+  },
+  "additionalProperties": false
+}

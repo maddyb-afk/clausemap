@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/evaluation-case.v1.json",
+  "title": "ClauseMap evaluation case",
+  "type": "object",
+  "required": [
+    "schema_version", "case_id", "case_review_status", "split", "category_id", "query_document_id",
+    "query_provenance_cluster_id", "query_input_span_id", "expected_abstention",
+    "matter_context", "keyword_baseline_query", "excluded_documents", "frozen_at",
+    "preparation_notes"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "case_id": {"type": "string"},
+    "case_review_status": {"enum": ["machine_draft_unvalidated", "lawyer_confirmed_frozen"]},
+    "split": {"enum": ["development", "final_test"]},
+    "category_id": {"type": "string"},
+    "query_document_id": {"type": "string"},
+    "query_provenance_cluster_id": {"type": "string"},
+    "query_input_span_id": {"type": "string"},
+    "expected_abstention": {"type": "boolean"},
+    "matter_context": {
+      "type": "object",
+      "required": [
+        "agreement_type", "represented_party_role", "governing_law",
+        "negotiating_position", "acceptable_fallback", "permitted_source_kinds"
+      ],
+      "properties": {
+        "agreement_type": {"type": "string"},
+        "represented_party_role": {"type": "string"},
+        "governing_law": {"type": "string"},
+        "negotiating_position": {"type": "string"},
+        "acceptable_fallback": {"type": "string"},
+        "permitted_source_kinds": {
+          "type": "array",
+          "items": {"enum": ["sec_edgar", "canonical_web"]},
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "keyword_baseline_query": {"type": "string", "minLength": 1},
+    "excluded_documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["document_id", "reason"],
+        "properties": {
+          "document_id": {"type": "string"},
+          "reason": {"enum": ["query_document", "same_provenance_cluster", "duplicate", "other_recorded_reason"]}
+        }
+      }
+    },
+    "frozen_at": {"type": "string"},
+    "preparation_notes": {"type": "string"}
+  },
+  "additionalProperties": false
+}

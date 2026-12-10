@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0.0",
+  "model_output_status": "provisional_unvalidated",
+  "category_id": "assignment",
+  "current_provision": {
+    "input_span_id": "input-span-0001",
+    "section_ref": "9. ASSIGNMENT",
+    "exact_text": "9. ASSIGNMENT\n\nCustomer may not assign this Agreement without Supplier's prior written consent. Supplier may assign this Agreement to any affiliate or successor without Customer's consent. Any permitted assignee must assume the assigning party's obligations.",
+    "summary": "Customer requires Supplier consent for every assignment, while Supplier may assign to an affiliate or successor without Customer consent. The provision is asymmetric, although any permitted assignee must assume the transferor's obligations."
+  },
+  "confirmed_position": {
+    "represented_party": "Customer",
+    "commercial_role": "customer",
+    "governing_law": "unknown",
+    "preferred_outcome": "permit assignment to affiliates and transaction successors without consent",
+    "acceptable_fallback": "consent not unreasonably withheld, conditioned, or delayed",
+    "precedent_policy": "executed_and_standard_terms"
+  },
+  "precedents": [
+    {
+      "span_id": "span-bbadf34308a8630cfc3b",
+      "quote_start": 2234,
+      "quote_end": 2342,
+      "comparability_explanation": "The source is a technology-services customer agreement and addresses the same consent, affiliate-transfer, and transaction-successor issues.",
+      "material_differences": "It is a provider's standard online agreement rather than evidence of an executed negotiated deal, and the stored governing-law metadata is unknown.",
+      "confidence": "medium",
+      "caveats": [
+        "Standard online terms, not an executed negotiated agreement.",
+        "Agreement metadata and clause classification are not lawyer-validated."
+      ],
+      "orientation_components": [
+        {
+          "issue": "consent rule",
+          "orientation": "mutual",
+          "textual_basis": "The source requires the other party's consent for either party's transfer.",
+          "alignment_with_confirmed_position": "Partly aligns because consent may not be unreasonably withheld or delayed."
+        },
+        {
+          "issue": "affiliate and successor exception",
+          "orientation": "mutual",
+          "textual_basis": "Either party may transfer to an affiliate or qualifying business successor without consent.",
+          "alignment_with_confirmed_position": "Aligns with the requested customer exception."
+        }
+      ],
+      "exact_quote": "either party may assign this Agreement or any applicable Order Form(s), in whole or in part, without consent",
+      "document_id": "cm-7d39bda25f20a025",
+      "title": "Terms of Service",
+      "section_ref": "9. General",
+      "agreement_type": "online_service_terms",
+      "execution_status": "not_applicable_standard_terms",
+      "governing_law": "unknown",
+      "source_url": "https://www.twilio.com/en-us/legal/tos",
+      "source_file_hash_sha256": "c3eeafcfe747e44a870080c5933b48e97953cdb430b45722ed7eecd0f1b7ea4a",
+      "canonical_text_hash_sha256": "e5069034b645ad4333d1104cf2dc492612b77a80d0cec2cc30faf49f1fa90349",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 52759,
+      "source_end_offset": 52867
+    },
+    {
+      "span_id": "span-f5441f6f5059ed0f3ee7",
+      "quote_start": 187,
+      "quote_end": 261,
+      "comparability_explanation": "The source is a technology-service user agreement containing an express consent standard and provider affiliate/successor exceptions.",
+      "material_differences": "The provision remains asymmetric: the user needs consent while the provider receives broader exceptions. It is standard online terms rather than a negotiated instrument.",
+      "confidence": "low",
+      "caveats": [
+        "Standard user terms have a different bargaining context from an executed bilateral services agreement.",
+        "The quotation covers the consent standard; the surrounding stored span is needed for the provider exceptions."
+      ],
+      "orientation_components": [
+        {
+          "issue": "customer consent standard",
+          "orientation": "mixed",
+          "textual_basis": "Assignment still requires consent, but that consent may not be unreasonably withheld.",
+          "alignment_with_confirmed_position": "Matches the acceptable fallback but not the preferred no-consent exception."
+        },
+        {
+          "issue": "affiliate and successor exception",
+          "orientation": "favours_counterparty",
+          "textual_basis": "Only the service provider receives express affiliate and transaction exceptions in the source span.",
+          "alignment_with_confirmed_position": "Does not align with the requested customer exception."
+        }
+      ],
+      "exact_quote": "without the prior written consent of us (not to be unreasonably withheld).",
+      "document_id": "cm-854d4b95d0b06d0d",
+      "title": "User Terms of Service",
+      "section_ref": "Assignment",
+      "agreement_type": "online_service_terms",
+      "execution_status": "not_applicable_standard_terms",
+      "governing_law": "unknown",
+      "source_url": "https://slack.com/terms-of-service/user",
+      "source_file_hash_sha256": "099943f37223ba13af012f6ce654fd805aeebf49f55195e8a8b73093e09faef9",
+      "canonical_text_hash_sha256": "96e4b5d7a3f4f73d89f5320812a5b1fc5c00ef0d5f0959a3b7ccdab1bcd84d38",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 10847,
+      "source_end_offset": 10921
+    },
+    {
+      "span_id": "span-746f5f00218b99d39ae9",
+      "quote_start": 61,
+      "quote_end": 191,
+      "comparability_explanation": "The source is technology-service standard terms addressing assignment consent and provider affiliate/successor transfers.",
+      "material_differences": "The user consent standard is absolute in the quoted text, while the provider can transfer in listed circumstances. It is not an executed negotiated agreement.",
+      "confidence": "low",
+      "caveats": [
+        "The orientation is materially adverse to the represented customer.",
+        "Agreement metadata and clause classification are not lawyer-validated."
+      ],
+      "orientation_components": [
+        {
+          "issue": "customer consent rule",
+          "orientation": "favours_counterparty",
+          "textual_basis": "The user may not assign without the provider's prior express written consent and no reasonableness standard is stated.",
+          "alignment_with_confirmed_position": "Does not meet the preferred position or fallback."
+        },
+        {
+          "issue": "provider affiliate and successor exception",
+          "orientation": "favours_counterparty",
+          "textual_basis": "The provider receives unilateral affiliate and transaction exceptions in the stored span.",
+          "alignment_with_confirmed_position": "Does not provide the requested reciprocal customer right."
+        }
+      ],
+      "exact_quote": "You may not assign your rights or transfer any of your obligations under this Agreement without our prior express written consent.",
+      "document_id": "cm-6d3016dae47c23f6",
+      "title": "Terms of Service",
+      "section_ref": "33. MISCELLANEOUS",
+      "agreement_type": "online_service_terms",
+      "execution_status": "not_applicable_standard_terms",
+      "governing_law": "unknown",
+      "source_url": "https://explore.zoom.us/en/terms/",
+      "source_file_hash_sha256": "6aed4aa03c9c3a8b4d7880c7ed1ab77e2eec8c9132d35a060d5ef38453bad9da",
+      "canonical_text_hash_sha256": "d0ea6b8801ac3bffb0c4e31896076261778940de50bdf89e21eccaaf0b65f1f0",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 77250,
+      "source_end_offset": 77380
+    }
+  ],
+  "abstention_reason": "",
+  "drafting_alternatives": {
+    "preferred_position": {
+      "text": "Either party may assign this Agreement without the other party's consent to an Affiliate or to a successor in connection with a merger, reorganization, change of control, or sale of all or substantially all of the assigning party's business or assets to which this Agreement relates, provided the assignee assumes the assigning party's obligations in writing. Any other assignment requires the other party's prior written consent, not to be unreasonably withheld, conditioned, or delayed.",
+      "supporting_span_ids": [
+        "span-bbadf34308a8630cfc3b",
+        "span-f5441f6f5059ed0f3ee7"
+      ]
+    },
+    "moderate_fallback": {
+      "text": "Customer may assign this Agreement to an Affiliate or a successor to substantially all of the business or assets to which this Agreement relates with prior written notice to Supplier, provided the assignee assumes Customer's obligations. Any other assignment requires Supplier's prior written consent, not to be unreasonably withheld, conditioned, or delayed.",
+      "supporting_span_ids": [
+        "span-bbadf34308a8630cfc3b",
+        "span-f5441f6f5059ed0f3ee7"
+      ]
+    },
+    "minimal_amendment": {
+      "text": "Customer may not assign this Agreement without Supplier's prior written consent, which consent will not be unreasonably withheld, conditioned, or delayed.",
+      "supporting_span_ids": [
+        "span-f5441f6f5059ed0f3ee7"
+      ]
+    }
+  },
+  "adaptation": {
+    "selected_precedent_span_id": "span-bbadf34308a8630cfc3b",
+    "proposed_revision": "9. ASSIGNMENT\n\nEither party may assign this Agreement without the other party's consent to an affiliate or to a successor in connection with a merger, reorganization, change of control, or sale of all or substantially all of the assigning party's business or assets to which this Agreement relates, provided the assignee assumes the assigning party's obligations in writing. Any other assignment requires the other party's prior written consent, not to be unreasonably withheld, conditioned, or delayed.",
+    "drafting_rationale": "The proposal makes the transfer rule mutual, adds the confirmed affiliate and transaction-successor exceptions, preserves an assumption-of-obligations safeguard, and applies the confirmed reasonableness fallback to other transfers.",
+    "negotiation_notes": "Present the change as parity rather than unrestricted transfer: internal reorganizations and business-successor transactions should not require consent when the assignee assumes the contract; consent remains for unrelated transfers and cannot be unreasonably withheld, conditioned, or delayed."
+  },
+  "human_review_flags": [
+    "Confirm whether Affiliate, change of control, and relevant assets are defined elsewhere in the agreement.",
+    "Confirm whether assignment should require advance notice and whether Supplier should remain liable after transfer.",
+    "All retrieved precedents are standard online terms, not executed negotiated agreements.",
+    "Governing-law comparability was not assessed because the stored source metadata is unknown.",
+    "Orientation and drafting analysis are machine-generated and have not been lawyer-validated."
+  ],
+  "limitations": "This demonstration uses a fictional input and three public standard online terms. It is source-grounded negotiation support, not legal advice, an enforceability opinion, evidence of negotiated market practice, or a substitute for review of the full agreements and governing law."
+}

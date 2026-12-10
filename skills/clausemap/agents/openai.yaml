@@ -1,0 +1,7 @@
+interface:
+  display_name: "ClauseMap"
+  short_description: "Source-verifiable public contract precedents"
+  default_prompt: "Use $clausemap to find and adapt source-verifiable public precedent clauses for this agreement."
+
+policy:
+  allow_implicit_invocation: true

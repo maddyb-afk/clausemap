@@ -1,0 +1,34 @@
+{
+  "confirmation_required": [],
+  "input": {
+    "extraction_pipeline_version": "clausemap-canonical-v1",
+    "filename": "sample-agreement.txt",
+    "input_format": "txt",
+    "input_sha256": "3e48462ab32260eee0d3c7d8a47fbde8574008593d4a002e02fe502d4bb11380",
+    "persistence": "in_memory_not_added_to_public_corpus",
+    "warnings": []
+  },
+  "intake": {
+    "acceptable_fallback": "consent not unreasonably withheld, conditioned, or delayed",
+    "agreement_type": "services_agreement",
+    "category_id": "assignment",
+    "commercial_role": "customer",
+    "governing_law": "unknown",
+    "precedent_policy": "executed_and_standard_terms",
+    "preferred_outcome": "permit assignment to affiliates and transaction successors without consent",
+    "represented_party": "Customer"
+  },
+  "review_flags": [],
+  "schema_version": "1.0.0",
+  "selected_clause_candidates": [
+    {
+      "classification_status": "machine_candidate_unvalidated",
+      "end_offset": 283,
+      "input_span_id": "input-span-0001",
+      "section_ref": "9. ASSIGNMENT",
+      "start_offset": 25,
+      "text": "9. ASSIGNMENT\n\nCustomer may not assign this Agreement without Supplier's prior written consent. Supplier may assign this Agreement to any affiliate or successor without Customer's consent. Any permitted assignee must assume the assigning party's obligations."
+    }
+  ],
+  "taxonomy_version": "1.0.0"
+}

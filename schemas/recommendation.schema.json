@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/recommendation.v1.json",
+  "title": "ClauseMap finalized recommendation",
+  "type": "object",
+  "required": [
+    "schema_version", "model_output_status", "category_id", "current_provision",
+    "confirmed_position", "precedents", "abstention_reason", "drafting_alternatives",
+    "adaptation", "human_review_flags", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "model_output_status": {"const": "provisional_unvalidated"},
+    "category_id": {"type": "string"},
+    "current_provision": {
+      "type": "object",
+      "required": ["input_span_id", "section_ref", "exact_text", "summary"]
+    },
+    "confirmed_position": {
+      "type": "object",
+      "required": ["represented_party", "commercial_role", "governing_law", "preferred_outcome", "acceptable_fallback", "precedent_policy"]
+    },
+    "precedents": {
+      "type": "array", "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "span_id", "exact_quote", "document_id", "title", "section_ref", "source_url",
+          "source_file_hash_sha256", "canonical_text_hash_sha256", "extraction_pipeline_version",
+          "source_start_offset", "source_end_offset", "orientation_components"
+        ]
+      }
+    },
+    "abstention_reason": {"type": "string"},
+    "drafting_alternatives": {"type": "object"},
+    "adaptation": {"type": ["object", "null"]},
+    "human_review_flags": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "string"}
+  },
+  "additionalProperties": false
+}

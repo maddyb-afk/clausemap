@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/review-log.v1.json",
+  "title": "ClauseMap review log",
+  "type": "object",
+  "required": [
+    "schema_version", "input_sha256", "confirmed_intake", "assumptions",
+    "unresolved_issues", "model_output_status"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "input_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "confirmed_intake": {"type": "object"},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "unresolved_issues": {"type": "array", "items": {"type": "string"}},
+    "model_output_status": {"const": "provisional_unvalidated"}
+  },
+  "additionalProperties": false
+}

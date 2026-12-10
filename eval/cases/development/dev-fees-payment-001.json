@@ -1,0 +1,31 @@
+{
+  "case_id": "dev-fees-payment-001",
+  "case_review_status": "machine_draft_unvalidated",
+  "category_id": "fees_payment",
+  "excluded_documents": [
+    {
+      "document_id": "cm-d6f465a454222ee9",
+      "reason": "query_document"
+    }
+  ],
+  "expected_abstention": false,
+  "frozen_at": "",
+  "keyword_baseline_query": "fees",
+  "matter_context": {
+    "acceptable_fallback": "to_be_confirmed_by_lawyer_before_freezing",
+    "agreement_type": "technology_license",
+    "governing_law": "unknown",
+    "negotiating_position": "to_be_confirmed_by_lawyer_before_freezing",
+    "permitted_source_kinds": [
+      "sec_edgar",
+      "canonical_web"
+    ],
+    "represented_party_role": "to_be_confirmed_by_lawyer_before_freezing"
+  },
+  "preparation_notes": "Machine-selected for category and corpus diversity. A lawyer must inspect the source, confirm matter context and expected abstention, then freeze or reject this case.",
+  "query_document_id": "cm-d6f465a454222ee9",
+  "query_input_span_id": "span-72ead8cdc91c4227a3dc",
+  "query_provenance_cluster_id": "pc-d6f465a454222ee9",
+  "schema_version": "1.0.0",
+  "split": "development"
+}

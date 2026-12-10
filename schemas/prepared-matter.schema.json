@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/prepared-matter.v1.json",
+  "title": "ClauseMap prepared confidential matter",
+  "type": "object",
+  "required": [
+    "schema_version", "taxonomy_version", "input", "intake", "confirmation_required",
+    "selected_clause_candidates", "review_flags"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "taxonomy_version": {"type": "string"},
+    "input": {
+      "type": "object",
+      "required": ["filename", "input_format", "input_sha256", "extraction_pipeline_version", "warnings", "persistence"]
+    },
+    "intake": {
+      "type": "object",
+      "required": [
+        "agreement_type", "represented_party", "commercial_role", "governing_law",
+        "category_id", "preferred_outcome", "acceptable_fallback", "precedent_policy"
+      ]
+    },
+    "confirmation_required": {"type": "array", "items": {"type": "string"}},
+    "selected_clause_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["input_span_id", "start_offset", "end_offset", "section_ref", "text", "classification_status"]
+      }
+    },
+    "review_flags": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "input_sha256": "3e48462ab32260eee0d3c7d8a47fbde8574008593d4a002e02fe502d4bb11380",
+  "confirmed_intake": {
+    "acceptable_fallback": "consent not unreasonably withheld, conditioned, or delayed",
+    "agreement_type": "services_agreement",
+    "category_id": "assignment",
+    "commercial_role": "customer",
+    "governing_law": "unknown",
+    "precedent_policy": "executed_and_standard_terms",
+    "preferred_outcome": "permit assignment to affiliates and transaction successors without consent",
+    "represented_party": "Customer"
+  },
+  "assumptions": [
+    "The fictional sample's reference to an affiliate is intended to use a conventional control-based definition.",
+    "The represented party seeks reciprocal rights unless instructed otherwise."
+  ],
+  "unresolved_issues": [
+    "Confirm whether Affiliate, change of control, and relevant assets are defined elsewhere in the agreement.",
+    "Confirm whether assignment should require advance notice and whether Supplier should remain liable after transfer.",
+    "All retrieved precedents are standard online terms, not executed negotiated agreements.",
+    "Governing-law comparability was not assessed because the stored source metadata is unknown.",
+    "Orientation and drafting analysis are machine-generated and have not been lawyer-validated."
+  ],
+  "model_output_status": "provisional_unvalidated"
+}

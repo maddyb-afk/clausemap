@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "span_id": "span-adb83b776560df4e376e",
+      "document_id": "cm-2e4991f5b12c50c0",
+      "title": "Software License Agreement",
+      "section_ref": "9.2.1.5. YQAI’s breach of this Agreement or misuse of the Licensed Software.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1976923/000106594926000044/ex10_9.htm",
+      "source_file_hash_sha256": "c1e2ed9cbb5c98d6e905fb3bc17fda3792999c5444a9679f650b343321f39670",
+      "canonical_text_hash_sha256": "52f65b1ba3e0c1e03b6a3e632b5a4313e2347915e7b92791621b372e0f5a6cf8",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 10568,
+      "source_end_offset": 11296,
+      "exact_quote": "except for liability arising from (i) AGEYE’s\nindemnification obligations, (ii) breach of confidentiality obligations, or (iii) willful misconduct or fraud, the total aggregate\nliability of AGEYE and AGEYE’s officers, directors, partners, employees, and subcontractors, to YQAI and any person or entity\nclaiming by or through YQAI, for any and all claims, losses, costs, or damages of any nature whatsoever, including reasonable\nattorneys’ fees and costs and expert witness fees and costs (collectively, “Losses”), shall not exceed the greater\nof:\n\n10.2. | the aggregate\ncash amounts actually paid by YQAI to AGEYE under this Agreement during the twelve (12) months preceding the event giving rise\nto the claim; or $100,000 USD."
+    },
+    {
+      "span_id": "span-c02536e7610075e07f72",
+      "document_id": "cm-8f91c279cd83ceac",
+      "title": "AMENDED AND RESTATED SOFTWARE LICENSE AGREEMENT BETWEEN THE COMPANY AND SWIRLDS,",
+      "section_ref": "9. LIMITATION",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/842013/000121390020016177/ea123621ex10-1_coroglobal.htm",
+      "source_file_hash_sha256": "3238bce3c5d20e70de1049fcbb1f8d2e4f513d1a2f6798f65b967b1ca67718b0",
+      "canonical_text_hash_sha256": "a880edc8df1d77da630cb9bdc80a8e430e66be9c4a32e7056f179e207de1ee75",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 21436,
+      "source_end_offset": 21846,
+      "exact_quote": "The limitations on liability and the exclusion of damages provided in Sections 9.1 and 9.2 shall not apply to: (a) any breach\nby Customer of Section 2 (License) of this Agreement; (b) Licensor’s indemnity obligations under Section 7 (Indemnification);\n(c) a breach by either party of Section 8 (Confidentiality); or (d) any liability arising out of the fraud, gross negligence or\nwillful misconduct of a party."
+    },
+    {
+      "span_id": "span-a00879258a24e9f72fc0",
+      "document_id": "cm-c3003f7e3906c5ee",
+      "title": "SOFTWARE LICENSE AGREEMENT DATED AS OF DECEMBER 6, 2024, BETWEEN LEDDARTECH HOLD",
+      "section_ref": "10. | LIMITATION",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1981462/000121390024108027/ea020805305ex10-36_leddar.htm",
+      "source_file_hash_sha256": "1d4c35e5e9bb7d6aa43ea39b51b0385181b98fdd26c70ace0f4457cc1026a88a",
+      "canonical_text_hash_sha256": "0692a7de0f4aa58020340507585e2c33547e2fe206d7488660c8e3a5bb1ca935",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 23933,
+      "source_end_offset": 24404,
+      "exact_quote": "EXCEPT FOR (A) EACH PARTY’S GROSS NEGLIGENCE OR WILLFUL MISCONDUCT OR (B) EACH\nPARTY’S BREACH OF CONFIDENTIALITY OBLIGATIONS HEREUNDER (COLLECTIVELY, THE “ EXCLUDED LIABILITIES ”), EACH PARTY’S AGGREGATE\nLIABILITY ARISING OUT OF OR IN CONNECTION WITH THIS AGREEMENT (REGARDLESS OF THE NATURE OF THE CLAIM) SHALL NOT EXCEED THE GREATER OF\n(A) THE PRE-PAID ROYALTY OR (B) ROYALTIES PAID FOR THE PARTICULAR LICENSOR PRODUCTS AND RELATED MAINTENANCE GIVING RISE TO THE CLAIM."
+    }
+  ]
+}

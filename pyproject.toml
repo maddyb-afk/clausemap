@@ -1,0 +1,26 @@
+[project]
+name = "clausemap"
+version = "0.2.0"
+description = "Source-verifiable precedent retrieval for public commercial contracts"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["beautifulsoup4>=4.12,<5", "pypdf>=5,<7"]
+
+[project.optional-dependencies]
+dev = ["jsonschema>=4.23,<5"]
+
+[project.scripts]
+clausemap = "clausemap.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

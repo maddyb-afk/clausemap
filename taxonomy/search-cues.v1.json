@@ -1,0 +1,25 @@
+{
+  "cue_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "notice": "Deterministic search cues generate unvalidated candidates, not legal classifications.",
+  "categories": {
+    "parties": ["this agreement is between", "by and between", "collectively, the parties", "each a party"],
+    "term": ["initial term", "agreement term", "term shall commence", "effective date", "remain in effect"],
+    "renewal": ["automatic renewal", "automatically renew", "renewal term", "successive renewal", "notice of non-renewal"],
+    "termination": ["termination", "terminate this agreement", "effect of termination", "termination for cause", "termination for convenience"],
+    "fees_payment": ["fees", "payment terms", "invoicing", "taxes", "late payment", "amounts due"],
+    "warranties": ["represents and warrants", "warranty", "warrants that", "performance warranty"],
+    "disclaimers": ["as is", "as available", "disclaims all warranties", "no warranty", "without warranty"],
+    "limitation_of_liability": ["limitation of liability", "liability shall not exceed", "in no event shall", "consequential damages", "aggregate liability"],
+    "indemnification": ["indemnify", "indemnification", "defend and hold harmless", "indemnified party", "indemnifying party"],
+    "ip_ownership": ["intellectual property ownership", "ownership of intellectual property", "retain all right, title and interest", "work product", "feedback"],
+    "licenses": ["license grant", "hereby grants", "licensed software", "sublicense", "licensee", "licensor"],
+    "confidentiality": ["confidential information", "non-disclosure", "nondisclosure", "confidentiality obligations", "compelled disclosure"],
+    "data_privacy": ["personal data", "personal information", "data protection", "privacy", "data processing", "security measures"],
+    "assignment": ["assignment", "may not assign", "assign this agreement", "change of control", "successors and assigns"],
+    "governing_law": ["governing law", "governed by the laws", "laws of the state", "conflict of laws"],
+    "dispute_resolution": ["dispute resolution", "arbitration", "exclusive jurisdiction", "exclusive venue", "waiver of jury trial", "courts located"],
+    "force_majeure": ["force majeure", "beyond its reasonable control", "acts of god", "excused performance"],
+    "modification_amendment": ["amendment", "may modify these terms", "modified only by", "waiver and amendment", "changes to this agreement"]
+  }
+}

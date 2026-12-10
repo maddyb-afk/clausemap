@@ -1,0 +1,14 @@
+{
+  "actual_abstention": false,
+  "case_id": "dev-parties-001",
+  "expected_abstention": false,
+  "keyword_baseline_assessments": [],
+  "legal_review_status": "machine_draft_unvalidated",
+  "output_schema_valid": false,
+  "result_assessments": [],
+  "review_notes": "Not reviewed. Complete only after the corresponding case is lawyer-confirmed and frozen.",
+  "reviewed_at": "",
+  "reviewer": "",
+  "schema_version": "1.0.0",
+  "seconds_to_first_useful_precedent": null
+}

@@ -1,0 +1,410 @@
+#!/usr/bin/env python3
+"""Build ClauseMap's auditable corpus manifest without changing source files."""
+
+import csv
+import hashlib
+import re
+from collections import defaultdict
+from pathlib import Path
+
+
+FIELDS = [
+    "document_id", "file_name", "source_company", "document_title", "parties", "agreement_type",
+    "agreement_subtype", "party_roles", "industry", "execution_status",
+    "effective_date", "governing_law", "source_url", "retrieval_date",
+    "document_nature", "amendment_or_version", "completeness_status", "word_count", "character_count",
+    "source_file_hash_sha256",
+    "extracted_text_hash_sha256", "extraction_status", "human_review_status",
+    "provenance_cluster_id", "provenance_cluster_status", "extraction_pipeline_version",
+    "canonical_text_status",
+    "source_kind", "source_category_label", "sec_cik", "sec_accession",
+    "sec_filing_form", "sec_filing_date", "sec_exhibit", "sec_filing_url",
+    "duplicate_of_document_id", "audit_flags", "rights_redistribution_status",
+]
+
+
+def document_id(source_url: str) -> str:
+    return "cm-" + hashlib.sha256(source_url.encode("utf-8")).hexdigest()[:16]
+
+
+def read_csv(path: Path):
+    with path.open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def document_body(path: Path) -> str:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    text = re.sub(r"^---\n.*?\n---\n", "", text, flags=re.DOTALL)
+    text = re.sub(r"^\s*> Source text collected.*?\n", "", text, flags=re.DOTALL)
+    return text.strip()
+
+
+def normalized_hash(text: str) -> str:
+    normalized = re.sub(r"\s+", " ", text).strip().casefold()
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def extract_date(text: str) -> str:
+    opening = re.sub(r"\s+", " ", text[:8_000])
+    patterns = [
+        r"(?:effective|entered into) as of\s+(?:the\s+)?([A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})",
+        r"dated as of\s+([A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})",
+        r"dated\s+(\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+\s+\d{4})",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, opening, re.IGNORECASE)
+        if match:
+            return match.group(1)
+    return "unknown"
+
+
+def _compact(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip(" ,;:-")
+
+
+def extract_parties(text: str) -> str:
+    """Extract a conservative pair of party-name candidates from the opening recital."""
+    opening = _compact(text[:15_000])
+    marker = re.search(r"\b(?:by and between|entered into by and between|made by and between)\b", opening, re.IGNORECASE)
+    if not marker:
+        return "unknown"
+    window = opening[marker.end():marker.end() + 2_500]
+    suffix = (
+        r"(?:Inc\.?|Incorporated|LLC|L\.L\.C\.?|Ltd\.?|Limited|Corporation|Corp\.?|"
+        r"plc|PLC|SAS|S\.A\.?|B\.V\.?|N\.V\.?|L\.P\.?|AB|AG|GmbH|Co\.? Ltd\.?)"
+    )
+    candidates = []
+    for match in re.finditer(rf"([A-Z][A-Za-z0-9&'’.,()/\- ]{{1,160}}?\b{suffix})\b", window):
+        prefix = window[max(0, match.start() - 90):match.start()].casefold()
+        if any(marker in prefix for marker in ("successor and assignee of", "formerly known as", "d/b/a", "doing business as")):
+            continue
+        candidate = _compact(match.group(1))
+        # Discard recital prose that precedes the actual entity name.
+        candidate = re.split(r"\b(?:between|and)\b", candidate, flags=re.IGNORECASE)[-1].strip()
+        candidate = re.split(
+            r",\s+(?:a|an|the)\s+(?:company|corporation|limited|professional|Delaware|California|Nevada|Florida|"
+            r"New York|English|Japanese|French|Canadian|Utah|Michigan|Wyoming|South Carolina)\b",
+            candidate,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0].strip()
+        if re.search(r"\d{3,}|\bU\.S\.A\.?$", candidate, re.IGNORECASE):
+            continue
+        if any(term in candidate.casefold() for term in ("payment of", "amount actually", "warrant tranche")):
+            continue
+        if 3 <= len(candidate) <= 140 and candidate.casefold() not in {item.casefold() for item in candidates}:
+            candidates.append(candidate)
+        if len(candidates) == 2:
+            break
+    return " | ".join(candidates) if len(candidates) == 2 else "unknown"
+
+
+def extract_governing_law(text: str) -> str:
+    """Extract the jurisdiction phrase from an express governing-law formulation."""
+    normalized = _compact(text).replace("U.S.", "US")
+    patterns = [
+        r"(?:shall be|is|will be)\s+(?:exclusively\s+)?governed by(?:,?\s+and construed(?: and enforced)?(?: in accordance)? with)?\s+the laws of\s+(.{2,100})",
+        r"governed by and interpreted in accordance with\s+the laws of\s+(.{2,100})",
+        r"construed and enforced in accordance with\s+the laws of\s+(.{2,100})",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, normalized, re.IGNORECASE)
+        if not match:
+            continue
+        value = match.group(1)
+        value = re.split(
+            r"\s+(?:without|excluding|regardless|notwithstanding|and each|and any|applicable to|as applied|but excluding|"
+            r"without giving|without reference|with venue|and construed)\b|[.;]",
+            value,
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0]
+        value = _compact(value)
+        value = re.sub(r"^the\s+", "", value, flags=re.IGNORECASE)
+        # Prefer the jurisdiction itself over trailing conflicts language.
+        jurisdiction = re.match(
+            r"((?:State|Commonwealth|Province) of [A-Z][A-Za-z ]+?)(?=,|\s+and the laws\b|$)",
+            value,
+        )
+        if jurisdiction:
+            value = jurisdiction.group(1).strip()
+        if 2 <= len(value) <= 80:
+            return value
+    return "unknown"
+
+
+def classify_document(source, body: str):
+    if source.get("source_kind") == "canonical_web":
+        return {
+            "agreement_type": "online_service_terms",
+            "agreement_subtype": source.get("agreement_type") or "unknown",
+            "execution_status": "not_applicable_standard_terms",
+            "amendment_or_version": "current_public_version_at_retrieval",
+            "flags": ["standard_online_terms"],
+        }
+
+    opening = re.sub(r"\s+", " ", body[:8_000]).strip()
+    title = source.get("document_title", "")
+    # The exhibit opening is stronger evidence than a search-derived filing title.
+    title_zone = opening[:3_000]
+    fallback_zone = f"{title} {opening[:5_000]}"
+    flags = ["sec_filing_exhibit"]
+    agreement_type = "unknown"
+    subtype = "unknown"
+    amendment = "none_identified"
+
+    if re.search(r"\bFORM OF\b", fallback_zone[:1_500], re.IGNORECASE) or "[Customer]" in opening[:2_000]:
+        flags.append("possible_template_or_model_form")
+    if re.search(
+        r"\b(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|\d+(?:ST|ND|RD|TH)?)\s+AMENDMENT TO\b|"
+        r"\bAMENDMENT NO\.?\s*\d+\b|\bSUPPLEMENTAL AGREEMENT TO\b|\bAMENDED AND RESTATED (?:\w+ )?AMENDMENT TO\b",
+        fallback_zone[:3_500],
+        re.IGNORECASE,
+    ):
+        flags.append("possible_standalone_amendment")
+        amendment = "possible_standalone_amendment"
+
+    rules = [
+        (r"\bRESELLER WARRANT\b", "warrant", "reseller_warrant"),
+        (r"\bDEED OF NOVATION\b", "novation", "deed_of_novation"),
+        (r"\bTERMINATION AGREEMENT\b", "termination_agreement", "termination_of_prior_agreement"),
+        (r"\bEXCLUSIVE NEGOTIATION AGREEMENT\b", "negotiation_agreement", "exclusive_negotiation"),
+        (r"\b(?:LETTER OF INTENT|MEMORANDUM OF UNDERSTANDING)\b", "preliminary_agreement", "letter_of_intent_or_mou"),
+        (r"\bPURCHASE AND SALE AGREEMENT\b", "corporate_transaction", "purchase_and_sale"),
+        (r"\bCHANNEL TRANSITION AGREEMENT\b", "sales_distribution", "channel_transition"),
+        (r"\b(?:EXCLUSIVE )?DISTRIBUTION AND RESELLER AGREEMENT\b", "sales_distribution", "distribution_and_reseller"),
+        (r"\bINTELLECTUAL PROPERTY MATTERS AGREEMENT\b", "technology_license", "intellectual_property_matters"),
+        (r"\b(?:PATENT\s*(?:&|AND)\s*)?TECHNOLOGY LICEN[CS]E AGREEMENT\b", "technology_license", "technology_or_patent_license"),
+        (r"\bMASTER FULFILLMENT SYSTEM ACQUISITION.{0,30}SOFTWARE LICEN[CS]E AGREEMENT\b", "technology_license", "software_and_system_acquisition"),
+        (r"\bLICEN[CS]E,? DEVELOPMENT AND COMMERCIALIZATION AGREEMENT\b", "commercialization", "license_development_commercialization"),
+        (r"\bSERVICES AGREEMENT\b", "services", "services"),
+        (r"\bSOFTWARE LICEN[CS](?:E|ING) AGREEMENT\b", "technology_license", "software_license"),
+        (r"\bJOINT VENTURE.{0,30}SOFTWARE LICEN[CS]E AGREEMENT\b", "technology_license", "joint_venture_software_license"),
+        (r"\bMANUFACTURING AND SUPPLY AGREEMENT\b", "supply_manufacturing", "manufacturing_and_supply"),
+        (r"\b(?:OFFTAKE )?SUPPLY AGREEMENT\b", "supply_manufacturing", "supply"),
+        (r"\b(?:AUTHORIZED |INDIRECT )?RESELLER AGREEMENT\b", "sales_distribution", "reseller"),
+        (r"\bDISTRIBUT(?:ION|OR) AGREEMENT\b", "sales_distribution", "distribution"),
+        (r"\bCOMMERCIALIZATION AGREEMENT\b", "commercialization", "commercialization"),
+        (r"\bAGREEMENT AND PLAN OF MERGER\b|\bMERGER AGREEMENT\b", "corporate_transaction", "merger"),
+        (r"\bSTOCK PURCHASE AGREEMENT\b", "corporate_transaction", "stock_purchase"),
+        (r"\bASSET PURCHASE AGREEMENT\b", "corporate_transaction", "asset_purchase"),
+    ]
+    for zone in (title_zone, fallback_zone):
+        for pattern, candidate_type, candidate_subtype in rules:
+            if re.search(pattern, zone, re.IGNORECASE):
+                agreement_type, subtype = candidate_type, candidate_subtype
+                break
+        if agreement_type != "unknown":
+            break
+
+    if "possible_template_or_model_form" in flags:
+        execution = "possible_template_or_model_form"
+    elif re.search(r"\bEXECUTION (?:COPY|VERSION)\b|\bIN WITNESS WHEREOF\b|\bSIGNATURES? ON (?:THE )?FOLLOWING PAGE\b", body, re.IGNORECASE):
+        execution = "appears_executed_unverified"
+    else:
+        execution = "unknown"
+    return {
+        "agreement_type": agreement_type,
+        "agreement_subtype": subtype,
+        "execution_status": execution,
+        "amendment_or_version": amendment,
+        "flags": flags,
+    }
+
+
+def document_nature(classification, source_kind: str) -> str:
+    flags = set(classification["flags"])
+    if source_kind == "canonical_web":
+        return "standard_online_terms"
+    if "possible_template_or_model_form" in flags:
+        return "template_or_model_form_candidate"
+    if "possible_standalone_amendment" in flags:
+        return "amendment_or_supplement_candidate"
+    if classification["execution_status"] == "appears_executed_unverified":
+        return "executed_agreement_candidate"
+    return "sec_filing_exhibit_unclassified"
+
+
+def shingle_set(text: str, size: int = 8):
+    words = re.findall(r"[a-z0-9]+", text.casefold())
+    return {tuple(words[index:index + size]) for index in range(max(0, len(words) - size + 1))}
+
+
+def find_duplicates(records, bodies):
+    successful = [record for record in records if record["document_id"] in bodies]
+    exact = {}
+    duplicate_of = {}
+    for record in successful:
+        digest = record["extracted_text_hash_sha256"]
+        if digest in exact:
+            duplicate_of[record["document_id"]] = exact[digest]
+        else:
+            exact[digest] = record["document_id"]
+
+    shingles = {record["document_id"]: shingle_set(bodies[record["document_id"]]) for record in successful}
+    for index, left in enumerate(successful):
+        if left["document_id"] in duplicate_of:
+            continue
+        left_body = bodies[left["document_id"]]
+        for right in successful[index + 1:]:
+            if right["document_id"] in duplicate_of:
+                continue
+            if left["source_category_label"] != right["source_category_label"]:
+                continue
+            right_body = bodies[right["document_id"]]
+            ratio = len(left_body) / max(1, len(right_body))
+            if not 0.85 <= ratio <= 1.15:
+                continue
+            union = shingles[left["document_id"]] | shingles[right["document_id"]]
+            similarity = len(shingles[left["document_id"]] & shingles[right["document_id"]]) / max(1, len(union))
+            if similarity >= 0.90:
+                duplicate_of[right["document_id"]] = left["document_id"]
+    return duplicate_of
+
+
+def assign_provenance_clusters(records, duplicate_of):
+    """Assign stable provisional clusters, grouping only detected duplicates."""
+    def root(document):
+        seen = set()
+        while document in duplicate_of and document not in seen:
+            seen.add(document)
+            document = duplicate_of[document]
+        return document
+
+    groups = defaultdict(list)
+    for record in records:
+        if not record["extraction_status"].startswith("success"):
+            continue
+        groups[root(record["document_id"])].append(record["document_id"])
+    for record in records:
+        if not record["extraction_status"].startswith("success"):
+            continue
+        cluster_root = root(record["document_id"])
+        record["provenance_cluster_id"] = "pc-" + cluster_root.removeprefix("cm-")
+        record["provenance_cluster_status"] = (
+            "machine_grouped_duplicate_unvalidated" if len(groups[cluster_root]) > 1
+            else "machine_singleton_unvalidated"
+        )
+
+
+def build(root: Path):
+    registry = read_csv(root / "corpus/source_registry.csv")
+    collected = {
+        (row["company"].casefold(), row["source_url"]): row
+        for row in read_csv(root / "corpus/sources.csv")
+    }
+    records = []
+    bodies = {}
+    for source in registry:
+        key = (source["company"].casefold(), source["source_url"])
+        result = collected.get(key, {})
+        status = result.get("collection_status") or "not_attempted"
+        local_path = result.get("local_path", "")
+        path = root / local_path if local_path else None
+        body = document_body(path) if path and path.is_file() else ""
+        doc_id = document_id(source["source_url"])
+        if body:
+            bodies[doc_id] = body
+        classification = classify_document(source, body) if body or source.get("source_kind") == "canonical_web" else {
+            "agreement_type": "unknown",
+            "agreement_subtype": "unknown",
+            "execution_status": "unknown",
+            "amendment_or_version": "unknown",
+            "flags": ["sec_filing_exhibit_not_collected"],
+        }
+        flags = list(classification["flags"])
+        if body and re.search(r"confidential (?:information|portions?).{0,160}(?:omitted|excluded)|\[\*{2,}\]", body, re.IGNORECASE | re.DOTALL):
+            flags.append("redacted_or_omitted_text")
+        heading_count = len(re.findall(r"^#{1,6} ", body, re.MULTILINE))
+        if body and heading_count == 0:
+            flags.append("no_structured_markdown_headings")
+        words = len(re.findall(r"\b\w+\b", body)) if body else 0
+        if body and words < 1_000:
+            flags.append("short_document_review_required")
+        parties = extract_parties(body) if body and source.get("source_kind") == "sec_edgar" else "unknown"
+        governing_law = extract_governing_law(body) if body else "unknown"
+        if parties != "unknown":
+            flags.append("parties_machine_extracted_unvalidated")
+        if governing_law != "unknown":
+            flags.append("governing_law_machine_extracted_unvalidated")
+        if status == "success":
+            completeness = "partially_redacted" if "redacted_or_omitted_text" in flags else "appears_complete_unverified"
+            extraction = "success_needs_structure_review" if heading_count == 0 else "success"
+        elif status in {"failed", "robots_denied"}:
+            completeness = "unavailable"
+            extraction = "failed"
+        else:
+            completeness = "not_collected"
+            extraction = "not_attempted"
+        retrieved = result.get("retrieved_at", "")
+        retrieval_date = retrieved[:10] if retrieved else "unknown"
+        record = {
+            "document_id": doc_id,
+            "file_name": path.name if path and path.is_file() else "unknown",
+            "source_company": source.get("company") or "unknown",
+            "document_title": source.get("document_title") or "unknown",
+            "parties": parties,
+            "agreement_type": classification["agreement_type"],
+            "agreement_subtype": classification["agreement_subtype"],
+            "party_roles": "unknown",
+            "industry": "unknown",
+            "execution_status": classification["execution_status"],
+            "effective_date": extract_date(body) if body else "unknown",
+            "governing_law": governing_law,
+            "source_url": source["source_url"],
+            "retrieval_date": retrieval_date,
+            "document_nature": document_nature(classification, source.get("source_kind") or "unknown"),
+            "amendment_or_version": classification["amendment_or_version"],
+            "completeness_status": completeness,
+            "word_count": str(words),
+            "character_count": str(len(body)),
+            "source_file_hash_sha256": hashlib.sha256(path.read_bytes()).hexdigest() if path and path.is_file() else "unknown",
+            "extracted_text_hash_sha256": normalized_hash(body) if body else "unknown",
+            "extraction_status": extraction,
+            "human_review_status": "not_human_validated",
+            "provenance_cluster_id": "unknown",
+            "provenance_cluster_status": "unassigned",
+            "extraction_pipeline_version": "legacy_clean_html_v0_1" if body else "unknown",
+            "canonical_text_status": "not_established",
+            "source_kind": source.get("source_kind") or "unknown",
+            "source_category_label": source.get("contract_category") or "unknown",
+            "sec_cik": source.get("sec_cik") or "unknown",
+            "sec_accession": source.get("sec_accession") or "unknown",
+            "sec_filing_form": source.get("sec_filing_form") or "unknown",
+            "sec_filing_date": source.get("sec_filing_date") or "unknown",
+            "sec_exhibit": source.get("sec_exhibit") or "unknown",
+            "sec_filing_url": source.get("sec_filing_url") or "unknown",
+            "duplicate_of_document_id": "none_identified",
+            "audit_flags": ";".join(sorted(set(flags))) or "none_identified",
+            "rights_redistribution_status": (
+                "sec_edgar_public_filing_reuse_policy_recorded;source_specific_release_review_required"
+                if source.get("source_kind") == "sec_edgar"
+                else "public_source_metadata;full_text_local_only_pending_source_specific_review"
+            ),
+        }
+        records.append(record)
+
+    duplicate_of = find_duplicates(records, bodies)
+    for record in records:
+        if record["document_id"] in duplicate_of:
+            record["duplicate_of_document_id"] = duplicate_of[record["document_id"]]
+            record["audit_flags"] = ";".join(sorted(set(record["audit_flags"].split(";")) | {"near_or_exact_duplicate"}))
+    assign_provenance_clusters(records, duplicate_of)
+    return records
+
+
+def main():
+    root = Path(__file__).resolve().parents[1]
+    records = build(root)
+    output = root / "corpus/manifest.csv"
+    temporary = output.with_suffix(".csv.tmp")
+    with temporary.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(records)
+    temporary.replace(output)
+    print(f"Wrote {len(records)} corpus records to {output}")
+
+
+if __name__ == "__main__":
+    main()

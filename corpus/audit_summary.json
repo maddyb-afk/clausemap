@@ -1,0 +1,1659 @@
+{
+  "agreement_type_counts": {
+    "commercialization": 7,
+    "corporate_transaction": 33,
+    "negotiation_agreement": 1,
+    "novation": 1,
+    "online_service_terms": 31,
+    "preliminary_agreement": 3,
+    "sales_distribution": 10,
+    "services": 6,
+    "supply_manufacturing": 20,
+    "technology_license": 41,
+    "termination_agreement": 2,
+    "warrant": 1
+  },
+  "category_candidate_coverage": {
+    "assignment": {
+      "candidate_documents": 130,
+      "candidate_spans": 471
+    },
+    "confidentiality": {
+      "candidate_documents": 108,
+      "candidate_spans": 471
+    },
+    "data_privacy": {
+      "candidate_documents": 74,
+      "candidate_spans": 349
+    },
+    "disclaimers": {
+      "candidate_documents": 95,
+      "candidate_spans": 186
+    },
+    "dispute_resolution": {
+      "candidate_documents": 117,
+      "candidate_spans": 392
+    },
+    "fees_payment": {
+      "candidate_documents": 140,
+      "candidate_spans": 1240
+    },
+    "force_majeure": {
+      "candidate_documents": 76,
+      "candidate_spans": 125
+    },
+    "governing_law": {
+      "candidate_documents": 125,
+      "candidate_spans": 273
+    },
+    "indemnification": {
+      "candidate_documents": 115,
+      "candidate_spans": 536
+    },
+    "ip_ownership": {
+      "candidate_documents": 63,
+      "candidate_spans": 111
+    },
+    "licenses": {
+      "candidate_documents": 113,
+      "candidate_spans": 989
+    },
+    "limitation_of_liability": {
+      "candidate_documents": 102,
+      "candidate_spans": 225
+    },
+    "modification_amendment": {
+      "candidate_documents": 121,
+      "candidate_spans": 703
+    },
+    "parties": {
+      "candidate_documents": 84,
+      "candidate_spans": 128
+    },
+    "renewal": {
+      "candidate_documents": 33,
+      "candidate_spans": 57
+    },
+    "term": {
+      "candidate_documents": 122,
+      "candidate_spans": 590
+    },
+    "termination": {
+      "candidate_documents": 143,
+      "candidate_spans": 1405
+    },
+    "warranties": {
+      "candidate_documents": 120,
+      "candidate_spans": 553
+    }
+  },
+  "classification_status": "machine_audit_unvalidated",
+  "completeness_status_counts": {
+    "appears_complete_unverified": 110,
+    "partially_redacted": 46
+  },
+  "document_nature_counts": {
+    "amendment_or_supplement_candidate": 8,
+    "executed_agreement_candidate": 66,
+    "sec_filing_exhibit_unclassified": 43,
+    "standard_online_terms": 31,
+    "template_or_model_form_candidate": 8
+  },
+  "duplicate_documents": 4,
+  "execution_status_counts": {
+    "appears_executed_unverified": 72,
+    "not_applicable_standard_terms": 31,
+    "possible_template_or_model_form": 8,
+    "unknown": 45
+  },
+  "failed_or_unattempted_records": 31,
+  "generated_on": "2026-09-21",
+  "integrity": {
+    "all_local_ids_unique": true,
+    "unique_collected_document_ids": 156
+  },
+  "local_documents": 156,
+  "local_provenance_clusters": 152,
+  "potential_overall_gate": {
+    "machine_potentially_eligible_clusters": 65,
+    "machine_potentially_eligible_documents": 65,
+    "required_executed_non_template_agreements": 30,
+    "required_independent_provenance_clusters": 15,
+    "threshold_status": "not_human_validated",
+    "warning": "Potential eligibility does not establish execution, completeness for any clause category, or independent provenance."
+  },
+  "registry_records": 187,
+  "review_queue": [
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-8ac8edab81d7940b",
+      "document_nature": "standard_online_terms",
+      "document_title": "Consumer Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-dc53493de88c4829",
+      "document_nature": "standard_online_terms",
+      "document_title": "Google Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-ac5732e5d9263218",
+      "document_nature": "standard_online_terms",
+      "document_title": "Microsoft Services Agreement"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-bbe0468b35184e3c",
+      "document_nature": "standard_online_terms",
+      "document_title": "GitHub Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-2cdac18483285dfb",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-854d4b95d0b06d0d",
+      "document_nature": "standard_online_terms",
+      "document_title": "User Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-a6ae4313c4309910",
+      "document_nature": "standard_online_terms",
+      "document_title": "Stripe Services Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-f3c2c9d616d01995",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-176b2e1b6fe21490",
+      "document_nature": "standard_online_terms",
+      "document_title": "Self-Serve Subscription Agreement"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-6d3016dae47c23f6",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-e50eea47d8283a9c",
+      "document_nature": "standard_online_terms",
+      "document_title": "Customer Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-94c480921ee64eb4",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms and Conditions"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-7d39bda25f20a025",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-aa5c2329672792aa",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-a1e935b6154ec672",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-bcee8ecd97b22d92",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-0ac2bd4d3cf32ca5",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-cb41d9ce4252b924",
+      "document_nature": "standard_online_terms",
+      "document_title": "GitLab Subscription Agreement"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-d653bac5271e27bb",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Use"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-d5a0d3b617adbef6",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-076d812629af2ca9",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Use"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-620a5196c59b6b22",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Use"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-22e9692f79a30b81",
+      "document_nature": "standard_online_terms",
+      "document_title": "Docker Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-29061413c447b9cc",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-b3c5d2b4960dcdfa",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-c0568eeccab03108",
+      "document_nature": "standard_online_terms",
+      "document_title": "Zendesk Customer Agreement"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-65ae8f2e67c302c0",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "standard_online_terms"
+      ],
+      "document_id": "cm-efb8af570075e14a",
+      "document_nature": "standard_online_terms",
+      "document_title": "User Agreement"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-925a2137c2df38e0",
+      "document_nature": "standard_online_terms",
+      "document_title": "AWS Customer Agreement"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-d0e693010778794f",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "standard_online_terms"
+      ],
+      "document_id": "cm-b9e66c88fba45e54",
+      "document_nature": "standard_online_terms",
+      "document_title": "Terms of Service"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "possible_standalone_amendment",
+        "sec_filing_exhibit",
+        "short_document_review_required"
+      ],
+      "document_id": "cm-4bf3de7363341e00",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-bf1f1b47ff627711",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "1 Dated 12th August 2025 SUPPLY AGREEMENT by and between NEWAMSTERDAM PHARMA B"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-559965c579607827",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "SUPPLY AGREEMENT AMENDED AND RESTATED B ETWEEN ASH STEVENS INC"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "possible_standalone_amendment",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-a935585d13973905",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-0dc8c0ec15fdd891",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "possible_standalone_amendment",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-ad33ba3ec7b9f95e",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-ca35b594ef72ede8",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-f080fec4eee42a8e",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-818c2ff0206aa3a3",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-0a7e4ea695fd7307",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "MANUFACTURING AND SUPPLY AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-9cca59da02441367",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-fcf6b340174aa87e",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-25c9896428f94ae2",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Supply Agreement Supply Agreement Summary CUSTOMER INFORMATION Name: Biological E"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-1addc31ee94b1870",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-7180185ffc2bf457",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement This Supply Agreement is made effective as of the Effective Date by and between: Translate Bio MA, Inc"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-56fce9413222159a",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "17 Supply Agreement - FUSION CERTAIN CONFIDENTIAL PORTIONS OF THIS EXHIBIT HAVE BEEN OMITTED AND REPLACED WITH \u201c[***]\u201d"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-a228c13478555655",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-66e230ad3ad6a8f7",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-fde3a934a03fb7f4",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "16 CLINICAL SUPPLY AGREEMENT by and between ASTRAZENECA UK LIMITED and VIELA BIO, INC"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-3b4b8788c2643a85",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-80e5ddbc44b5610d",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-61571f96ba7dcfc6",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Reseller Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-22b92954f749e80e",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "INDIRECT RESELLER AGREEMENT DATED AUGUST 8, 2016 ENTERED INTO BETWEEN EVVO SG AN"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-2c566d08e021a8a5",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "RESELLER AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-dddabddba7ff3180",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Distribution Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "possible_standalone_amendment",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-02a4bf58eb85f5ae",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Commercialization Agreement"
+    },
+    {
+      "audit_flags": [
+        "near_or_exact_duplicate",
+        "no_structured_markdown_headings",
+        "possible_standalone_amendment",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-9446692f05e85d45",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Commercialization Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "possible_standalone_amendment",
+        "possible_template_or_model_form",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-410d19fd417a940c",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "Reseller Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "possible_template_or_model_form",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-87730e1f99c81d97",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "FORM OF RESELLER AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-7861f407ce1ca020",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Commercialization Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-5cd793a013d041ea",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Distributor Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-966b336ba508b9e9",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "5 Commercialization Agreement 24 Section 5"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-756d9620f58b8c11",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Distribution Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-5d87cd338f664d4e",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Commercialization Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-8f697f54a1c1f337",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Reseller Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-9bf854ea2e0c978d",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Reseller Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "possible_standalone_amendment",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit",
+        "short_document_review_required"
+      ],
+      "document_id": "cm-b73a78aecc5d0594",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Commercialization Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-9f00e8a308d2bef0",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "EXCLUSIVE SOFTWARE LICENSE AND DISTRIBUTION AGREEMENT, DATED AS OF JUNE 19, 2020"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-726cf9f2e51086ef",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Distribution Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "possible_template_or_model_form",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-28cfd27f4cbb09f8",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "1(20) Everest Reseller Agreement IP Schedule 1"
+    },
+    {
+      "audit_flags": [
+        "near_or_exact_duplicate",
+        "no_structured_markdown_headings",
+        "possible_template_or_model_form",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-3c9f28749e7bacaa",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "1(20) Everest Reseller Agreement IP Schedule 1"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-ce43096d99d43acf",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "RESELLER AGREEMENT, DATED AS OF JULY 31, 2019"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-042e28ea89019855",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Distribution Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-1864b1d5c477051d",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT BETWEEN AIT THERAPEUTICS, INC"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-aab5bfbfde57f36f",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "LICENSE, DEVELOPMENT AND COMMERCIALIZATION AGREEMENT BETWEEN THE REGISTRANT (AS"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-264455e4928b4c95",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Commercialization Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-2e4991f5b12c50c0",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-a3a3346114ef10b7",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-487fda938142b6e2",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "possible_template_or_model_form",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-5cbe3e12102e0287",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-87f45a8cd0c86bef",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "7 Software License Agreement FTS Co"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-ce0d9b310902c216",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "SOFTWARE LICENSE AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-735d60796ef4af10",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-9bfebd16c118ce31",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-c3003f7e3906c5ee",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "SOFTWARE LICENSE AGREEMENT DATED AS OF DECEMBER 6, 2024, BETWEEN LEDDARTECH HOLD"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-31afef902336296e",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "possible_template_or_model_form",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-501ec234f960855c",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "FORM OF JOINT VENTURE AND SOFTWARE LICENSE AGREEMENT, DATED AS OF FEBRUARY 29, 2"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-54acb51c58499089",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "SOFTWARE LICENSE AGREEMENT DATED DECEMBER 12, 2022 WITH NYC ENGLISH, LLC"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-5dcb12e77f84c72c",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "SOFTWARE LICENSE AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-ff2f2e333f43b087",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "SOFTWARE LICENSE AGREEMENT DATED NOVEMBER 2, 2022, BY AND BETWEEN EHAVE, INC. AN"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-e80df7e642e6e1b7",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-2fd1f3ff127900c0",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "possible_standalone_amendment",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-258fca031ef43633",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-d1c5f76ad45b3836",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "SOFTWARE LICENSE AGREEMENT, DATED NOVEMBER 15, 2021, BETWEEN SEATRIX SOFTWARE PR"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "possible_standalone_amendment",
+        "possible_template_or_model_form",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-9f216621742e368d",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-319b2e9f39a9f783",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "SOFTWARE LICENSE AGREEMENT, DATED JANUARY 4, 2021, BY AND BETWEEN CUSTOMERS BANK"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-a3d87617600ffac2",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-96751a2479e0d5b1",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-ac4caa767f0aa052",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-8f91c279cd83ceac",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "AMENDED AND RESTATED SOFTWARE LICENSE AGREEMENT BETWEEN THE COMPANY AND SWIRLDS,"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-e51f6b8451500b04",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "SOFTWARE LICENSE AGREEMENT DATED AUGUST 24, 2019"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "possible_standalone_amendment",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-65cf28769578cd5a",
+      "document_nature": "amendment_or_supplement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-97cf583f15298a41",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-c4c099b2cfb73d0e",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AMENDED AND RESTATED MERGER AGREEMENT, DATED AS OF JULY 2, 2026, BY AND AMONG SO"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-d1b11080832f9e34",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AMENDED AND RESTATED MERGER AGREEMENT, DATED AS OF APRIL 30, 2026, BY AND AMONG"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-8731b6312e46207f",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF JANUARY 20, 2026, BY AND AMONG SMITHFI"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-fe1c403be36db897",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-6d619b6a7adf2558",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "AGREEMENT AND PLAN OF MERGER"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-708457033156d29a",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED JULY 16, 2025, BY AND AMONG PARENT, THE COMP"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-1d27ffdacd87843d",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF APRIL 25, 2025, BY AND AMONG COEPTIS,"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-882b9c83f1de4b67",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF DECEMBER 22, 2024, BY AND AMONG NORSE"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-47c8dbb336c39d0a",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF OCTOBER 24, 2024, BY AND AMONG BM TECH"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-64bef782f150b213",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF SEPTEMBER 25, 2024, BY AND AMONG NANO"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-8fce2916d0476e32",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF AUGUST 30, 2024, BY AND AMONG DENALI C"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-dde81eaa3a1b994a",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF APRIL 30, 2024, BY AND AMONG DECISIONP"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-18951b2311363946",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF DECEMBER 30, 2023, BY AND AMONG CLIMAT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-56aec318eca30396",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED DECEMBER 11, 2023, BY AND AMONG VERDE BIO HO"
+    },
+    {
+      "audit_flags": [
+        "near_or_exact_duplicate",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-eeec75f3d250d31d",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED DECEMBER 11, 2023, BY AND AMONG VERDE BIO HO"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-0ed02f61448391d8",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "MERGER AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-73c4b813f8e1558a",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-38a6c0fbcec9b16b",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF OCTOBER 2, 2023, BY AND AMONG NAUTICUS"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-b4ac24101f08b374",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Agreement And Plan Of Merger"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-c866ecdd2eb96bc4",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "EXHIBIT 2.1 (AGREEMENT AND PLAN OF MERGER, DATED AS OF JUNE 23, 2022, BY AND AMO"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-c373f09db18a03bf",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER BY AND AMONG QUANTUM COMPUTING INC., PROJECT ALPHA"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-5622c82a78ee4ca6",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF APRIL 18, 2022, BY AND AMONG BULL HORN"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-d08f203a726a031e",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "MERGER AGREEMENT DATED AS OF JANUARY 27, 2022 BY AND AMONG APIFINY GROUP INC., A"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-20513e0354a8797a",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "AGREEMENT AND PLAN OF MERGER, DATED AS OF NOVEMBER 8, 2021, BY AND AMONG BIOTECH"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-e50078731a0a43ae",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Merger Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-1ba083cb58a4de26",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Agreement And Plan Of Merger"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-37025beb84da46a1",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AGREEMENT AND PLAN OF MERGER BY AND AMONG IFS AMERICAS, INC., ASTEA INTERNATIONA"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-a44d796e5b580ac9",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "MASTER TERM AND CONDITIONS SUPPLY AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-1d8b458d28f8adbf",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-82297e13fa5c6167",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-3c36cf27b90a246c",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Supply Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-588bd74d386d03f5",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Reseller Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-79ad22a1410e3635",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Commercialization Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-c9acb23e729fb028",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "PATENT AND TECHNOLOGY LICENSE AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-fdd9c7f9949e57dd",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "AMENDED AND RESTATED TECHNOLOGY LICENSE AGREEMENT, DATED JUNE 12, 2024, BETWEEN"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-7f9c8a28eb4c576d",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "APLHA-1062 SECOND AMENDED LICENSE AGREEMENT DATED MARCH 1, 2023 BETWEEN THE COMP"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "redacted_or_omitted_text",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-5484c64ac7c22f6a",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Technology License Agreement"
+    },
+    {
+      "audit_flags": [
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-34f19b771d55683a",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "PATENT & TECHNOLOGY LICENSE AGREEMENT, DATED NOVEMBER 18, 2022, BETWEEN THE COMP"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-20be951f42915735",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "TECHNOLOGY LICENSE AGREEMENT, DATED AS OF APRIL 17, 2023"
+    },
+    {
+      "audit_flags": [
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-437c937842d46acb",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Technology License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-8ea89cd6eec90ac2",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Technology License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-4b9b504b58d3f15c",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-e57d165e7be8ad70",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "SOFTWARE LICENSE AGREEMENT BETWEEN THE COMPANY AND SWIRLDS, INC"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-d6f465a454222ee9",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "possible_template_or_model_form",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-501c73c5b3ad0d78",
+      "document_nature": "template_or_model_form_candidate",
+      "document_title": "FORM OF INTELLECTUAL PROPERTY AND TECHNOLOGY LICENSE AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-1565c109162c0972",
+      "document_nature": "executed_agreement_candidate",
+      "document_title": "Software License Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "parties_machine_extracted_unvalidated",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-c8edeeb8bbb9770e",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "LICENSE AGREEMENT WITH SPORTS SOCIAL NETWORK"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-5c4fa82ca0c52810",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "STOCK PURCHASE AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-3f14556e6226723b",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Merger Agreement"
+    },
+    {
+      "audit_flags": [
+        "governing_law_machine_extracted_unvalidated",
+        "near_or_exact_duplicate",
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-b18bfe96eaedddea",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "Merger Agreement"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-8468e6fd8b02dc26",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "MERGER AGREEMENT"
+    },
+    {
+      "audit_flags": [
+        "no_structured_markdown_headings",
+        "sec_filing_exhibit"
+      ],
+      "document_id": "cm-100fd16f2c029f51",
+      "document_nature": "sec_filing_exhibit_unclassified",
+      "document_title": "STOCK PURCHASE AGREEMENT, DATED DECEMBER 12, 2018, AMONG ONE MADISON CORPORATION"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "source_kind_counts": {
+    "canonical_web": 31,
+    "sec_edgar": 125
+  },
+  "warning": "All classifications, clusters, and category counts are provisional until reviewed by a lawyer."
+}

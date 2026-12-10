@@ -1,0 +1,37 @@
+{
+  "case_id": "anthropic-consumer-terms-2026-09-18",
+  "label_status": "machine_draft_unvalidated",
+  "reviewer": {
+    "name": null,
+    "reviewed_at": null,
+    "qualifications_or_role": null
+  },
+  "source": {
+    "company": "Anthropic",
+    "document_title": "Consumer Terms of Service",
+    "source_url": "https://www.anthropic.com/legal/consumer-terms",
+    "retrieved_at": "2026-09-18T14:30:55Z",
+    "content_sha256": "79c9ca08b14b75652741dd6d7db5c03304aa3ad55493424042c5d4f9fa0d570a"
+  },
+  "categories": {
+    "parties": {"present": true, "section": "Introduction", "attributes": {"provider": "Anthropic, PBC", "counterparty": "individual user"}, "notes": "Machine draft; verify the contracting-entity reading."},
+    "term": {"present": true, "section": "6. Subscriptions, fees and payment", "attributes": {"scope": "paid subscriptions", "initial_term_set_in": "order process"}, "notes": "The overall Terms do not state a separate fixed duration."},
+    "renewal": {"present": true, "section": "6. Subscriptions, fees and payment", "attributes": {"automatic": true, "renewal_length": "same as Initial Term", "cancellation_deadline": "at least 24 hours before last day"}, "notes": null},
+    "termination": {"present": true, "section": "12. General terms", "attributes": {"user_right": "stop access at any time", "provider_rights": "breach, law, convenience, inactivity", "survival": "Sections 6 (outstanding fees) and 9-12"}, "notes": null},
+    "fees_payment": {"present": true, "section": "6. Subscriptions, fees and payment", "attributes": {"billing": "upfront recurring or usage-based", "refund_default": "non-refundable subject to exceptions", "price_change_notice": "30 days for subscription increases"}, "notes": null},
+    "warranties": {"present": true, "section": "4. Inputs, Outputs, Actions, and Materials", "attributes": {"warrantor": "user", "subject": "rights and compliance for Inputs and Actions"}, "notes": "No affirmative service-performance warranty was located."},
+    "disclaimers": {"present": true, "section": "11. Disclaimer of warranties, limitations of liability, and indemnity", "attributes": {"basis": ["as is", "as available"], "scope": "broad express, implied, and statutory warranty exclusions"}, "notes": "Subject to mandatory-law savings language."},
+    "limitation_of_liability": {"present": true, "section": "11. Disclaimer of warranties, limitations of liability, and indemnity", "attributes": {"damages_excluded": "direct and indirect categories broadly excluded", "aggregate_cap": "greater of six months fees and USD 100"}, "notes": "Subject to mandatory-law savings language; validate enforceability separately."},
+    "indemnification": {"present": true, "section": "11. Disclaimer of warranties, limitations of liability, and indemnity", "attributes": {"indemnifying_party": "user", "beneficiaries": "Anthropic Parties", "mutual": false}, "notes": "Broad triggers include use, breach, law/right violations, and misconduct."},
+    "intellectual_property_ownership": {"present": true, "section": "4. Inputs, Outputs, Actions, and Materials; 10. Ownership of the Services", "attributes": {"inputs": "user retains existing rights", "outputs": "Anthropic assigns any rights it has to compliant user", "services": "Anthropic and Providers retain rights"}, "notes": "Output ownership remains qualified by applicable law and third-party rights."},
+    "licences": {"present": true, "section": "3. Use of our Services; 10. Ownership of the Services", "attributes": {"service_use": "limited access/use under the Terms", "materials_use": "service provision and model improvement, subject to stated opt-out"}, "notes": "The document describes use rights and permissions without a single conventional licence grant."},
+    "confidentiality": {"present": false, "section": null, "attributes": {}, "notes": "No general confidentiality covenant was located; privacy and data-use terms are not equivalent."},
+    "data_privacy": {"present": true, "section": "Introduction; 4. Inputs, Outputs, Actions, and Materials", "attributes": {"privacy_policy_incorporated": true, "training_default": "Materials may be used unless user opts out, with stated exceptions", "deletion_on_termination": "discretionary"}, "notes": "The linked Privacy Policy was not included in this case."},
+    "assignment": {"present": true, "section": "12. General terms — No assignment", "attributes": {"user": "prior written consent required", "anthropic": "may assign without restriction"}, "notes": null},
+    "governing_law": {"present": true, "section": "13. In case of disputes", "attributes": {"law": "California", "conflicts_rules_excluded": true}, "notes": null},
+    "dispute_resolution": {"present": true, "section": "13. In case of disputes", "attributes": {"forum": "state or federal courts in San Francisco, California", "exclusive": true, "arbitration": false, "equitable_relief": "Anthropic may seek injunction for Section 3 breach"}, "notes": "No arbitration clause was located in the supplied text."},
+    "force_majeure": {"present": false, "section": null, "attributes": {}, "notes": "No provision excusing performance for events beyond reasonable control was located."},
+    "modification_amendment": {"present": true, "section": "12. General terms — Changes to these terms", "attributes": {"unilateral": true, "acceptance": "continued access after posting or notice", "rejection_remedy": "stop using Services"}, "notes": "Separate language also permits changes to the Services, sometimes without notice."}
+  }
+}
+

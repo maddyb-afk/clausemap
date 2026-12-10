@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "target_per_category": 30,
+  "categories": [
+    {
+      "id": "technology_service_agreements",
+      "label": "Technology and online service agreements",
+      "source": "canonical_company_pages",
+      "description": "Public clickwrap, browsewrap, subscription, cloud, platform, and related technology-service agreements.",
+      "queries": []
+    },
+    {
+      "id": "ip_technology_licenses",
+      "label": "IP and technology licence agreements",
+      "source": "sec_edgar",
+      "description": "Agreements licensing software, patents, technology, trademarks, content, or other intellectual property.",
+      "queries": ["\"software license agreement\"", "\"technology license agreement\"", "\"patent license agreement\""],
+      "match_phrases": ["software license agreement", "technology license agreement", "patent license agreement", "intellectual property license agreement"],
+      "title_phrases": ["license agreement", "licence agreement"],
+      "exhibit_types": ["EX-10"]
+    },
+    {
+      "id": "sales_distribution_commercialization",
+      "label": "Sales, distribution, reseller, and commercialization agreements",
+      "source": "sec_edgar",
+      "description": "Commercial agreements appointing distributors, resellers, dealers, sales representatives, channel partners, or commercialization partners.",
+      "queries": ["\"distribution agreement\"", "\"reseller agreement\"", "\"commercialization agreement\""],
+      "match_phrases": ["distribution agreement", "distributor agreement", "reseller agreement", "channel partner agreement", "dealer agreement", "commercialization agreement"],
+      "title_phrases": ["distribution agreement", "distributor agreement", "reseller agreement", "channel partner agreement", "dealer agreement", "commercialization agreement", "sales representative agreement"],
+      "exhibit_types": ["EX-10"]
+    },
+    {
+      "id": "supply_procurement_manufacturing",
+      "label": "Supply, procurement, and manufacturing agreements",
+      "source": "sec_edgar",
+      "description": "Agreements for procurement, supply, purchase, contract manufacturing, fabrication, or production of goods and components.",
+      "queries": ["\"supply agreement\"", "\"manufacturing agreement\"", "\"procurement agreement\""],
+      "match_phrases": ["supply agreement", "manufacturing agreement", "contract manufacturing agreement", "manufacture and supply agreement", "procurement agreement"],
+      "title_phrases": ["supply agreement", "manufacturing agreement", "manufacture and supply agreement", "procurement agreement"],
+      "exhibit_types": ["EX-10"]
+    },
+    {
+      "id": "corporate_transactions_alliances",
+      "label": "Corporate transactions and strategic alliances",
+      "source": "sec_edgar",
+      "description": "Merger, stock purchase, asset purchase, joint venture, and strategic alliance agreements documenting business combinations or shared ventures.",
+      "queries": ["\"merger agreement\"", "\"stock purchase agreement\"", "\"asset purchase agreement\"", "\"joint venture agreement\""],
+      "match_phrases": ["agreement and plan of merger", "merger agreement", "stock purchase agreement", "asset purchase agreement", "joint venture agreement", "strategic alliance agreement"],
+      "title_phrases": ["agreement and plan of merger", "merger agreement", "stock purchase agreement", "asset purchase agreement", "joint venture agreement", "strategic alliance agreement"],
+      "exhibit_types": ["EX-2", "EX-10"]
+    }
+  ]
+}

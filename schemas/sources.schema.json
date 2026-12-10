@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/sources.v1.json",
+  "title": "ClauseMap recommendation sources",
+  "type": "object",
+  "required": ["schema_version", "sources"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "span_id", "document_id", "title", "section_ref", "source_url",
+          "source_file_hash_sha256", "canonical_text_hash_sha256",
+          "extraction_pipeline_version", "source_start_offset", "source_end_offset", "exact_quote"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

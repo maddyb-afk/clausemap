@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "input_sha256": "e8d9e4dc7549ae94bfcc1d4b13305d44beea499ff48f456811da5c084e37d81e",
+  "confirmed_intake": {
+    "acceptable_fallback": "a separate super-cap of 2-3x annual fees for data protection and confidentiality breaches, with gross negligence, wilful misconduct and IP indemnity uncapped",
+    "agreement_type": "services_agreement",
+    "category_id": "limitation_of_liability",
+    "commercial_role": "customer",
+    "governing_law": "unknown",
+    "precedent_policy": "executed_and_standard_terms",
+    "preferred_outcome": "cap of at least 12 months' fees with a fixed monetary floor; uncapped or super-capped carve-outs for confidentiality and data protection breach, IP indemnity, and gross negligence or wilful misconduct; data restoration costs recoverable as direct loss",
+    "represented_party": "Customer"
+  },
+  "assumptions": [
+    "Customer Data, Fees, and Sections 9 (Confidentiality), 10 (Data Protection) and 11 (Indemnities) are defined or exist in the fictional agreement as cross-referenced.",
+    "Making the cap mutual is acceptable to the Customer as the price of the carve-outs."
+  ],
+  "unresolved_issues": [
+    "None of the three retrieved precedents carves data protection breach out of the cap, and none treats data restoration costs as direct loss. Those elements of the preferred position currently have no corpus support and rest on the lawyer's own judgment and market knowledge.",
+    "AGEYE/YQAI section 10.3 re-caps IP-infringement liability despite the indemnification carve-out in 10.1. Confirm how the full agreement reconciles the two before citing it in support of an uncapped IP indemnity.",
+    "Governing law of the matter is unknown. The precedents are governed by Delaware, Texas and New York law. Whether gross negligence can be excluded or limited, and how 'direct' and 'consequential' loss are characterised, differs materially between jurisdictions. English courts, for example, have traditionally read 'consequential loss' as losses within the second limb of Hadley v Baxendale, a much narrower category than US drafting usage assumes.",
+    "Execution status of all three precedents is unverified, and none is a services MSA. Two are software licences and one is a royalty-bearing licence.",
+    "Because the proposed revision is mutual, the uncapped confidentiality and data protection carve-outs also expose the Customer to unlimited liability for its own breaches. Confirm the client accepts this or limit carve-out (b) to Supplier.",
+    "Under a mutual cap, the Supplier will ask that the Customer's obligation to pay Fees properly due sits outside the cap. That is customary and should be conceded if raised.",
+    "The bracketed floor amounts are placeholders and must be set by reference to deal value and the Customer's actual data-loss exposure.",
+    "Orientation and drafting analysis are machine-generated and have not been lawyer-validated."
+  ],
+  "model_output_status": "provisional_unvalidated"
+}

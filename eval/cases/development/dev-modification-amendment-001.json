@@ -1,0 +1,31 @@
+{
+  "case_id": "dev-modification-amendment-001",
+  "case_review_status": "machine_draft_unvalidated",
+  "category_id": "modification_amendment",
+  "excluded_documents": [
+    {
+      "document_id": "cm-9bf854ea2e0c978d",
+      "reason": "query_document"
+    }
+  ],
+  "expected_abstention": false,
+  "frozen_at": "",
+  "keyword_baseline_query": "amendment",
+  "matter_context": {
+    "acceptable_fallback": "to_be_confirmed_by_lawyer_before_freezing",
+    "agreement_type": "services",
+    "governing_law": "Province of British Columbia",
+    "negotiating_position": "to_be_confirmed_by_lawyer_before_freezing",
+    "permitted_source_kinds": [
+      "sec_edgar",
+      "canonical_web"
+    ],
+    "represented_party_role": "to_be_confirmed_by_lawyer_before_freezing"
+  },
+  "preparation_notes": "Machine-selected for category and corpus diversity. A lawyer must inspect the source, confirm matter context and expected abstention, then freeze or reject this case.",
+  "query_document_id": "cm-9bf854ea2e0c978d",
+  "query_input_span_id": "span-0c1920722a16df59db1f",
+  "query_provenance_cluster_id": "pc-9bf854ea2e0c978d",
+  "schema_version": "1.0.0",
+  "split": "development"
+}

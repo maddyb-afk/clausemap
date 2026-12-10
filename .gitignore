@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store
+
+# Collection logs are local run records.
+corpus/logs/*
+!corpus/logs/.gitkeep
+corpus/cache/
+
+# Reproducible local evidence artifacts containing third-party text.
+corpus/canonical/
+corpus/clause_spans.jsonl
+corpus/clausemap.sqlite
+
+# Confidential/local ClauseMap run outputs; the curated demo is stored separately.
+runs/
+
+# Local skill installation adapters created by scripts/install_skill.py.
+.agents/
+.claude/

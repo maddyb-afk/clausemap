@@ -1,0 +1,31 @@
+{
+  "case_id": "dev-licenses-001",
+  "case_review_status": "machine_draft_unvalidated",
+  "category_id": "licenses",
+  "excluded_documents": [
+    {
+      "document_id": "cm-ac4caa767f0aa052",
+      "reason": "query_document"
+    }
+  ],
+  "expected_abstention": false,
+  "frozen_at": "",
+  "keyword_baseline_query": "license grant",
+  "matter_context": {
+    "acceptable_fallback": "to_be_confirmed_by_lawyer_before_freezing",
+    "agreement_type": "technology_license",
+    "governing_law": "unknown",
+    "negotiating_position": "to_be_confirmed_by_lawyer_before_freezing",
+    "permitted_source_kinds": [
+      "sec_edgar",
+      "canonical_web"
+    ],
+    "represented_party_role": "to_be_confirmed_by_lawyer_before_freezing"
+  },
+  "preparation_notes": "Machine-selected for category and corpus diversity. A lawyer must inspect the source, confirm matter context and expected abstention, then freeze or reject this case.",
+  "query_document_id": "cm-ac4caa767f0aa052",
+  "query_input_span_id": "span-1c57731d7400a43df4e9",
+  "query_provenance_cluster_id": "pc-ac4caa767f0aa052",
+  "schema_version": "1.0.0",
+  "split": "development"
+}

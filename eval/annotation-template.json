@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "replace-with-frozen-case-id",
+  "legal_review_status": "machine_draft_unvalidated",
+  "reviewer": "",
+  "reviewed_at": "",
+  "expected_abstention": false,
+  "actual_abstention": false,
+  "result_assessments": [
+    {
+      "rank": 1,
+      "span_id": "replace-with-span-id",
+      "lawyer_useful": false,
+      "citation_exact": false,
+      "category_correct": false,
+      "unsupported_citation": false,
+      "orientation_assessments": [
+        {
+          "issue": "replace-with-material-issue",
+          "model_orientation": "unclear",
+          "lawyer_orientation": "unclear",
+          "correct": false,
+          "notes": "Review the textual basis and represented-party alignment."
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "keyword_baseline_assessments": [],
+  "output_schema_valid": false,
+  "seconds_to_first_useful_precedent": null,
+  "review_notes": "Do not change legal_review_status until a lawyer completes every field."
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/model-analysis.v1.json",
+  "title": "ClauseMap provisional model analysis",
+  "type": "object",
+  "required": [
+    "schema_version", "model_output_status", "category_id", "current_provision",
+    "precedents", "abstention_reason", "drafting_alternatives", "human_review_flags", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "model_output_status": {"const": "provisional_unvalidated"},
+    "category_id": {"type": "string"},
+    "current_provision": {
+      "type": "object",
+      "required": ["input_span_id", "summary"],
+      "properties": {"input_span_id": {"type": "string"}, "summary": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "precedents": {
+      "type": "array", "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "span_id", "quote_start", "quote_end", "comparability_explanation", "material_differences",
+          "confidence", "caveats", "orientation_components"
+        ],
+        "properties": {
+          "span_id": {"type": "string"}, "quote_start": {"type": "integer", "minimum": 0},
+          "quote_end": {"type": "integer", "minimum": 1}, "comparability_explanation": {"type": "string"},
+          "material_differences": {"type": "string"}, "confidence": {"enum": ["high", "medium", "low"]},
+          "caveats": {"type": "array", "items": {"type": "string"}},
+          "orientation_components": {"type": "array", "items": {"$ref": "#/$defs/orientation"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "abstention_reason": {"type": "string"},
+    "drafting_alternatives": {
+      "type": "object",
+      "required": ["preferred_position", "moderate_fallback", "minimal_amendment"],
+      "additionalProperties": {"$ref": "#/$defs/draftingOption"}
+    },
+    "adaptation": {
+      "type": ["object", "null"],
+      "required": ["selected_precedent_span_id", "proposed_revision", "drafting_rationale", "negotiation_notes"]
+    },
+    "human_review_flags": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "string"}
+  },
+  "$defs": {
+    "orientation": {
+      "type": "object",
+      "required": ["issue", "orientation", "textual_basis", "alignment_with_confirmed_position"],
+      "properties": {
+        "issue": {"type": "string"},
+        "orientation": {"enum": ["favours_represented_party", "favours_counterparty", "mutual", "mixed", "unclear"]},
+        "textual_basis": {"type": "string"},
+        "alignment_with_confirmed_position": {"type": "string"}
+      }
+    },
+    "draftingOption": {
+      "type": "object",
+      "required": ["text", "supporting_span_ids"],
+      "properties": {
+        "text": {"type": "string"},
+        "supporting_span_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "additionalProperties": false
+}

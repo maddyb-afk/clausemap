@@ -1,0 +1,174 @@
+{
+  "taxonomy_id": "clausemap-core-clauses",
+  "taxonomy_version": "1.0.0",
+  "open_vocabulary": true,
+  "categories": [
+    {
+      "id": "parties",
+      "label": "Parties",
+      "definition": "Identifies the legal persons entering the agreement and rules that determine the contracting entity.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["assignment", "licenses"],
+      "default_attributes": ["legal_name", "entity_type", "jurisdiction", "contracting_role"]
+    },
+    {
+      "id": "term",
+      "label": "Term",
+      "definition": "Defines when the agreement starts, its duration, and when its initial or current term ends.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["renewal", "termination"],
+      "default_attributes": ["start_event", "duration", "end_event"]
+    },
+    {
+      "id": "renewal",
+      "label": "Renewal",
+      "definition": "Defines automatic or optional extensions, renewal periods, notice windows, and opt-out mechanics.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["term", "termination"],
+      "default_attributes": ["renewal_type", "renewal_period", "notice_window", "opt_out_method"]
+    },
+    {
+      "id": "termination",
+      "label": "Termination",
+      "definition": "Allocates rights and procedures to end the agreement and the contractual consequences of ending it.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["term", "renewal", "force_majeure"],
+      "default_attributes": ["right_holder", "trigger", "termination_type", "notice_period", "cure_period", "consequences", "survival"]
+    },
+    {
+      "id": "fees_payment",
+      "label": "Fees and payment",
+      "definition": "Allocates price, billing, tax, payment-timing, late-charge, refund, credit, and non-payment obligations.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["limitation_of_liability", "termination"],
+      "default_attributes": ["fee_basis", "invoice_timing", "payment_deadline", "taxes", "late_payment", "refunds"]
+    },
+    {
+      "id": "warranties",
+      "label": "Warranties",
+      "definition": "States affirmative contractual assurances about authority, compliance, performance, quality, rights, or facts.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["disclaimers", "indemnification"],
+      "default_attributes": ["warrantor", "beneficiary", "assurance", "duration", "remedy"]
+    },
+    {
+      "id": "disclaimers",
+      "label": "Disclaimers",
+      "definition": "Negates or limits warranties, representations, guarantees, reliance, availability, accuracy, or fitness assurances.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["warranties", "limitation_of_liability"],
+      "default_attributes": ["disclaimed_subject", "disclaimer_scope", "exceptions"]
+    },
+    {
+      "id": "limitation_of_liability",
+      "label": "Limitation of liability",
+      "definition": "Constrains contractual exposure through caps, excluded losses, carve-outs, super-caps, exclusive remedies, or claim periods.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["indemnification", "disclaimers"],
+      "default_attributes": ["cap_formula", "aggregate_status", "measurement_period", "excluded_losses", "carve_outs", "super_caps", "unlimited_liabilities", "indemnity_interaction", "mutuality"]
+    },
+    {
+      "id": "indemnification",
+      "label": "Indemnification",
+      "definition": "Allocates duties to defend, indemnify, or hold harmless against defined claims, losses, liabilities, or expenses.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["limitation_of_liability", "warranties"],
+      "default_attributes": ["indemnitor", "beneficiary", "covered_claims", "exclusions", "defense_control", "settlement_control", "settlement_consent", "procedure", "aggregate_cap", "liability_cap_interaction", "mutuality"]
+    },
+    {
+      "id": "ip_ownership",
+      "label": "Intellectual-property ownership",
+      "definition": "Allocates title to pre-existing IP, deliverables, service IP, customer content, feedback, and newly created IP.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["licenses", "assignment"],
+      "default_attributes": ["asset", "owner", "creation_timing", "assignment_mechanism"]
+    },
+    {
+      "id": "licenses",
+      "label": "Licences",
+      "definition": "Grants permissions to access, host, reproduce, modify, distribute, sublicense, or otherwise use intellectual property or content.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["ip_ownership", "assignment"],
+      "default_attributes": ["licensor", "licensee", "licensed_asset", "scope", "territory", "duration", "sublicensing", "revocability"]
+    },
+    {
+      "id": "confidentiality",
+      "label": "Confidentiality",
+      "definition": "Controls permitted use and disclosure of non-public information, exclusions, safeguards, compelled disclosure, and return or destruction.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["data_privacy", "ip_ownership"],
+      "default_attributes": ["discloser", "recipient", "protected_information", "permitted_use", "exclusions", "duration", "return_destruction"]
+    },
+    {
+      "id": "data_privacy",
+      "label": "Data and privacy",
+      "definition": "Controls collection, processing, use, disclosure, security, retention, deletion, transfers, and data-protection roles.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["confidentiality", "ip_ownership"],
+      "default_attributes": ["data_type", "party_roles", "processing_purpose", "security_standard", "retention", "deletion", "transfers"]
+    },
+    {
+      "id": "assignment",
+      "label": "Assignment",
+      "definition": "Controls transfer of the agreement or contractual rights and duties, including consent and change-of-control exceptions.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["ip_ownership", "licenses"],
+      "default_attributes": ["restricted_party", "consent_rule", "permitted_transfers", "change_of_control", "invalid_transfer_effect"]
+    },
+    {
+      "id": "governing_law",
+      "label": "Governing law",
+      "definition": "Selects the substantive law governing interpretation and enforcement, including conflict-of-laws exclusions.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["dispute_resolution"],
+      "default_attributes": ["jurisdiction", "conflicts_exclusion"]
+    },
+    {
+      "id": "dispute_resolution",
+      "label": "Dispute resolution",
+      "definition": "Defines how and where disputes proceed, including escalation, courts, arbitration, venue, waivers, and interim relief.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["governing_law"],
+      "default_attributes": ["process", "forum", "venue", "arbitration_rules", "waivers", "injunctive_relief"]
+    },
+    {
+      "id": "force_majeure",
+      "label": "Force majeure",
+      "definition": "Excuses or delays performance for defined events outside reasonable control and states notice, mitigation, payment, and termination effects.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["termination", "disclaimers"],
+      "default_attributes": ["events", "affected_obligations", "notice", "mitigation", "payment_exclusion", "extended_event_termination"]
+    },
+    {
+      "id": "modification_amendment",
+      "label": "Modification and amendment",
+      "definition": "Defines how contractual terms may change, including mutual writing requirements, unilateral updates, notice, acceptance, and rejection rights.",
+      "status": "baseline",
+      "introduced_in": "1.0.0",
+      "distinguishes_from": ["assignment", "termination"],
+      "default_attributes": ["change_method", "consent_requirement", "notice", "effective_date", "continued_use", "rejection_right"]
+    }
+  ],
+  "extension_policy": {
+    "required_fields": ["id", "label", "definition", "status", "introduced_in", "distinguishes_from", "default_attributes", "supporting_examples", "counterexamples", "review_owner"],
+    "versioning_rule": "Adding, splitting, merging, or materially redefining a category requires a new taxonomy version and a migration note; prior labels retain their original taxonomy version.",
+    "evaluation_rule": "A provisional category may be indexed and inspected but may not be reported as legally validated until examples, counterexamples, and labels have been reviewed by a lawyer."
+  }
+}

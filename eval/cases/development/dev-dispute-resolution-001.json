@@ -1,0 +1,31 @@
+{
+  "case_id": "dev-dispute-resolution-001",
+  "case_review_status": "machine_draft_unvalidated",
+  "category_id": "dispute_resolution",
+  "excluded_documents": [
+    {
+      "document_id": "cm-61571f96ba7dcfc6",
+      "reason": "query_document"
+    }
+  ],
+  "expected_abstention": false,
+  "frozen_at": "",
+  "keyword_baseline_query": "dispute resolution",
+  "matter_context": {
+    "acceptable_fallback": "to_be_confirmed_by_lawyer_before_freezing",
+    "agreement_type": "preliminary_agreement",
+    "governing_law": "State of Delaware",
+    "negotiating_position": "to_be_confirmed_by_lawyer_before_freezing",
+    "permitted_source_kinds": [
+      "sec_edgar",
+      "canonical_web"
+    ],
+    "represented_party_role": "to_be_confirmed_by_lawyer_before_freezing"
+  },
+  "preparation_notes": "Machine-selected for category and corpus diversity. A lawyer must inspect the source, confirm matter context and expected abstention, then freeze or reject this case.",
+  "query_document_id": "cm-61571f96ba7dcfc6",
+  "query_input_span_id": "span-d9c2deac453cc2f83b00",
+  "query_provenance_cluster_id": "pc-61571f96ba7dcfc6",
+  "schema_version": "1.0.0",
+  "split": "development"
+}

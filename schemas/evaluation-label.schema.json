@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/evaluation-label.v1.json",
+  "title": "ClauseMap lawyer evaluation label",
+  "type": "object",
+  "required": [
+    "schema_version", "case_id", "legal_review_status", "reviewer", "reviewed_at",
+    "expected_abstention", "actual_abstention", "result_assessments",
+    "keyword_baseline_assessments", "output_schema_valid"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "case_id": {"type": "string"},
+    "legal_review_status": {"enum": ["machine_draft_unvalidated", "lawyer_validated"]},
+    "reviewer": {"type": "string"},
+    "reviewed_at": {"type": "string"},
+    "expected_abstention": {"type": "boolean"},
+    "actual_abstention": {"type": "boolean"},
+    "result_assessments": {"type": "array", "items": {"$ref": "#/$defs/assessment"}},
+    "keyword_baseline_assessments": {"type": "array", "items": {"$ref": "#/$defs/baselineAssessment"}},
+    "output_schema_valid": {"type": "boolean"},
+    "seconds_to_first_useful_precedent": {"type": ["number", "null"], "minimum": 0},
+    "review_notes": {"type": "string"}
+  },
+  "$defs": {
+    "baselineAssessment": {
+      "type": "object",
+      "required": ["rank", "span_id", "lawyer_useful", "notes"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "span_id": {"type": "string"},
+        "lawyer_useful": {"type": "boolean"},
+        "notes": {"type": "string"}
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "required": ["rank", "span_id", "lawyer_useful", "citation_exact", "category_correct", "unsupported_citation", "orientation_assessments"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "span_id": {"type": "string"},
+        "lawyer_useful": {"type": "boolean"},
+        "citation_exact": {"type": "boolean"},
+        "category_correct": {"type": "boolean"},
+        "unsupported_citation": {"type": "boolean"},
+        "orientation_assessments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["issue", "model_orientation", "lawyer_orientation", "correct", "notes"],
+            "properties": {
+              "issue": {"type": "string"},
+              "model_orientation": {"enum": ["favours_represented_party", "favours_counterparty", "mutual", "mixed", "unclear"]},
+              "lawyer_orientation": {"enum": ["favours_represented_party", "favours_counterparty", "mutual", "mixed", "unclear"]},
+              "correct": {"type": "boolean"},
+              "notes": {"type": "string"}
+            }
+          }
+        },
+        "notes": {"type": "string"}
+      }
+    }
+  },
+  "additionalProperties": false
+}

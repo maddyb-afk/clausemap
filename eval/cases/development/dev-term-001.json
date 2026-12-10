@@ -1,0 +1,31 @@
+{
+  "case_id": "dev-term-001",
+  "case_review_status": "machine_draft_unvalidated",
+  "category_id": "term",
+  "excluded_documents": [
+    {
+      "document_id": "cm-3c36cf27b90a246c",
+      "reason": "query_document"
+    }
+  ],
+  "expected_abstention": false,
+  "frozen_at": "",
+  "keyword_baseline_query": "initial term",
+  "matter_context": {
+    "acceptable_fallback": "to_be_confirmed_by_lawyer_before_freezing",
+    "agreement_type": "supply_manufacturing",
+    "governing_law": "unknown",
+    "negotiating_position": "to_be_confirmed_by_lawyer_before_freezing",
+    "permitted_source_kinds": [
+      "sec_edgar",
+      "canonical_web"
+    ],
+    "represented_party_role": "to_be_confirmed_by_lawyer_before_freezing"
+  },
+  "preparation_notes": "Machine-selected for category and corpus diversity. A lawyer must inspect the source, confirm matter context and expected abstention, then freeze or reject this case.",
+  "query_document_id": "cm-3c36cf27b90a246c",
+  "query_input_span_id": "span-13e49912647c8bda35e0",
+  "query_provenance_cluster_id": "pc-3c36cf27b90a246c",
+  "schema_version": "1.0.0",
+  "split": "development"
+}

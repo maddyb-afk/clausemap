@@ -1,0 +1,4 @@
+interface:
+  display_name: "DealBrief Contract Review"
+  short_description: "Source-grounded commercial contract review"
+  default_prompt: "Use $contract-review to review this agreement against the DealBrief taxonomy."

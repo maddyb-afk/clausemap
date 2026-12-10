@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clausemap.example/schemas/search-results.v1.json",
+  "title": "ClauseMap deterministic search results",
+  "type": "object",
+  "required": ["schema_version", "category_id", "query", "filters", "results"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "category_id": {"type": "string", "minLength": 1},
+    "query": {"type": "string"},
+    "filters": {"type": "object"},
+    "results": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {"$ref": "source-span.schema.json"},
+          {
+            "type": "object",
+            "required": ["category_id", "retrieval_basis", "text_score"],
+            "properties": {
+              "category_id": {"type": "string"},
+              "retrieval_basis": {"type": "string"},
+              "text_score": {"type": "number"}
+            }
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}
