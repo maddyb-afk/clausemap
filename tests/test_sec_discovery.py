@@ -374,6 +374,18 @@ class SecDiscoveryTests(unittest.TestCase):
         self.assertEqual([item["selection_status"] for item in merged[1:]], ["selected_auto_unvalidated"] * 2)
         self.assertEqual(carry_rejections(merged, previous), 0)  # nothing left to carry
 
+    def test_an_investor_presentation_that_mentions_an_nda_is_not_an_nda(self):
+        category = {"label": "Confidentiality and non-disclosure agreements",
+                    "title_phrases": ["non-disclosure agreement", "confidentiality agreement"]}
+        deck = ("Exhibit 99.2 Cleansing Materials OCTOBER 2026 SUBJECT TO EXPRESS NON-DISCLOSURE AGREEMENT "
+                + "Disclaimer. This presentation has been prepared by the Company. " * 20)
+        investor_day = "ZAGG INC INVESTOR DAY CONFIDENTIAL subject to the non-disclosure agreement " + "slide " * 80
+        for text in (deck, investor_day):
+            self.assertIn("presentation", opening_exclusion_reason(text, category) or "")
+        nda = ("Exhibit 10.1 NON-DISCLOSURE AGREEMENT This Non-Disclosure Agreement (this \"Agreement\") is "
+               "made between the parties. " + "The Recipient shall keep the information confidential. " * 30)
+        self.assertIsNone(opening_exclusion_reason(nda, category))
+
     def test_a_target_law_is_matched_as_a_whole_word(self):
         india = {"id": "india", "search_phrases": ['"laws of India"'], "accept": ["india"]}
         governed = "This Agreement shall be governed by and construed in accordance with the laws of the State of {}."

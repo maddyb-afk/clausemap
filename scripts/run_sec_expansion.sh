@@ -29,6 +29,10 @@ if [[ -z "${CLAUSEMAP_SEC_USER_AGENT:-}" ]]; then
   echo "  CLAUSEMAP_SEC_USER_AGENT=\"ClauseMap you@your-domain\" scripts/run_sec_expansion.sh" >&2
   exit 2
 fi
+if [[ "$CLAUSEMAP_SEC_USER_AGENT" != *" "*"@"* ]]; then
+  echo "CLAUSEMAP_SEC_USER_AGENT needs a name and a contact email, for example \"ClauseMap you@your-domain\"." >&2
+  exit 2
+fi
 case "$CLAUSEMAP_SEC_USER_AGENT" in
   *your-domain*|*example.com*|*YOUR_EMAIL*)
     echo "Replace the placeholder in CLAUSEMAP_SEC_USER_AGENT with your own contact email." >&2
@@ -86,6 +90,10 @@ done < <("$PYTHON" -c 'import json
 for item in json.load(open("corpus/categories.json"))["categories"]:
     if item["source"] == "sec_edgar":
         print(item["id"])')
+if [[ ${#CATEGORIES[@]} -eq 0 ]]; then
+  echo "No SEC agreement types were found in corpus/categories.json." >&2
+  exit 1
+fi
 
 # Each process takes the next type nobody has taken yet. Making a folder either
 # succeeds or fails as one step, so two processes can never take the same type and
@@ -129,10 +137,13 @@ done
 wait
 after=$(count_candidates)
 echo "   discovery finished: $((after - before)) new candidates"
-if [[ "$after" -eq "$before" ]]; then
-  echo "No new candidates were found. Last lines of the discovery logs:" >&2
+if [[ "$after" -eq 0 ]]; then
+  echo "The search found no candidates at all. Last lines of the discovery logs:" >&2
   tail -n 5 "$LOGS"/discovery-worker-*.log >&2 || true
   exit 1
+fi
+if [[ "$after" -eq "$before" ]]; then
+  echo "   nothing new this time; finishing the later stages for the candidates already found"
 fi
 
 echo "== 3/6 Merging, screening and registering candidates"
@@ -151,7 +162,7 @@ echo "== 5/6 Rebuilding the manifest and reports"
 "$PYTHON" scripts/validate_manifest.py || echo "   manifest validation reported problems; review before committing"
 
 echo "== 6/6 Rebuilding the search index"
-.venv/bin/clausemap build > /dev/null
+"$PYTHON" -m clausemap.cli build > /dev/null
 "$PYTHON" scripts/report_corpus_audit.py > /dev/null || true
 "$PYTHON" scripts/report_collection.py > /dev/null || true
 "$PYTHON" - <<'PY'

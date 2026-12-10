@@ -30,6 +30,10 @@ def document_id(source_url: str) -> str:
     return "cm-" + hashlib.sha256(source_url.encode("utf-8")).hexdigest()[:16]
 
 
+# Sources whose text is kept out of the repository (see validate_manifest.py).
+LOCAL_ONLY_SOURCE_KINDS = {"canonical_web", "regulator_web"}
+
+
 def read_csv(path: Path):
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
@@ -510,6 +514,8 @@ def build(root: Path):
         for row in read_csv(root / "corpus/sources.csv")
     }
     records = []
+    manifest_path = root / "corpus/manifest.csv"
+    previous = {row["document_id"]: row for row in read_csv(manifest_path)} if manifest_path.is_file() else {}
     bodies = {}
     for source in registry:
         key = (source["company"].casefold(), source["source_url"])
@@ -519,6 +525,12 @@ def build(root: Path):
         path = root / local_path if local_path else None
         body = document_body(path) if path and path.is_file() else ""
         doc_id = document_id(source["source_url"])
+        if status == "success" and not body and source.get("source_kind") in LOCAL_ONLY_SOURCE_KINDS \
+                and doc_id in previous:
+            # A text kept out of the repository and not fetched on this computer (for
+            # example in a fresh clone): keep what the manifest already records about it.
+            records.append(previous[doc_id])
+            continue
         if body:
             bodies[doc_id] = body
         classification = classify_document(source, body) if body or source.get("source_kind") == "canonical_web" else {

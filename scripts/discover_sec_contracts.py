@@ -232,6 +232,8 @@ OTHER_DOCUMENT_OPENINGS = [
      "term sheet, letter of intent or announcement rather than a complete agreement"),
     (re.compile(r"\bdear [\w.\[\]* ]{1,40}[:,]|\bladies and gentlemen\b|\bto whom it may concern\b|\bvia e-?mail\b"),
      "letter rather than a complete agreement"),
+    (re.compile(r"\binvestor day\b|\binvestor presentation\b|\bcleansing materials?\b|\bthis presentation\b"),
+     "presentation rather than an agreement"),
 ]
 
 

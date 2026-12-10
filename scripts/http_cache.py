@@ -5,6 +5,7 @@ import json
 import os
 import socket
 import time
+import uuid
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -68,8 +69,10 @@ class VerifiedDownloadCache:
         self.directory.mkdir(parents=True, exist_ok=True)
         body_path, metadata_path = self._paths(url)
         digest = hashlib.sha256(body).hexdigest()
-        body_temporary = body_path.with_suffix(".bin.tmp")
-        metadata_temporary = metadata_path.with_suffix(".json.tmp")
+        # Several processes may store the same URL at once; each writes its own files.
+        token = uuid.uuid4().hex
+        body_temporary = body_path.with_name(f"{body_path.name}.{token}.tmp")
+        metadata_temporary = metadata_path.with_name(f"{metadata_path.name}.{token}.tmp")
         body_temporary.write_bytes(body)
         metadata_temporary.write_text(json.dumps({
             "schema_version": "1.0.0",
@@ -123,7 +126,10 @@ class RateLimitedClient:
 
     def get(self, url: str, accept: str = "text/html,application/xhtml+xml,text/plain;q=0.9") -> CachedResponse:
         if self.cache and not self.refresh_cache:
-            cached = self.cache.load(url)
+            try:
+                cached = self.cache.load(url)
+            except ValueError:
+                cached = None  # incomplete or damaged entry: never used, fetched again
             if cached:
                 return cached
         if self.offline:

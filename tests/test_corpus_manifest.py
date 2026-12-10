@@ -1,5 +1,8 @@
+import csv
 import json
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -115,6 +118,37 @@ class CorpusManifestTests(unittest.TestCase):
             + "The parties shall collaborate on the research plan. " * 40
         )
         self.assertEqual(classify_document(source, body)["agreement_type"], "development_collaboration")
+
+    def test_a_local_only_text_missing_from_this_computer_keeps_its_recorded_row(self):
+        from build_corpus_manifest import build
+
+        def write(path, rows):
+            with path.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(rows)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "corpus/documents").mkdir(parents=True)
+            shutil.copy(ROOT / "corpus/categories.json", root / "corpus/categories.json")
+            source = {
+                "company": "Example", "document_title": "Terms of Service", "agreement_type": "consumer terms",
+                "contract_category": "technology_service_agreements", "source_kind": "canonical_web",
+                "source_url": "https://example.com/terms",
+            }
+            write(root / "corpus/source_registry.csv", [source])
+            document = root / "corpus/documents/example--terms-of-service.md"
+            document.write_text("---\ncompany: Example\n---\n\n# Terms\n\n" + "Customer shall pay the fees. " * 300,
+                                encoding="utf-8")
+            write(root / "corpus/sources.csv", [{
+                **source, "collection_status": "success", "retrieved_at": "2026-12-01T00:00:00Z",
+                "local_path": "corpus/documents/example--terms-of-service.md",
+            }])
+            first = build(root)
+            write(root / "corpus/manifest.csv", first)
+            document.unlink()
+            self.assertEqual(build(root), first)
 
     def test_every_source_category_declares_a_known_practice_area(self):
         areas = practice_areas(ROOT)

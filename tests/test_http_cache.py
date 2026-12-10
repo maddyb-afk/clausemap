@@ -59,6 +59,34 @@ class HttpCacheTests(unittest.TestCase):
             with self.assertRaises(socket.timeout):
                 client.get("https://example.com/a")
 
+    def test_a_damaged_cache_entry_is_fetched_again(self):
+        class Response:
+            headers = mock.Mock(get_content_type=lambda: "text/html")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self, size):
+                return b"agreement text"
+
+            def geturl(self):
+                return "https://example.com/a"
+
+        with tempfile.TemporaryDirectory() as directory:
+            cache = VerifiedDownloadCache(Path(directory))
+            url = "https://example.com/a"
+            cache.store(url, b"old text", url, "text/html")
+            body_path, _ = cache._paths(url)
+            body_path.write_bytes(b"tampered")
+            client = RateLimitedClient("ClauseMap test", delay=0, timeout=5, cache=cache, sleeper=lambda seconds: None)
+            with mock.patch("urllib.request.urlopen", return_value=Response()):
+                self.assertEqual(client.get(url).body, b"agreement text")
+            self.assertEqual(cache.load(url).body, b"agreement text")
+            self.assertEqual(sorted(path.suffix for path in Path(directory).iterdir()), [".bin", ".json"])
+
     def test_offline_client_serves_the_cache_and_never_uses_the_network(self):
         with tempfile.TemporaryDirectory() as directory:
             cache = VerifiedDownloadCache(Path(directory))
