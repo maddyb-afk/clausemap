@@ -12,6 +12,7 @@ here is deterministic; nothing is a legal relevance determination.
 """
 
 import csv
+import functools
 import hashlib
 import math
 import re
@@ -69,8 +70,13 @@ _cache = {}
 _cache_lock = threading.Lock()
 
 
+@functools.lru_cache(maxsize=500_000)
 def stem(word):
-    """Deliberately crude suffix stripping; it only has to group inflections."""
+    """Deliberately crude suffix stripping; it only has to group inflections.
+
+    Cached because a category of several thousand passages repeats the same few
+    thousand words millions of times.
+    """
     word = word.casefold()
     if word.endswith("'s") or word.endswith("’s"):
         word = word[:-2]
@@ -93,7 +99,9 @@ def tokenize(text):
     return stems
 
 
+@functools.lru_cache(maxsize=50_000)
 def _descriptor_stems(value, generic):
+    """Stems describing an agreement type or governing law. Callers must not mutate the result."""
     text = re.sub(r"[_/\-]+", " ", (value or "").casefold())
     words = []
     for word in re.findall(r"[a-z]+", text):
@@ -172,19 +180,25 @@ class _CategoryIndex:
         self.document_frequency = Counter()
         for counter in self.tokens:
             self.document_frequency.update(counter.keys())
+        # Neither of these depends on the query, so they are worked out once per
+        # index build instead of once per search.
+        self._phrases = [self.label.casefold()] + self.cues
+        self._numbered_heading = re.compile(
+            r"\b\d{1,3}\.?\s*[|:\-–—]?\s*(?:" + "|".join(re.escape(phrase) for phrase in self._phrases) + ")"
+        )
+        self.headings = [self._heading_strength(row) for row in rows]
+        self.cue_lists = [self._cue_hits(row) for row in rows]
 
-    def heading_strength(self, row):
+    def _heading_strength(self, row):
         """1.0 when the span opens with, or contains a numbered heading for, the category."""
         if row["retrieval_basis"] == "under_category_heading":
             return 0.9
         flat = " ".join(row["text"].split()).casefold()
-        phrases = [self.label.casefold()] + self.cues
         opening = flat[:200]
-        if any(phrase in opening for phrase in phrases):
+        if any(phrase in opening for phrase in self._phrases):
             return 1.0
-        for phrase in phrases:
-            if re.search(r"\b\d{1,3}\.?\s*[|:\-–—]?\s*" + re.escape(phrase), flat):
-                return 1.0
+        if self._numbered_heading.search(flat):
+            return 1.0
         if self.label_stems & set(tokenize(row["section_ref"])):
             return 0.6
         return 0.0
@@ -204,7 +218,7 @@ class _CategoryIndex:
             offset += len(line)
         return "", 0
 
-    def cue_hits(self, row):
+    def _cue_hits(self, row):
         text = row["text"].casefold()
         return [cue for cue in self.cues if cue in text]
 
@@ -377,20 +391,20 @@ def build_candidate_pool(
         position_score, position_matched = _bm25(counter, length, index.average_length, position_weights, inverse)
         matched = [token for _, token in sorted(position_matched, reverse=True)]
         matched += [token for _, token in sorted(clause_matched, reverse=True) if token not in matched]
-        scored.append((row, extra, clause_score, position_score, matched, len(position_matched)))
+        scored.append((row, extra, clause_score, position_score, matched, len(position_matched), position))
 
     best_clause = max((item[2] for item in scored), default=0.0)
     best_position = max((item[3] for item in scored), default=0.0)
     ranked = []
-    for row, extra, clause_score, position_score, matched, position_hits in scored:
+    for row, extra, clause_score, position_score, matched, position_hits, position in scored:
         clause_component = clause_score / best_clause if best_clause else 0.0
         position_component = position_score / best_position if best_position else 0.0
         if best_position and best_clause:
             text_component = 0.4 * clause_component + 0.6 * position_component
         else:
             text_component = position_component or clause_component
-        heading = index.heading_strength(row)
-        cue_hits = index.cue_hits(row)
+        heading = index.headings[position]
+        cue_hits = index.cue_lists[position]
         type_stems = _descriptor_stems(
             " ".join([row["agreement_type"], extra.get("agreement_subtype", ""), row["title"]]), _GENERIC_TYPE_WORDS
         )
