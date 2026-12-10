@@ -3,17 +3,29 @@
 **Find how real public contracts handle a clause, quote them exactly, and adapt them
 to your client's position, with every quotation traceable to its source.**
 
-When negotiating a clause, a lawyer usually wants to know how other parties have
-actually drafted it. General-purpose AI answers from memory and can invent
-precedent. ClauseMap answers only from a local corpus of 965 public agreements: 925
-exhibits filed with the US Securities and Exchange Commission (SEC) through its EDGAR
-filing system, covering 13 kinds of commercial and corporate agreement, 31
-published technology-company terms of service, and 9 standard agreements prescribed
-by the Securities and Exchange Board of India (SEBI). Its finalizer
-refuses to output any quotation that does not match the stored source text exactly.
+When negotiating a clause, a lawyer wants to know how other parties have actually
+drafted it. General-purpose AI answers from memory and can invent precedent.
+ClauseMap answers only from a library of 925 real agreements that companies filed
+with the US Securities and Exchange Commission (SEC), covering 13 kinds of commercial
+and corporate agreement.
+
+The AI never types a quotation. Every quoted passage is copied by code from the
+filed agreement, so a quote cannot be made up.
 
 Built by Madhav Behl, a corporate lawyer (Bar Council of India), as an open-source
 legal-engineering project.
+
+## New here?
+
+- **Two minutes, nothing to install.** Read a
+  [finished report](demo/limitation-of-liability/output/recommendation.md) on a
+  one-sided limitation of liability clause, and the
+  [changes it proposes](demo/limitation-of-liability/output/redline.diff).
+- **Ten minutes.** Follow [Quick start](#quick-start), run `clausemap serve`, choose
+  **Load the worked example**, then **Find precedents**. The search runs on your own
+  computer.
+- **Checking the claims.** [CLAIMS.md](CLAIMS.md) says what has been verified and what
+  has not. [docs/LIMITATIONS.md](docs/LIMITATIONS.md) lists the known problems.
 
 ## What it looks like
 
@@ -49,9 +61,8 @@ redline (`redline.diff`).
    terminations, side letters and unrelated filings (loans, offer letters, press
    releases) are left out, and each rejection is recorded with its reason in
    `corpus/sec_candidates.csv`. Every agreement is labelled with its type, practice
-   area (commercial, corporate or capital markets) and, where stated, governing law.
-   Agreements published as PDF (the SEBI ones) are read from the PDF's text.
-2. **Evidence index.** Documents are normalized and split into 50,623 heading-aware
+   area (commercial or corporate) and, where stated, governing law.
+2. **Evidence index.** Documents are normalized and split into 48,725 heading-aware
    clause spans with fixed character offsets, searchable with SQLite full-text search
    across 18 clause categories (termination, limitation of liability,
    indemnification, confidentiality, data privacy, governing law and 12 more).
@@ -60,7 +71,7 @@ redline (`redline.diff`).
 4. **Candidate search.** The clause and the confirmed position, in plain language,
    are ranked against every stored span in the category. Each candidate shows why it
    surfaced (heading, shared terms, agreement type, governing law) and what to be
-   wary of (online terms, unknown execution status, redactions). The confirmed
+   wary of (standard-form terms, unknown execution status, redactions). The confirmed
    precedent policy is a hard gate, and no single source can fill the list.
 5. **Model step.** A large language model (LLM) compares the candidates and proposes
    up to three precedents. It names each by span ID and copies the words it relies
@@ -78,10 +89,7 @@ where a quotation starts and stops, since a cut can change its sense.
 
 Requires Python 3.9 or later. Run the commands from the repository folder; without installing, `python scripts/clausemap.py` does the same as `clausemap`.
 
-A fresh copy indexes the 925 SEC agreements (48,725 passages). The 31 published
-online terms and 9 SEBI agreements are not in the repository; fetch them with
-`python scripts/collect.py --source-kind canonical_web` and
-`--source-kind regulator_web`, then run `clausemap build` again.
+`clausemap build` indexes the 925 agreements as 48,725 passages in about 20 seconds.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -151,8 +159,7 @@ surrounding context), `clausemap verify-quote SPAN_ID "exact words"`, and
 ## Demos
 
 - [Limitation of liability, customer-side technology services agreement](demo/limitation-of-liability/README.md)
-- [Assignment clause](demo/README.md): its precedents are published online terms, which are not in the
-  repository; fetch them first (see the demo's README)
+
 
 Both use fictional, non-confidential input clauses.
 
@@ -221,8 +228,6 @@ research and reference; source URLs and filing identifiers are recorded in
 `corpus/manifest.csv`.
 
 Only the agreements filed with the SEC are part of the repository, each with a link
-to its filing. The published online terms and the SEBI agreements are listed by
-link and kept on the local computer only; `corpus/README.md` says how to fetch them.
-The reasons are in the
-[data-access policy](docs/DATA_ACCESS.md#reuse-terms-by-source). A party to an
+to its filing. A few other sources used during development are listed by link only, for the
+reasons in the [data-access policy](docs/DATA_ACCESS.md#reuse-terms-by-source). A party to an
 agreement here who wants its text removed need only ask.
