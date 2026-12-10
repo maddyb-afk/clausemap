@@ -29,6 +29,13 @@ class NumberTests(unittest.TestCase):
         located = locate_quote(span, "The cap shall not exceed $1,000")
         self.assertTrue(span[located["start"]:located["end"]].endswith("$1,000,000"))
 
+    def test_a_quotation_never_starts_or_ends_inside_a_hyphenated_word(self):
+        from clausemap.quotes import locate_quote
+        span = "Licensor grants a non-exclusive and non-transferable license within twenty-four hours of notice."
+        located = locate_quote(span, "exclusive and non-transferable license within twenty")
+        self.assertEqual(span[located["start"]:located["end"]],
+                         "non-exclusive and non-transferable license within twenty-four")
+
 
 class LocateQuoteTests(unittest.TestCase):
     def located(self, quote):

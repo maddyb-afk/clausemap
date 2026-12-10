@@ -87,7 +87,12 @@ def _joined(text, index):
     # "$1,000,000" and "2.5": a separator between digits does not end the number.
     if here in ",." and before.isdigit() and index + 1 < len(text) and text[index + 1].isdigit():
         return True
-    return before in ",." and here.isdigit() and index >= 2 and text[index - 2].isdigit()
+    if before in ",." and here.isdigit() and index >= 2 and text[index - 2].isdigit():
+        return True
+    # "non-exclusive", "twenty-four": cutting at the hyphen can reverse the meaning.
+    if here in "-\u2011" and before.isalnum() and index + 1 < len(text) and text[index + 1].isalnum():
+        return True
+    return before in "-\u2011" and here.isalnum() and index >= 2 and text[index - 2].isalnum()
 
 
 def _snap_to_words(text, start, end):

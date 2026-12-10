@@ -612,8 +612,7 @@ def resolve_draft(draft, prepared, input_span_id, pool):
         if len(candidate["text"][located["start"]:located["end"]].strip()) < MIN_QUOTE_CHARS:
             drop(span_id, f"its quotation is too short to stand as a precedent (under {MIN_QUOTE_CHARS} characters).")
             continue
-        if located["method"] in LOOSE_METHODS and not _only_leaves_words_out(
-                quote, candidate["text"][located["start"]:located["end"]]):
+        if not _only_leaves_words_out(quote, candidate["text"][located["start"]:located["end"]]):
             drop(span_id, "its copy changes or adds words that are not in the stored source text.")
             continue
         caveats = _strings(item.get("caveats"))

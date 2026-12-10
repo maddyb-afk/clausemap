@@ -70,12 +70,13 @@ redline (`redline.diff`).
    words, or whose quotation is too short to prove anything. The finalizer then re-checks every offset and exports
    the report, sources, review log and a mechanical redline.
 
-The model can be wrong about relevance. It cannot fabricate a quotation.
+The model can be wrong about relevance. It cannot put words into a quotation: each
+one is a continuous run of the stored source text, placed there by code. Do check
+where a quotation starts and stops, since a cut can change its sense.
 
 ## Quick start
 
-Requires Python 3.9 or later. Run the commands from the repository folder; without
-installing, `python -m clausemap.cli` does the same as `clausemap`.
+Requires Python 3.9 or later. Run the commands from the repository folder; without installing, `python scripts/clausemap.py` does the same as `clausemap`.
 
 A fresh copy indexes the 925 SEC agreements (48,725 passages). The 31 published
 online terms and 9 SEBI agreements are not in the repository; fetch them with
@@ -83,7 +84,7 @@ online terms and 9 SEBI agreements are not in the repository; fetch them with
 `--source-kind regulator_web`, then run `clausemap build` again.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 clausemap build                                     # builds the local index
 clausemap search --category limitation_of_liability \

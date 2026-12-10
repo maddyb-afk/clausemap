@@ -140,11 +140,14 @@ a sample of the corpus, and the quotation guarantee. What they found, and what c
 - A copy that changed a word (for example "limited" for "unlimited") could still be
   matched to a passage: the stored text was shown, with a warning, but the analysis
   could rest on the changed word. A copy may now leave words out but not change or
-  add any. Quotations under 30 characters are refused, a number is never cut short
-  ("$1,000" for "$1,000,000"), and a proposed revision based on a precedent that failed
+  add any. Quotations under 30 characters are refused, a figure or a hyphenated word is not cut in the middle ("$1,000" for "$1,000,000",
+  "exclusive" for "non-exclusive"), although a quotation can still begin or end
+  part-way through a sentence, and a proposed revision based on a precedent that failed
   verification is withheld instead of being credited to another one.
 - About one passage in eight, cut from a long section, was labelled with a sentence
-  fragment instead of its section heading. Every passage now carries its heading.
+  fragment instead of its section heading. Every passage now carries the heading its section began under; where the headings
+  in between were not detected, that heading can be far above the passage and wrong
+  for it.
 - In about 30 hostile model replies, every quotation shown was a word-for-word part of
   the passage it was credited to.
 - Of 40 randomly sampled agreements, 38 were complete agreements of the labelled

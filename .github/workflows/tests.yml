@@ -29,6 +29,6 @@ jobs:
           python -c "import json; r = json.load(open('search.json'))['results']; assert r, 'no results'; print(len(r), 'results')"
       - name: Reproduce the demo exactly
         run: |
-          clausemap finalize --prepared demo/prepared-matter.json \
-            --analysis demo/model-analysis.json --output-dir /tmp/demo-output
-          diff -r /tmp/demo-output demo/output
+          clausemap finalize --prepared demo/limitation-of-liability/prepared-matter.json \
+            --analysis demo/limitation-of-liability/model-analysis.json --output-dir /tmp/demo-output
+          diff -r /tmp/demo-output demo/limitation-of-liability/output
