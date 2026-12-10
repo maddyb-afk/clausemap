@@ -18,13 +18,19 @@ blocked=0
 
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$no_commit" ] && continue          # deleting a remote branch sends nothing
-  if [ "$remote_sha" = "$no_commit" ]; then
-    range=$local_sha                                    # new on the remote: its whole history is sent
+  if [ "$remote_sha" = "$no_commit" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    # New on the remote, or the remote holds commits this repository does not have
+    # (such as the published copy, whose history was rewritten): check every commit sent.
+    range=$local_sha
   else
     range="$remote_sha..$local_sha"
   fi
-  found=$(git log --format= --name-only --diff-filter=AM "$range" -- corpus/documents 2>/dev/null \
-    | grep '\.md$' | grep -v -E -- "$sec_exhibit" | sort -u)
+  if ! listed=$(git log --format= --name-only --diff-filter=AM "$range" -- corpus/documents); then
+    echo "Push of $local_ref stopped: its history could not be checked." >&2
+    blocked=1
+    continue
+  fi
+  found=$(printf '%s\n' "$listed" | grep '\.md$' | grep -v -E -- "$sec_exhibit" | sort -u)
   if [ -n "$found" ]; then
     blocked=1
     count=$(printf '%s\n' "$found" | wc -l | tr -d ' ')
