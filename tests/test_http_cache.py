@@ -1,9 +1,10 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
-from scripts.http_cache import VerifiedDownloadCache
+from scripts.http_cache import RateLimitedClient, VerifiedDownloadCache
 
 
 class HttpCacheTests(unittest.TestCase):
@@ -25,6 +26,17 @@ class HttpCacheTests(unittest.TestCase):
             body_path.write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 cache.load(url)
+
+    def test_offline_client_serves_the_cache_and_never_uses_the_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cache = VerifiedDownloadCache(Path(directory))
+            cache.store("https://example.com/a", b"agreement", "https://example.com/a", "text/html")
+            client = RateLimitedClient("ClauseMap tests", 0, 1, cache=cache, offline=True)
+            self.assertEqual(client.get("https://example.com/a").body, b"agreement")
+            with mock.patch("urllib.request.urlopen") as urlopen:
+                with self.assertRaisesRegex(LookupError, "offline"):
+                    client.get("https://example.com/not-cached")
+                urlopen.assert_not_called()
 
 
 if __name__ == "__main__":

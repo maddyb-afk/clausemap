@@ -160,7 +160,9 @@ def collect(args: argparse.Namespace) -> int:
         registry = [row for row in registry if row.get("source_kind") == args.source_kind]
     if args.limit:
         registry = registry[: args.limit]
-    if any(row.get("source_kind") == "sec_edgar" for row in registry):
+    if args.offline and args.refresh:
+        raise ValueError("--offline reads only the verified cache and cannot be combined with --refresh")
+    if not args.offline and any(row.get("source_kind") == "sec_edgar" for row in registry):
         if not args.sec_user_agent or "@" not in args.sec_user_agent:
             raise ValueError("SEC sources require --sec-user-agent with a contact email")
         if args.delay < 0.11:
@@ -171,11 +173,11 @@ def collect(args: argparse.Namespace) -> int:
     cache = VerifiedDownloadCache(args.cache_dir)
     web_client = RateLimitedClient(
         DEFAULT_USER_AGENT, args.delay, args.timeout, cache=cache,
-        max_bytes=8_000_000, refresh_cache=args.refresh,
+        max_bytes=8_000_000, refresh_cache=args.refresh, offline=args.offline,
     )
     sec_client = RateLimitedClient(
         args.sec_user_agent or DEFAULT_USER_AGENT, args.delay, args.timeout, cache=cache,
-        max_bytes=8_000_000, refresh_cache=args.refresh,
+        max_bytes=8_000_000, refresh_cache=args.refresh, offline=args.offline,
     )
     policy = RobotsPolicy()
     results: List[Dict[str, str]] = []
@@ -237,7 +239,7 @@ def collect(args: argparse.Namespace) -> int:
             log.write(json.dumps(base, ensure_ascii=False) + "\n")
             log.flush()
             write_manifest(args.manifest, merge_results(all_registry, existing, updates))
-            if index < len(registry) and args.delay:
+            if index < len(registry) and args.delay and not args.offline:
                 time.sleep(args.delay)
 
     failures = sum(row["collection_status"] != "success" for row in results)
@@ -264,6 +266,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     )
     parser.add_argument("--cache-dir", type=Path, default=root / "corpus/cache/downloads")
     parser.add_argument("--refresh", action="store_true", help="ignore verified cache and existing successful local files")
+    parser.add_argument(
+        "--offline", action="store_true",
+        help="never contact the network: rebuild documents only from the verified download cache",
+    )
     parser.add_argument("--strict", action="store_true", help="exit non-zero if any source fails")
     args = parser.parse_args(argv)
     args.root = root

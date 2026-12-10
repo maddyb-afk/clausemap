@@ -105,6 +105,7 @@ class RateLimitedClient:
         max_bytes: int = 10_000_000,
         refresh_cache: bool = False,
         sleeper: Callable[[float], None] = time.sleep,
+        offline: bool = False,
     ):
         if delay < 0:
             raise ValueError("delay cannot be negative")
@@ -116,6 +117,7 @@ class RateLimitedClient:
         self.max_bytes = max_bytes
         self.refresh_cache = refresh_cache
         self.sleeper = sleeper
+        self.offline = offline
         self.last_request_at = 0.0
 
     def get(self, url: str, accept: str = "text/html,application/xhtml+xml,text/plain;q=0.9") -> CachedResponse:
@@ -123,6 +125,8 @@ class RateLimitedClient:
             cached = self.cache.load(url)
             if cached:
                 return cached
+        if self.offline:
+            raise LookupError(f"not in the verified download cache (offline mode): {url}")
         for attempt in range(self.max_attempts):
             remaining = self.delay - (time.monotonic() - self.last_request_at)
             if remaining > 0:
