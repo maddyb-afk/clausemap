@@ -1,25 +1,29 @@
 # Lawyer review: 18 development cases
 
 This folder turns the 18 machine-drafted development cases (one per clause
-category) into a sheet a lawyer can complete in about 60–90 minutes. The answers
+category) into a sheet a lawyer can complete in about two hours. The answers
 become `lawyer_validated` labels, which give the first real ClauseMap metrics.
 
 ## What is in the sheets
 
 **`case_sheet.csv`**: 18 rows, one per case. Each row is a real clause from a
-public agreement (the "query passage") and the keyword search used to find
-comparable precedents.
+public agreement (the "query passage") and the keyword search used for the baseline.
 
-**`review_sheet.csv`**: 108 rows: for each case, the top 3 results from two systems:
+**`review_sheet.csv`**: for each case, the top 3 results from two systems:
 
-- `clausemap`: candidates restricted to spans tagged with the case's clause category;
-- `keyword_baseline`: plain keyword search with no category filter.
+- `clausemap`: the candidate search the product itself uses. It is given the query
+  passage as the clause, plus the case's agreement type and governing law, and ranks
+  the passages in the case's clause category. No client position is supplied, because
+  these cases do not have a confirmed one;
+- `keyword_baseline`: plain keyword search on the category name, with no category
+  filter.
 
 The query document and every document in its provenance cluster are excluded, and
-each system returns at most one span per source document. **44 baseline rows are
-the same span as a ClauseMap row.** They are marked in `same_as_clausemap_rank`,
-their text is blank, and you skip them, because your ClauseMap judgment is copied
-across. That leaves **64 rows to read** (54 ClauseMap, 10 baseline).
+each system returns at most one span per source document. Where a baseline row is
+the same span as a ClauseMap row it is marked in `same_as_clausemap_rank`, its text
+is blank, and you skip it, because your ClauseMap judgment is copied across. The
+script prints how many rows there are when it builds the sheets (108 rows, 1 shared,
+on the corpus as of 2026-12-10).
 
 `citation_exact_machine_check` is already filled in: the script checks that each
 span's text matches the source document character for character at its stored
@@ -68,7 +72,7 @@ mid-sentence", "this is an amendment, not the agreement").
 1. Open both CSVs in Excel, Numbers or Google Sheets. Wrap text in
    `matter_summary` and `candidate_text`, and filter `same_as_clausemap_rank` to blanks.
 2. For each case: read the query passage in `case_sheet`, decide `accept_case`,
-   then grade its rows in `review_sheet`. About 3–5 minutes per case.
+   then grade its rows in `review_sheet`. About 6–8 minutes per case.
 3. Save both files as CSV with the same names and columns.
 
 ## Ingest and compute metrics

@@ -156,9 +156,9 @@ results per case, exact-quotation accuracy, abstentions)._
 Already machine-checked: every one of the 108 candidate quotations in the review sheet
 matches its stored source offsets character for character.
 
-Known weakness: the keyword baseline uses the category name as its query, so it overlaps
-heavily with ClauseMap's results (44 of 54 keyword candidates are identical). Treat the
-baseline comparison as indicative, not as evidence of a retrieval advantage.
+The sheet grades the same candidate search the product uses, against a plain keyword
+baseline that searches on the category name. The baseline is deliberately simple, so
+treat the comparison as indicative, not as evidence of a retrieval advantage.
 
 No performance figure is claimed until the review is finished. See
 [`eval/README.md`](eval/README.md) and the

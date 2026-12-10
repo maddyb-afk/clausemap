@@ -5,8 +5,11 @@ Writes two CSVs next to this script:
 
 - ``case_sheet.csv``: one row per case (is the query passage a fair test?).
 - ``review_sheet.csv``: one row per retrieved candidate: the top three ClauseMap
-  results (category-filtered search) and the top three plain keyword-baseline
-  results for each case, with blank reviewer columns.
+  results and the top three plain keyword-baseline results for each case, with
+  blank reviewer columns. The ClauseMap results come from the same candidate search
+  the product uses (``clausemap.retrieval``), given the query passage as the clause
+  and the case's agreement type and governing law. No client position is supplied,
+  because development cases do not have a confirmed one.
 
 Retrieval for every case excludes the query document and every document in its
 provenance cluster, and keeps at most one candidate per source document.
@@ -30,7 +33,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from clausemap.index import _plain_text_fts_query, get_span, search  # noqa: E402
+from clausemap.index import _plain_text_fts_query, get_span  # noqa: E402
+from clausemap.retrieval import MAX_POOL, build_candidate_pool  # noqa: E402
 
 TOP_K = 3
 POOL = 60
@@ -96,6 +100,19 @@ def keyword_baseline(database, query, limit):
     return [dict(row) for row in rows]
 
 
+def clausemap_candidates(root, database, case, query_span):
+    """The product's own ranking for this case, one candidate per source cluster."""
+    context = case.get("matter_context", {})
+    pool = build_candidate_pool(
+        database, root / "taxonomy/clause-categories.v1.json", root / "taxonomy/search-cues.v1.json",
+        case["category_id"], query_span["text"],
+        {"agreement_type": context.get("agreement_type", ""), "governing_law": context.get("governing_law", "")},
+        limit=MAX_POOL, per_cluster=1, manifest_path=root / "corpus/manifest.csv",
+        exclude_span_ids=[query_span["span_id"]],
+    )
+    return pool["candidates"]
+
+
 def top_distinct(results, excluded, k=TOP_K):
     chosen, seen = [], set()
     for item in results:
@@ -133,7 +150,7 @@ def build(root, output_dir):
             "seconds_to_first_useful_precedent": "", "case_notes": "",
         })
         systems = {
-            "clausemap": top_distinct(search(database, case["category_id"], query=query, limit=POOL), excluded),
+            "clausemap": top_distinct(clausemap_candidates(root, database, case, query_span), excluded),
             "keyword_baseline": top_distinct(keyword_baseline(database, query, POOL), excluded),
         }
         clausemap_ranks = {item["span_id"]: rank for rank, item in enumerate(systems["clausemap"], start=1)}
@@ -150,7 +167,8 @@ def build(root, output_dir):
                     "same_as_clausemap_rank": duplicate,
                     "candidate_text": "" if duplicate else span["text"],
                     "machine_draft_label": (
-                        f"{span['review_status']}: tagged {case['category_id']}" if system == "clausemap"
+                        f"{span['review_status']}: ranked against the query passage within {case['category_id']}"
+                        if system == "clausemap"
                         else f"keyword match for '{query}' (no category filter)"
                     ),
                     "is_correct_category": "", "useful_precedent": "",
