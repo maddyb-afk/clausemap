@@ -4,6 +4,24 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
+## Towards v3 — in progress — A larger, labelled corpus
+
+Work on the branch `corpus/sec-expansion`. It becomes v3 once the new agreements are
+downloaded, indexed and checked.
+
+- **Wider collection.** The SEC search covers 13 agreement types (4 before), aiming
+  for up to about 1,900 exhibits. Documents that only share a title phrase with a
+  commercial agreement (securities offerings, financing, fund administration,
+  employment) are screened out.
+- **Practice-area labels.** Every agreement carries the area it was collected under,
+  currently commercial or corporate, shown beside each search result.
+- **Faster search.** Identical results in about a third of the time.
+- **Lawyer review sheet.** It now grades the search the product actually uses.
+- **One script** (`scripts/run_sec_expansion.sh`) runs the whole expansion and can be
+  re-run safely.
+
+Not yet done: the download itself, the rebuilt index, and the lawyer review.
+
 ## v2 — 2026-12-10 — From a clause to a verified report
 
 The first version that works end to end.
