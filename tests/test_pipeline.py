@@ -222,6 +222,28 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(CLAUSE, (folder / "prompt.txt").read_text(encoding="utf-8"))
         self.assertEqual((folder / "argv.txt").read_text(encoding="utf-8"), "")
 
+    def test_a_rejected_first_reply_is_kept_with_its_reason_and_the_retry_is_used(self):
+        quote = "In no event shall Supplier's liability exceed the purchase price of the Products"
+        good = model_reply(self.pool, {"exec-supply": quote})
+        replies = iter([("I cannot help with that.", {"backend": "stub", "model": "one"}),
+                        (good, {"backend": "stub", "model": "two"})])
+        output = self.output("retried")
+        with mock.patch("clausemap.pipeline.run_model", side_effect=lambda *a, **k: next(replies)):
+            result = run_matter(self.prepared, self.paths, output, backend="command", pool=self.pool)
+        self.assertEqual(result["model"]["model"], "two")
+        kept = (output / "rejected-reply-1.txt").read_text(encoding="utf-8")
+        self.assertTrue(kept.startswith("Rejected by ClauseMap: "))
+        self.assertIn("I cannot help with that.", kept)
+        self.assertFalse((output / "rejected-reply-2.txt").exists())
+
+        # Two unusable replies: both are kept and the last reason is reported.
+        output = self.output("failed-twice")
+        with mock.patch("clausemap.pipeline.run_model", return_value=("", {"backend": "stub", "model": "x"})):
+            with self.assertRaises(ModelError):
+                run_matter(self.prepared, self.paths, output, backend="command", pool=self.pool)
+        self.assertTrue((output / "rejected-reply-1.txt").is_file())
+        self.assertTrue((output / "rejected-reply-2.txt").is_file())
+
     def test_no_connected_model_is_reported_plainly(self):
         with mock.patch("clausemap.model.describe_backends", return_value=[]), \
                 mock.patch.dict(os.environ, {"CLAUSEMAP_MODEL_BACKEND": ""}):

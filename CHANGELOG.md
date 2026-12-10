@@ -44,6 +44,11 @@ because an SEC download needs the maintainer's own contact email.
   that still fails ends only that one query. When the SEC stops answering, each
   search process waits a minute, then longer, instead of failing request after
   request.
+- **One-click analysis run live for the first time.** With the Claude command-line
+  tool signed in, the workbench's Analyse button produced a report whose three
+  quotations all matched their sources exactly. A reply the checks reject is now
+  kept in the run folder with the reason, instead of disappearing when the retry
+  succeeds.
 - **More searches side by side.** The run uses six search processes instead of
   three, each taking the next agreement type nobody has started, and still stays
   under the SEC's limit of ten requests a second in total.

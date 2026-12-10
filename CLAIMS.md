@@ -112,11 +112,22 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   the product's own candidate search: 108 rows, every quotation matching its stored
   offsets, no reviewer answers entered yet.
 
+- The one-click analysis was run against a live model once, on 2026-12-11, through
+  the workbench button with the Claude Code CLI backend, on the worked example and
+  its 12 candidate passages. The reply named three precedents and all three
+  quotations matched the stored source text exactly; none was dropped or adjusted.
+  It took about five minutes on a slow connection. The first reply was rejected by
+  the checks and the automatic retry was accepted; the rejected reply was not kept,
+  so the reason is unknown. Rejected replies are now saved in the run folder with
+  the reason.
+
 ## Not yet claimable
 
-- The Claude API backend and the Claude Code CLI backend have not been run against a
-  live model: no API credentials were available and the CLI was signed out when they
-  were written. The custom-command backend and the paste-in route are tested.
+- The Claude API backend has not been run against a live model: it needs Python
+  3.10 or later and API credentials, and this project's environment has neither.
+  The Claude Code CLI backend has been run live once (above), which is not a
+  reliability measurement. The custom-command backend and the paste-in route are
+  tested.
 - The candidate ranking has not been reviewed by a lawyer: the 18-case review sheet
   is ready but unanswered.
 - The document-type screens have not been reviewed by a lawyer or checked
@@ -138,9 +149,10 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 - Text read from PDF keeps the PDF's own spacing faults (an occasional split word),
   and tables and signature blocks come out as loose lines. The 9 SEBI documents were
   checked at their openings only.
-- Only one model reply has been put through the automated step. How often a model
-  miscopies a quotation, and how the verifier's fallbacks behave at scale, is
-  unmeasured.
+- Only three model replies have been put through the automated step: the saved demo
+  reply, one analysis typed into the paste-in box, and one live run. How often a
+  model miscopies a quotation, how often a reply is rejected outright, and how the
+  verifier's fallbacks behave at scale, are unmeasured.
 - The workbench has been exercised in one Chromium-based browser. Choosing a `.docx`
   or `.pdf` through the browser's file dialog was not tested by hand (the upload
   endpoint and the parsers are tested separately).

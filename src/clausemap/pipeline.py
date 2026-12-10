@@ -318,10 +318,24 @@ def run_matter(prepared, paths, output_dir, backend="auto", model=None, query=""
     pool = pool or retrieve(prepared, paths, query=query, limit=limit)
     request = model_request(prepared, pool, paths)
     last_error = None
-    for _ in range(2):
+    for attempt in (1, 2):
         reply, meta = run_model(request["system"], request["user"], backend=backend, model=model)
         try:
             return complete(prepared, pool, reply, paths, output_dir, model_meta=meta)
         except ModelError as exc:
             last_error = exc
+            _keep_rejected_reply(output_dir, attempt, reply, exc)
     raise last_error
+
+
+def _keep_rejected_reply(output_dir, attempt, reply, reason):
+    """Save a model reply the checks refused, with the reason, so it can be examined.
+
+    Without this a rejected first attempt leaves no trace once the retry succeeds.
+    The file stays in the run folder with the rest of the matter's local files.
+    """
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / f"rejected-reply-{attempt}.txt").write_text(
+        f"Rejected by ClauseMap: {reason}\n\n{reply}", encoding="utf-8",
+    )
