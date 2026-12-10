@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the unified collection registry from web sources and SEC candidates."""
+"""Build the unified collection registry from web sources, regulator sources and SEC candidates."""
 
 import argparse
 import csv
@@ -20,6 +20,11 @@ def read_csv(path: Path):
         return []
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
+
+
+def selected(rows):
+    """Candidate rows a screen has not rejected."""
+    return [row for row in rows if row.get("selection_status") != "rejected"]
 
 
 def build(web_rows, candidate_rows, per_category=30, existing_rows=None):
@@ -69,11 +74,14 @@ def main(argv=None):
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web", type=Path, default=root / "corpus/web_sources.csv")
+    parser.add_argument("--regulator", type=Path, default=root / "corpus/sebi_candidates.csv",
+                        help="agreements a regulator publishes itself; rows the screen rejected are left out")
     parser.add_argument("--sec", type=Path, default=root / "corpus/sec_candidates.csv")
     parser.add_argument("--output", type=Path, default=root / "corpus/source_registry.csv")
     parser.add_argument("--per-category", type=int, default=30)
     args = parser.parse_args(argv)
-    rows = build(read_csv(args.web), read_csv(args.sec), args.per_category, read_csv(args.output))
+    published = read_csv(args.web) + selected(read_csv(args.regulator))
+    rows = build(published, read_csv(args.sec), args.per_category, read_csv(args.output))
     write_registry(args.output, rows)
     counts = Counter(row["contract_category"] for row in rows)
     print(f"Wrote {len(rows)} registry rows to {args.output}")

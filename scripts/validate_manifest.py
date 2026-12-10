@@ -8,7 +8,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from http_cache import VerifiedDownloadCache
 
@@ -18,7 +18,11 @@ REQUIRED = {
     "source_url", "retrieved_at", "local_path", "collection_status",
 }
 STATUSES = {"success", "failed", "robots_denied"}
-SOURCE_KINDS = {"canonical_web", "sec_edgar"}
+SOURCE_KINDS = {"canonical_web", "regulator_web", "sec_edgar"}
+# Sources whose text is kept on this computer only, because the publisher asks for
+# permission before its material is reproduced. A fresh copy of the repository does
+# not have these files until `scripts/collect.py --source-kind KIND` fetches them.
+LOCAL_ONLY_SOURCE_KINDS = {"regulator_web"}
 def known_categories(root: Path) -> set:
     """Source categories are defined once, in corpus/categories.json."""
     data = json.loads((root / "corpus/categories.json").read_text(encoding="utf-8"))
@@ -53,7 +57,13 @@ def validate(
     registry: Path = None,
     check_files: bool = True,
     require_all_registry_sources: bool = False,
+    not_present: Optional[List[str]] = None,
 ) -> List[str]:
+    """Problems found in the manifest.
+
+    Local-only source files that have not been fetched on this computer are not a
+    problem; their paths are added to `not_present` when a list is given.
+    """
     errors: List[str] = []
     with manifest.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
@@ -88,7 +98,10 @@ def validate(
                 errors.append(f"row {number}: success requires local_path")
             elif check_files:
                 local = root / row["local_path"]
-                if not local.is_file():
+                if not local.is_file() and row["source_kind"] in LOCAL_ONLY_SOURCE_KINDS:
+                    if not_present is not None:
+                        not_present.append(row["local_path"])
+                elif not local.is_file():
                     errors.append(f"row {number}: missing local file {row['local_path']}")
                 else:
                     text = local.read_text(encoding="utf-8")
@@ -131,10 +144,14 @@ def main(argv=None) -> int:
     parser.add_argument("--skip-files", action="store_true")
     parser.add_argument("--require-all-registry-sources", action="store_true")
     args = parser.parse_args(argv)
+    not_present: List[str] = []
     errors = validate(
         args.manifest, root, args.registry, not args.skip_files,
-        require_all_registry_sources=args.require_all_registry_sources,
+        require_all_registry_sources=args.require_all_registry_sources, not_present=not_present,
     )
+    if not_present:
+        print(f"Note: {len(not_present)} local-only source texts are not on this computer. "
+              "Fetch them with: scripts/collect.py --source-kind regulator_web")
     if errors:
         print("Manifest validation failed:")
         for error in errors:

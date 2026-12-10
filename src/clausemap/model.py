@@ -262,6 +262,13 @@ _POLICY_WORDING = {
 }
 
 
+SOURCE_LABELS = {
+    "sec_edgar": "SEC EDGAR exhibit",
+    "canonical_web": "published online terms",
+    "regulator_web": "standard agreement prescribed and published by a regulator",
+}
+
+
 def _meta_line(label, value):
     value = (value or "").strip()
     return f"{label}: {value}\n" if value and value.casefold() not in {"unknown", "none_identified"} else f"{label}: not recorded\n"
@@ -299,7 +306,7 @@ def build_prompt(prepared, clause, pool, category):
             + _meta_line("Agreement type (machine-assigned)", " / ".join(dict.fromkeys(filter(None, [
                 candidate["agreement_type"], candidate.get("agreement_subtype", ""),
             ]))))
-            + _meta_line("Source", "published online terms" if candidate["source_kind"] != "sec_edgar" else "SEC EDGAR exhibit")
+            + _meta_line("Source", SOURCE_LABELS.get(candidate["source_kind"], "published online terms"))
             + _meta_line("Practice area", (candidate.get("practice_area") or "").replace("_", " "))
             + f"Execution status: {candidate['execution_status'].replace('_', ' ') or 'unknown'}\n"
             + _meta_line("Governing law", candidate["governing_law"])

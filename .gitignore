@@ -15,6 +15,11 @@ corpus/canonical/
 corpus/clause_spans.jsonl
 corpus/clausemap.sqlite
 
+# Text from sources that ask for permission before their material is reproduced
+# (SEBI's website policy). The index uses these files locally; re-fetch them with
+# scripts/collect.py --source-kind regulator_web. See docs/DATA_ACCESS.md.
+corpus/documents/securities-and-exchange-board-of-india--*.md
+
 # Confidential/local ClauseMap run outputs; the curated demo is stored separately.
 runs/
 

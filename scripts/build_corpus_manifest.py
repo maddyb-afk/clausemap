@@ -224,6 +224,21 @@ def extract_governing_law(text: str) -> str:
     return "unknown"
 
 
+REGULATOR_SUBTYPES = [
+    (r"\blisting agreement\b", "listing_agreement"),
+    (r"\btripartite agreement\b", "tripartite_agreement"),
+    (r"\brights and obligations\b|\baccount opening\b", "account_terms_rights_and_obligations"),
+    (r"\btrust deed\b", "trust_deed"),
+]
+
+
+def regulator_subtype(title: str) -> str:
+    for pattern, subtype in REGULATOR_SUBTYPES:
+        if re.search(pattern, title, re.IGNORECASE):
+            return subtype
+    return "unknown"
+
+
 def classify_document(source, body: str):
     if source.get("source_kind") == "canonical_web":
         return {
@@ -232,6 +247,15 @@ def classify_document(source, body: str):
             "execution_status": "not_applicable_standard_terms",
             "amendment_or_version": "current_public_version_at_retrieval",
             "flags": ["standard_online_terms"],
+        }
+
+    if source.get("source_kind") == "regulator_web":
+        return {
+            "agreement_type": "regulator_standard_agreement",
+            "agreement_subtype": regulator_subtype(source.get("document_title", "")),
+            "execution_status": "not_applicable_standard_form",
+            "amendment_or_version": "as_published_by_the_regulator",
+            "flags": ["regulator_standard_form"],
         }
 
     opening = re.sub(r"\s+", " ", body[:8_000]).strip()
@@ -339,6 +363,8 @@ def document_nature(classification, source_kind: str) -> str:
     flags = set(classification["flags"])
     if source_kind == "canonical_web":
         return "standard_online_terms"
+    if source_kind == "regulator_web":
+        return "regulator_standard_form"
     if "possible_template_or_model_form" in flags:
         return "template_or_model_form_candidate"
     if "possible_standalone_amendment" in flags:
@@ -428,6 +454,22 @@ def assign_provenance_clusters(records, duplicate_of):
         )
 
 
+RIGHTS_STATUS = {
+    "sec_edgar": "sec_edgar_public_filing_reuse_policy_recorded;source_specific_release_review_required",
+    "regulator_web": "regulator_website_reuse_needs_permission_and_acknowledgement;full_text_local_only",
+}
+DEFAULT_RIGHTS_STATUS = "public_source_metadata;full_text_local_only_pending_source_specific_review"
+
+
+def category_settings(root: Path):
+    """`{source category: its entry in corpus/categories.json}`."""
+    path = root / "corpus/categories.json"
+    if not path.is_file():
+        return {}
+    categories = json.loads(path.read_text(encoding="utf-8")).get("categories", [])
+    return {item["id"]: item for item in categories}
+
+
 def practice_areas(root: Path):
     """`{source category: practice area}` from the collection configuration.
 
@@ -444,6 +486,7 @@ def practice_areas(root: Path):
 def build(root: Path):
     registry = read_csv(root / "corpus/source_registry.csv")
     areas = practice_areas(root)
+    settings = category_settings(root)
     collected = {
         (row["company"].casefold(), row["source_url"]): row
         for row in read_csv(root / "corpus/sources.csv")
@@ -482,6 +525,11 @@ def build(root: Path):
             flags.append("parties_machine_extracted_unvalidated")
         if governing_law != "unknown":
             flags.append("governing_law_machine_extracted_unvalidated")
+        elif body and settings.get(source.get("contract_category", ""), {}).get("default_governing_law"):
+            # A form a national regulator prescribes for its own market has no
+            # governing-law clause of its own; the law is that of the regulator.
+            governing_law = settings[source["contract_category"]]["default_governing_law"]
+            flags.append("governing_law_implied_by_source")
         if status == "success":
             completeness = "partially_redacted" if "redacted_or_omitted_text" in flags else "appears_complete_unverified"
             extraction = "success_needs_structure_review" if heading_count == 0 else "success"
@@ -532,11 +580,7 @@ def build(root: Path):
             "sec_filing_url": source.get("sec_filing_url") or "unknown",
             "duplicate_of_document_id": "none_identified",
             "audit_flags": ";".join(sorted(set(flags))) or "none_identified",
-            "rights_redistribution_status": (
-                "sec_edgar_public_filing_reuse_policy_recorded;source_specific_release_review_required"
-                if source.get("source_kind") == "sec_edgar"
-                else "public_source_metadata;full_text_local_only_pending_source_specific_review"
-            ),
+            "rights_redistribution_status": RIGHTS_STATUS.get(source.get("source_kind"), DEFAULT_RIGHTS_STATUS),
         }
         records.append(record)
 

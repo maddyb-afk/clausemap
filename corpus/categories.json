@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "target_per_category": 150,
   "categories": [
     {
@@ -515,10 +515,27 @@
       "exhibit_types": [
         "EX-10"
       ]
+    },
+    {
+      "id": "capital_markets_standard_forms",
+      "label": "Securities-market standard agreements (SEBI, India)",
+      "practice_area": "capital_markets",
+      "source": "sebi",
+      "jurisdiction": "India",
+      "default_governing_law": "India",
+      "description": "Agreements the Securities and Exchange Board of India prescribes and publishes as annexures to its circulars: listing agreements, tripartite agreements, and broker, depository and client terms.",
+      "queries": [
+        "agreement",
+        "tripartite",
+        "rights and obligations",
+        "deed",
+        "account opening"
+      ]
     }
   ],
   "practice_areas": {
     "commercial": "Commercial contracts between businesses, and published online terms",
-    "corporate": "Corporate transactions: mergers, share and asset purchases, joint ventures"
+    "corporate": "Corporate transactions: mergers, share and asset purchases, joint ventures",
+    "capital_markets": "Securities-market agreements prescribed by a regulator: listing, share-transfer, broker and client terms"
   }
 }

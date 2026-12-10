@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_corpus_manifest import (  # noqa: E402
-    classify_document, document_id, extract_governing_law, practice_areas, shingle_set,
+    classify_document, document_id, document_nature, extract_governing_law, practice_areas, shingle_set,
 )
 
 
@@ -24,6 +25,16 @@ class CorpusManifestTests(unittest.TestCase):
         )
         self.assertEqual(result["agreement_type"], "online_service_terms")
         self.assertEqual(result["execution_status"], "not_applicable_standard_terms")
+
+    def test_regulator_form_is_labelled_as_a_standard_form_not_a_signed_deal(self):
+        result = classify_document(
+            {"source_kind": "regulator_web", "document_title": "Model SME Equity Listing Agreement (SEBI circular, May 17, 2010)"},
+            "LISTING AGREEMENT This agreement made at ____ by the Issuer.",
+        )
+        self.assertEqual(result["agreement_type"], "regulator_standard_agreement")
+        self.assertEqual(result["agreement_subtype"], "listing_agreement")
+        self.assertEqual(result["execution_status"], "not_applicable_standard_form")
+        self.assertEqual(document_nature(result, "regulator_web"), "regulator_standard_form")
 
     def test_opening_text_overrides_discovery_bucket(self):
         result = classify_document(
@@ -94,7 +105,9 @@ class CorpusManifestTests(unittest.TestCase):
         self.assertEqual(areas["corporate_transactions_alliances"], "corporate")
         self.assertEqual(areas["services_outsourcing"], "commercial")
         self.assertEqual(areas["technology_service_agreements"], "commercial")
-        self.assertLessEqual(set(areas.values()), {"commercial", "corporate"})
+        self.assertEqual(areas["capital_markets_standard_forms"], "capital_markets")
+        declared = json.loads((ROOT / "corpus/categories.json").read_text(encoding="utf-8"))["practice_areas"]
+        self.assertLessEqual(set(areas.values()), set(declared))
 
     def test_sampled_shingles_still_separate_duplicates_from_different_texts(self):
         base = " ".join(f"clause {n} the supplier shall deliver goods number {n} on time" for n in range(900))

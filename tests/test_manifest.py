@@ -48,6 +48,26 @@ class ManifestTests(unittest.TestCase):
             }])
             self.assertEqual(validate(manifest, root), [])
 
+    def test_an_unfetched_local_only_text_is_noted_but_a_missing_public_one_is_an_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "sources.csv"
+
+            def row(kind, category):
+                return {
+                    "company": kind, "document_title": "Agreement", "agreement_type": "agreement",
+                    "contract_category": category, "source_kind": kind,
+                    "source_url": f"https://example.com/{kind}.pdf", "retrieved_at": "2026-01-01T00:00:00Z",
+                    "local_path": f"corpus/documents/{kind}.md", "collection_status": "success",
+                    "final_url": f"https://example.com/{kind}.pdf", "content_sha256": "a" * 64, "failure_reason": "",
+                }
+            self.write_csv(manifest, [row("regulator_web", "capital_markets_standard_forms")])
+            not_present = []
+            self.assertEqual(validate(manifest, root, not_present=not_present), [])
+            self.assertEqual(not_present, ["corpus/documents/regulator_web.md"])
+            self.write_csv(manifest, [row("canonical_web", "technology_service_agreements")])
+            self.assertTrue(any("missing local file" in item for item in validate(manifest, root)))
+
     def test_every_category_in_categories_json_is_accepted_and_others_are_not(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

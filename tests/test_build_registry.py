@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_registry import build  # noqa: E402
+from build_registry import build, selected  # noqa: E402
 
 
 class BuildRegistryTests(unittest.TestCase):
@@ -71,6 +71,22 @@ class BuildRegistryTests(unittest.TestCase):
         self.assertEqual(set(rows), {"kept", "refiled"})
         self.assertEqual(rows["refiled"]["contract_category"], "services_outsourcing")
         self.assertEqual(rows["refiled"]["document_title"], "Transition Services Agreement")
+
+    def test_regulator_agreements_join_the_published_sources_unless_rejected(self):
+        regulator = [
+            {"company": "Regulator", "document_title": "Model Listing Agreement", "agreement_type": "standard agreement",
+             "contract_category": "capital_markets_standard_forms", "source_kind": "regulator_web",
+             "source_url": "https://regulator.example/listing.pdf", "selection_status": "selected_auto_unvalidated"},
+            {"company": "Regulator", "document_title": "Amendments to the Listing Agreement", "agreement_type": "standard agreement",
+             "contract_category": "capital_markets_standard_forms", "source_kind": "regulator_web",
+             "source_url": "https://regulator.example/amendment.pdf", "selection_status": "rejected"},
+        ]
+        rows = build(selected(regulator), [], per_category=5)
+        self.assertEqual([row["source_url"] for row in rows], ["https://regulator.example/listing.pdf"])
+        self.assertEqual(rows[0]["source_kind"], "regulator_web")
+        # A later run keeps the regulator row exactly once.
+        again = build(selected(regulator), [], per_category=5, existing_rows=rows)
+        self.assertEqual(len(again), 1)
 
 
 if __name__ == "__main__":
