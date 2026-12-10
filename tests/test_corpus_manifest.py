@@ -6,7 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_corpus_manifest import classify_document, document_id, practice_areas, shingle_set  # noqa: E402
+from build_corpus_manifest import (  # noqa: E402
+    classify_document, document_id, extract_governing_law, practice_areas, shingle_set,
+)
 
 
 class CorpusManifestTests(unittest.TestCase):
@@ -51,6 +53,41 @@ class CorpusManifestTests(unittest.TestCase):
         self.assertEqual(kind("SOFTWARE LICENSE AGREEMENT"), ("technology_license", "software_license"))
         self.assertEqual(kind("SUPPLY AGREEMENT"), ("supply_manufacturing", "supply"))
         self.assertEqual(kind("ADMINISTRATIVE SERVICES AGREEMENT"), ("services", "services"))
+
+    def test_governing_law_is_read_from_common_phrasings(self):
+        for sentence, expected in (
+            ("This Agreement shall be governed by the laws of the State of New York, without regard to conflicts.",
+             "State of New York"),
+            ("This Agreement shall be interpreted, construed, and governed by the laws of the State of California.",
+             "State of California"),
+            ("GOVERNING LAW This Agreement shall be construed in accordance with the laws of the Province of Alberta.",
+             "Province of Alberta"),
+            ("This Agreement shall be construed, governed and enforced in accordance with the laws of Malaysia , "
+             "without reference to conflict of laws.", "Malaysia"),
+            ("This Agreement shall be construed and enforced in accordance with the law of the State of New York "
+             "without giving effect to any choice of law provisions.", "State of New York"),
+            ("This Agreement will be governed and interpreted by and under the laws of the state of Texas.",
+             "State of Texas"),
+            ("THIS AGREEMENT IS GOVERNED BY THE LAWS OF THE STATE OF DELAWARE.", "State of Delaware"),
+            ("This Agreement is governed by the laws of England and Wales.", "England and Wales"),
+        ):
+            self.assertEqual(extract_governing_law(sentence), expected, sentence)
+        for sentence in (
+            "Seller is a corporation duly organized and in good standing under the laws of the State of Delaware.",
+            "Nothing in this Agreement shall be construed to violate the laws of any jurisdiction.",
+            "This Agreement shall be governed by the laws of the state in which Buyer's principal office is located.",
+            "This Agreement shall be governed by the laws of [***].",
+        ):
+            self.assertEqual(extract_governing_law(sentence), "unknown", sentence)
+
+    def test_the_first_title_in_an_exhibit_decides_its_type(self):
+        source = {"source_kind": "sec_edgar", "document_title": "Collaboration Agreement"}
+        body = (
+            "Exhibit 10.1 COLLABORATION AGREEMENT This Collaboration Agreement is made between A and B. "
+            "WHEREAS the parties signed a Memorandum of Understanding in 2021 and a Supply Agreement in 2022. "
+            + "The parties shall collaborate on the research plan. " * 40
+        )
+        self.assertEqual(classify_document(source, body)["agreement_type"], "development_collaboration")
 
     def test_every_source_category_declares_a_known_practice_area(self):
         areas = practice_areas(ROOT)

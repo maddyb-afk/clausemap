@@ -8,6 +8,7 @@ import re
 import zlib
 from collections import defaultdict
 from pathlib import Path
+from typing import Optional
 
 
 FIELDS = [
@@ -101,6 +102,79 @@ def extract_parties(text: str) -> str:
     return " | ".join(candidates) if len(candidates) == 2 else "unknown"
 
 
+_JURISDICTION_TAIL = re.compile(
+    r"\s+(?:without|excluding|regardless|notwithstanding|and each|and any|applicable to|as applied|but excluding|"
+    r"without giving|without reference|with venue|and construed|except|irrespective|as such|in effect|"
+    r"as they|as it|that|which|shall|will|and the parties|and all|and not|other than|\(|unless|provided)\b|[.;:]",
+    re.IGNORECASE,
+)
+_JURISDICTION_HEAD = re.compile(
+    r"(?:State|Commonwealth|Province|Republic|Kingdom|District|Territory|Federal Republic|People's Republic|"
+    r"Special Administrative Region|United|England|Scotland|Ireland|Northern Ireland|Hong Kong|Singapore|"
+    r"[A-Z][A-Za-z'’.-]+)\b"
+)
+_NOT_A_JURISDICTION = {
+    "any", "such", "its", "each", "that", "another", "this", "these", "those", "all", "said", "their", "his", "her",
+    "our", "your", "one", "either", "both", "other", "applicable", "agreement", "section", "article", "party",
+    "parties", "company", "licensor", "licensee", "seller", "buyer", "customer", "supplier", "jurisdiction",
+    "country", "consumer", "consumers", "circumstances", "a", "an", "laws", "law", "contract",
+}
+# "... governed by and construed in accordance with the laws of X": the verbs come
+# in many orders, so look for one of them followed, in the same sentence, by
+# "the law(s) of X".
+_GOVERNING_SENTENCE = re.compile(
+    r"\b(?:governed|govern|governs|construed|interpreted|enforced)\b[^.;]{0,200}?"
+    r"\b(?:internal\s+|substantive\s+|domestic\s+|local\s+)?laws?\s+(?:in force\s+)?(?:of|in)\s+(.{2,100})",
+    re.IGNORECASE,
+)
+_GOVERNING_HEADING = re.compile(r"\b(?:governing|applicable|choice of)\s+law\b", re.IGNORECASE)
+
+
+def _clean_jurisdiction(value: str) -> Optional[str]:
+    value = _JURISDICTION_TAIL.split(value, maxsplit=1)[0]
+    value = _compact(value).strip(" ,\"“”'’")
+    value = re.sub(r"^the\s+", "", value, flags=re.IGNORECASE)
+    # Prefer the jurisdiction itself over trailing conflicts language.
+    jurisdiction = re.match(
+        r"((?:State|Commonwealth|Province) of [A-Z][A-Za-z ]+?)(?=,|\s+and the laws\b|$)", value, re.IGNORECASE
+    )
+    if jurisdiction:
+        value = jurisdiction.group(1).strip()
+    if not 2 <= len(value) <= 80:
+        return None
+    return _presentable_jurisdiction(value)
+
+
+_KNOWN_HEAD = re.compile(
+    r"(?:state|commonwealth|province|republic|kingdom|district|territory|federal republic|people['’]s republic|"
+    r"special administrative region|united|england|scotland|ireland|northern ireland|hong kong|singapore)\b",
+    re.IGNORECASE,
+)
+
+
+def _presentable_jurisdiction(value: str) -> Optional[str]:
+    """Give a jurisdiction consistent capitals, or None if the phrase is not one."""
+    words = value.split()
+    if not words or value.startswith("["):
+        return None
+    if words[0].casefold().strip("'’") in _NOT_A_JURISDICTION or re.match(r"state (?:in|where|of incorporation)\b", value, re.IGNORECASE):
+        return None
+    if _KNOWN_HEAD.match(value):
+        if value.isupper() or value[:1].islower():
+            head = _KNOWN_HEAD.match(value).group(0)
+            rest = value[len(head):]
+            value = head.title() + (rest.title() if rest.isupper() else rest)
+            value = re.sub(r"\b(Of|And|The)\b", lambda found: found.group(0).lower(), value)
+            value = value[:1].upper() + value[1:]
+    elif value[:1].islower():
+        return None
+    elif value.isupper():
+        if len(words) > 3:
+            return None
+        value = value.title()
+    return value if _JURISDICTION_HEAD.match(value) else None
+
+
 def extract_governing_law(text: str) -> str:
     """Extract the jurisdiction phrase from an express governing-law formulation."""
     normalized = _compact(text).replace("U.S.", "US")
@@ -131,7 +205,22 @@ def extract_governing_law(text: str) -> str:
         if jurisdiction:
             value = jurisdiction.group(1).strip()
         if 2 <= len(value) <= 80:
-            return value
+            value = _presentable_jurisdiction(value)
+            if value:
+                return value
+
+    # Other word orders. A clause under a "Governing Law" heading is the most
+    # reliable, then any sentence that says the agreement is governed.
+    candidates = []
+    for match in _GOVERNING_SENTENCE.finditer(normalized):
+        value = _clean_jurisdiction(match.group(1))
+        if not value:
+            continue
+        under_heading = bool(_GOVERNING_HEADING.search(normalized[max(0, match.start() - 300):match.start()]))
+        says_governed = "govern" in match.group(0)[:40].casefold() or "govern" in match.group(0).casefold()
+        candidates.append((0 if under_heading else 1 if says_governed else 2, match.start(), value))
+    if candidates:
+        return min(candidates)[2]
     return "unknown"
 
 
@@ -217,12 +306,18 @@ def classify_document(source, body: str):
         (r"\bDEVELOPMENT AGREEMENT\b", "development_collaboration", "development"),
         (r"\bLICEN[CS]E AGREEMENT\b", "technology_license", "license"),
     ]
+    # The agreement's own title comes first in the exhibit, so the earliest
+    # match decides; a later match is usually a recital about another document
+    # ("the parties signed a memorandum of understanding ..."). Rules listed
+    # first win a tie, which keeps a specific title ahead of a generic one.
     for zone in (title_zone, fallback_zone):
-        for pattern, candidate_type, candidate_subtype in rules:
-            if re.search(pattern, zone, re.IGNORECASE):
-                agreement_type, subtype = candidate_type, candidate_subtype
-                break
-        if agreement_type != "unknown":
+        found = []
+        for order, (pattern, candidate_type, candidate_subtype) in enumerate(rules):
+            match = re.search(pattern, zone, re.IGNORECASE)
+            if match:
+                found.append((match.start(), order, candidate_type, candidate_subtype))
+        if found:
+            _, _, agreement_type, subtype = min(found)
             break
 
     if "possible_template_or_model_form" in flags:
