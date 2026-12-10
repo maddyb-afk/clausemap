@@ -20,8 +20,8 @@ Last updated: 2026-12-10
   it supplies 9 standard agreements written by the regulator for India's securities
   market, not contracts negotiated between companies. Among SEC exhibits one names
   Indian law and one Australian. There are no agreements from UK, Australian,
-  Singapore or Hong Kong registries. A search of SEC filings by governing law is
-  written but has not been run.
+  Singapore or Hong Kong registries. A search of SEC filings by governing law found 178 more candidates (6 under Indian
+  law), which are not yet in the corpus.
 - No comparable public source of negotiated Indian contracts was found that can be
   collected on fair terms. SEBI does not hold them; companies going public post them
   on their own websites behind a disclaimer that forbids copying (see

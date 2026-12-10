@@ -59,8 +59,10 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 - The SEC search can look for a given governing law specifically
   (`--governing-law india`, and likewise England, Singapore, Hong Kong, Australia):
   it pairs each agreement-type search with the usual wording of that law and keeps an
-  exhibit only if its own governing-law clause names it. This is tested with stubbed
-  responses; it has not yet been run against the SEC.
+  exhibit only if its own governing-law clause names it. It was run on 2026-12-10 and 11 and found 178 new candidate
+  agreements: 74 under English law, 46 Hong Kong, 35 Singapore, 17 Australian and 6
+  Indian, as read by machine from each agreement's own clause. They are not yet in
+  the corpus.
 - `clausemap build` produces a deterministic local index of 50,667 heading-aware source
   spans. Each span carries canonical offsets, document and text hashes, and an
   extraction-pipeline version.
@@ -138,10 +140,12 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   confidentiality legend), and some wrong-type documents may remain.
 - Agreement types, practice areas and governing-law values are machine-assigned and
   unvalidated; governing law is unknown for 203 documents.
-- The governing-law search of SEC filings, the deeper general search (filings from
-  2010, up to 400 agreements per type) and the wider confidentiality-agreement search
-  (tender-offer filings) are written and unit-tested but have not been run: an SEC
-  download needs the maintainer's contact email, typed by them.
+- The deeper SEC search (filings from 2010, up to 400 agreements per type, the
+  governing-law search, and tender-offer filings for confidentiality agreements) was
+  run on 2026-12-10 and 11. It found 3,724 candidate exhibits, 2,201 of them new, that
+  passed the automatic document-type screens. They have not been sampled or checked
+  and are not in this version's corpus. The search for confidentiality agreements
+  stopped at 365 of 400 when the network connection slowed.
 - Contracts that Indian companies must make available to investors under SEBI's
   rules (offer, registrar, escrow, underwriting and shareholders' agreements) are not
   collected. They sit on each company's website behind a click-through disclaimer

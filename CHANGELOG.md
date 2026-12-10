@@ -4,10 +4,12 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
-## Towards v4 — in progress — More agreements, more jurisdictions
+## v4 — 2026-12-11 — Indian sources, a foreign-law search and a live model run
 
-Not yet a version. The SEC part below is written and tested but has not been run,
-because an SEC download needs the maintainer's own contact email.
+The corpus is the v3 corpus plus nine SEBI agreements: 967 documents. The deeper SEC
+search below was run on 2026-12-10 and 11 and found 2,201 new candidate agreements,
+178 of them through the governing-law search. They are kept on the maintainer's
+computer and are not in this version, because they have not been checked yet.
 
 - **SEBI (India).** SEBI's website was checked as a source. It holds prospectuses and
   circulars, not companies' contracts, so the only agreements on it are the standard
@@ -52,6 +54,10 @@ because an SEC download needs the maintainer's own contact email.
 - **More searches side by side.** The run uses six search processes instead of
   three, each taking the next agreement type nobody has started, and still stays
   under the SEC's limit of ten requests a second in total.
+
+- **Earlier rejections are kept.** Merging the search results again let back in 19
+  documents that v3 had rejected, because their text had since been deleted. A
+  rejection now stays recorded. None of the 19 reached this version's corpus.
 
 ## v3 — 2026-12-10 — A larger, cleaner, labelled corpus
 
