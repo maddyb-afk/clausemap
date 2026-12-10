@@ -13,7 +13,7 @@
 
 Customer requires Supplier consent for every assignment, while Supplier may assign to an affiliate or successor without Customer consent. The provision is asymmetric, although any permitted assignee must assume the transferor's obligations.
 
-**Input section:** 9. ASSIGNMENT
+**Input section:** 9\. ASSIGNMENT
 
 ```text
 9. ASSIGNMENT
@@ -30,9 +30,9 @@ Customer may not assign this Agreement without Supplier's prior written consent.
 
 ### 1. Terms of Service
 
-- **Section:** 9. General
-- **Agreement type:** online_service_terms
-- **Execution status:** not_applicable_standard_terms
+- **Section:** 9\. General
+- **Agreement type:** online\_service\_terms
+- **Execution status:** not\_applicable\_standard\_terms
 - **Governing law:** unknown
 - **Public source:** [canonical page](https://www.twilio.com/en-us/legal/tos)
 - **Span ID:** `span-bbadf34308a8630cfc3b`
@@ -57,8 +57,8 @@ either party may assign this Agreement or any applicable Order Form(s), in whole
 ### 2. User Terms of Service
 
 - **Section:** Assignment
-- **Agreement type:** online_service_terms
-- **Execution status:** not_applicable_standard_terms
+- **Agreement type:** online\_service\_terms
+- **Execution status:** not\_applicable\_standard\_terms
 - **Governing law:** unknown
 - **Public source:** [canonical page](https://slack.com/terms-of-service/user)
 - **Span ID:** `span-f5441f6f5059ed0f3ee7`
@@ -82,9 +82,9 @@ without the prior written consent of us (not to be unreasonably withheld).
 
 ### 3. Terms of Service
 
-- **Section:** 33. MISCELLANEOUS
-- **Agreement type:** online_service_terms
-- **Execution status:** not_applicable_standard_terms
+- **Section:** 33\. MISCELLANEOUS
+- **Agreement type:** online\_service\_terms
+- **Execution status:** not\_applicable\_standard\_terms
 - **Governing law:** unknown
 - **Public source:** [canonical page](https://explore.zoom.us/en/terms/)
 - **Span ID:** `span-746f5f00218b99d39ae9`
@@ -122,9 +122,11 @@ Customer may not assign this Agreement without Supplier's prior written consent,
 
 ## Proposed revision
 
+```text
 9. ASSIGNMENT
 
 Either party may assign this Agreement without the other party's consent to an affiliate or to a successor in connection with a merger, reorganization, change of control, or sale of all or substantially all of the assigning party's business or assets to which this Agreement relates, provided the assignee assumes the assigning party's obligations in writing. Any other assignment requires the other party's prior written consent, not to be unreasonably withheld, conditioned, or delayed.
+```
 
 ## Drafting rationale
 

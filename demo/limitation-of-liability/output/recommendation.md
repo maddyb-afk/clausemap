@@ -4,7 +4,7 @@
 
 ## Matter
 
-- **Category:** limitation_of_liability
+- **Category:** limitation\_of\_liability
 - **Represented party:** Customer
 - **Commercial role:** customer
 - **Governing law:** unknown
@@ -13,7 +13,7 @@
 
 Strongly supplier-favourable. Supplier's aggregate liability is capped at only three months' fees paid, with no monetary floor, so the cap may be close to zero early in the term or after a fee dispute. The mutual exclusion of indirect loss also expressly excludes loss of data and data restoration costs, which for a customer of a technology service are often the main direct loss. Section 12.3 then applies both the cap and the exclusion to confidentiality, data protection and indemnity claims, and there is no carve-out for gross negligence, wilful misconduct or fraud. As drafted, the indemnities and data protection covenants are largely illusory for the Customer.
 
-**Input section:** 12. LIMITATION OF LIABILITY
+**Input section:** 12\. LIMITATION OF LIABILITY
 
 ```text
 12. LIMITATION OF LIABILITY
@@ -34,8 +34,8 @@ Strongly supplier-favourable. Supplier's aggregate liability is capped at only t
 
 ### 1. Software License Agreement
 
-- **Section:** 9.2.1.5. YQAI’s breach of this Agreement or misuse of the Licensed Software.
-- **Agreement type:** technology_license
+- **Section:** 10\. LIMITATION OF LIABILITY
+- **Agreement type:** technology\_license
 - **Execution status:** unknown
 - **Governing law:** State of Delaware
 - **Public source:** [canonical page](https://www.sec.gov/Archives/edgar/data/1976923/000106594926000044/ex10_9.htm)
@@ -60,7 +60,7 @@ to the claim; or $100,000 USD.
 
 **Material differences:** The cap protects only the provider; customer liability is not capped in this span, which is more customer-favourable than a mutual cap. However, section 10.3 of the same span brings the provider's IP-infringement liability for third-party claims back under the general cap, so the indemnification carve-out in 10.1 does not in practice uncap the IP indemnity. There is no gross negligence carve-out (only wilful misconduct or fraud) and no data protection carve-out. The governing law is Delaware.
 
-**Confidence and caveats:** high — The section label shown in the report ('9.2.1.5') is a heading-extraction artifact; the quoted text is section 10 (Limitation of Liability) of the filing.; The '10.2. |' marker inside the quotation is a table-extraction artifact. In the filing, the greater-of formula is the continuation of section 10.1.; Execution status is unknown and has not been verified against the filed signature page.; Read section 10.3 alongside 10.1: on the face of the text, the carve-out for indemnification obligations and the cap on IP-infringement claims are in tension, and a court would have to reconcile them.
+**Confidence and caveats:** high — The section label shown in the report ('9.2.1.5') is a heading-extraction artifact; the quoted text is section 10 (Limitation of Liability) of the filing.; The '10.2. \|' marker inside the quotation is a table-extraction artifact. In the filing, the greater-of formula is the continuation of section 10.1.; Execution status is unknown and has not been verified against the filed signature page.; Read section 10.3 alongside 10.1: on the face of the text, the carve-out for indemnification obligations and the cap on IP-infringement claims are in tension, and a court would have to reconcile them.
 
 **Issue-level orientation**
 
@@ -70,8 +70,8 @@ to the claim; or $100,000 USD.
 
 ### 2. AMENDED AND RESTATED SOFTWARE LICENSE AGREEMENT BETWEEN THE COMPANY AND SWIRLDS,
 
-- **Section:** 9. LIMITATION
-- **Agreement type:** technology_license
+- **Section:** 9\. LIMITATION OF LIABILITY.
+- **Agreement type:** technology\_license
 - **Execution status:** unknown
 - **Governing law:** State of Texas
 - **Public source:** [canonical page](https://www.sec.gov/Archives/edgar/data/842013/000121390020016177/ea123621ex10-1_coroglobal.htm)
@@ -100,9 +100,9 @@ willful misconduct of a party.
 
 ### 3. SOFTWARE LICENSE AGREEMENT DATED AS OF DECEMBER 6, 2024, BETWEEN LEDDARTECH HOLD
 
-- **Section:** 10. | LIMITATION
-- **Agreement type:** technology_license
-- **Execution status:** appears_executed_unverified
+- **Section:** 10\. \| LIMITATION OF LIABILITY.
+- **Agreement type:** technology\_license
+- **Execution status:** appears\_executed\_unverified
 - **Governing law:** State of New York
 - **Public source:** [canonical page](https://www.sec.gov/Archives/edgar/data/1981462/000121390024108027/ea020805305ex10-36_leddar.htm)
 - **Span ID:** `span-a00879258a24e9f72fc0`
@@ -131,11 +131,11 @@ LIABILITY ARISING OUT OF OR IN CONNECTION WITH THIS AGREEMENT (REGARDLESS OF THE
 
 ### Preferred Position
 
-Supplier's total aggregate liability shall not exceed the greater of (a) the Fees paid and payable in the twelve (12) months preceding the event giving rise to the claim and (b) [US$1,000,000]. Sections 12.1 and 12.2 shall not apply to the Excluded Liabilities, being (i) a party's gross negligence, wilful misconduct or fraud, (ii) a party's breach of Section 9 (Confidentiality) or Section 10 (Data Protection), and (iii) Supplier's indemnification obligations under Section 11, including for third-party intellectual property infringement claims. Reasonable costs of restoring or recovering Customer Data lost or corrupted as a result of Supplier's breach constitute direct loss.
+Supplier's total aggregate liability shall not exceed the greater of (a) the Fees paid and payable in the twelve (12) months preceding the event giving rise to the claim and (b) \[US$1,000,000\]. Sections 12.1 and 12.2 shall not apply to the Excluded Liabilities, being (i) a party's gross negligence, wilful misconduct or fraud, (ii) a party's breach of Section 9 (Confidentiality) or Section 10 (Data Protection), and (iii) Supplier's indemnification obligations under Section 11, including for third-party intellectual property infringement claims. Reasonable costs of restoring or recovering Customer Data lost or corrupted as a result of Supplier's breach constitute direct loss.
 
 ### Moderate Fallback
 
-Supplier's total aggregate liability shall not exceed the greater of (a) the Fees paid and payable in the twelve (12) months preceding the event giving rise to the claim and (b) [US$500,000], save that Supplier's aggregate liability for breach of Section 9 (Confidentiality) or Section 10 (Data Protection) shall not exceed [three (3)] times the Fees paid and payable in that period. Gross negligence, wilful misconduct, fraud and Supplier's intellectual property indemnity remain outside both Sections 12.1 and 12.2.
+Supplier's total aggregate liability shall not exceed the greater of (a) the Fees paid and payable in the twelve (12) months preceding the event giving rise to the claim and (b) \[US$500,000\], save that Supplier's aggregate liability for breach of Section 9 (Confidentiality) or Section 10 (Data Protection) shall not exceed \[three (3)\] times the Fees paid and payable in that period. Gross negligence, wilful misconduct, fraud and Supplier's intellectual property indemnity remain outside both Sections 12.1 and 12.2.
 
 ### Minimal Amendment
 
@@ -143,6 +143,7 @@ Replace 'three (3) months' with 'twelve (12) months' in Section 12.2; delete Sec
 
 ## Proposed revision
 
+```text
 12. LIMITATION OF LIABILITY
 
 12.1 Exclusion of Certain Losses. Subject to Section 12.3, neither party shall be liable to the other for any indirect, incidental, special, consequential, exemplary or punitive loss or damage, or for any loss of profits, revenue, business, goodwill or anticipated savings, arising out of or in connection with this Agreement, even if advised of the possibility of such loss. The reasonable costs of restoring, recovering or reconstituting Customer Data lost, corrupted or destroyed as a result of Supplier's breach of this Agreement are direct losses and are not excluded by this Section 12.1.
@@ -150,6 +151,7 @@ Replace 'three (3) months' with 'twelve (12) months' in Section 12.2; delete Sec
 12.2 Liability Cap. Subject to Section 12.3, each party's total aggregate liability arising out of or in connection with this Agreement shall not exceed the greater of (a) the Fees paid and payable under this Agreement in the twelve (12) months immediately preceding the event giving rise to the claim and (b) [US$1,000,000].
 
 12.3 Excluded Liabilities. Sections 12.1 and 12.2 shall not apply to: (a) a party's fraud, gross negligence or wilful misconduct; (b) a party's breach of Section 9 (Confidentiality) or Section 10 (Data Protection); or (c) Supplier's obligations under Section 11 (Indemnities), including in respect of third-party claims of intellectual property infringement.
+```
 
 ## Drafting rationale
 
