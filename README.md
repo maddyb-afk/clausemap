@@ -5,9 +5,10 @@ to your client's position, with every quotation traceable to its source.**
 
 When negotiating a clause, a lawyer usually wants to know how other parties have
 actually drafted it. General-purpose AI answers from memory and can invent
-precedent. ClauseMap answers only from a local corpus of 156 public agreements: 125
+precedent. ClauseMap answers only from a local corpus of 958 public agreements: 927
 exhibits filed with the US Securities and Exchange Commission (SEC) through its EDGAR
-filing system, and 31 published technology-company terms of service. Its finalizer
+filing system, covering 13 kinds of commercial and corporate agreement, and 31
+published technology-company terms of service. Its finalizer
 refuses to output any quotation that does not match the stored source text exactly.
 
 Built by Madhav Behl, a corporate lawyer (Bar Council of India), as an open-source
@@ -37,8 +38,13 @@ redline (`redline.diff`).
 ## How it works
 
 1. **Corpus.** Public agreements are collected with recorded provenance (source URL,
-   SEC accession number, SHA-256 file hashes) and duplicate detection.
-2. **Evidence index.** Documents are normalized and split into 7,609 heading-aware
+   SEC accession number, SHA-256 file hashes) and duplicate detection. Each SEC
+   exhibit is screened by how it names itself in its opening lines, so amendments,
+   terminations, side letters and unrelated filings (loans, offer letters, press
+   releases) are left out, and each rejection is recorded with its reason in
+   `corpus/sec_candidates.csv`. Every agreement is labelled with its type, practice
+   area (commercial or corporate) and, where stated, governing law.
+2. **Evidence index.** Documents are normalized and split into 50,129 heading-aware
    clause spans with fixed character offsets, searchable with SQLite full-text search
    across 18 clause categories (termination, limitation of liability,
    indemnification, confidentiality, data privacy, governing law and 12 more).
@@ -176,7 +182,9 @@ No performance figure is claimed until the review is finished. See
   beyond the files in `runs/`, and has not been tested with a live model on every
   backend (see [verified claims](CLAIMS.md)).
 - The corpus is not a market survey. Most documents are SEC exhibits, which skew
-  towards US public companies, and some are redacted or are amendments.
+  towards US public companies and US governing law, and about 4 in 10 are partly
+  redacted. The screens that keep out amendments and unrelated filings are
+  automatic and were checked by sampling, not by reading every document.
 - Clause-category tags are machine candidates, not lawyer-confirmed labels.
 - Not legal advice and not a production system. All output needs lawyer review.
 

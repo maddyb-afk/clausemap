@@ -19,6 +19,10 @@ least 0.4 seconds between its own requests, a combined ceiling of 7.5 requests p
 second, and skips search hits that are not exhibits of the wanted type before
 requesting their filing index.
 
+The 2026-12-10 run made its requests in about 70 minutes, recorded 23 skipped filings
+(gateway errors, one timeout and three exhibits over the 10 MB safety limit) and no
+rate-limit refusals.
+
 The SEC policy can change. The official SEC pages above were rechecked immediately
 before the 2026-09-20 and 2026-12-10 expansion runs. Recheck them before each later material collection
 run and update the date and implementation if required.
@@ -44,6 +48,10 @@ The collector and discovery script now provide:
 - SHA-256 verification before a cached response is reused; and
 - manifest verification linking each downloaded response to its recorded hash; and
 - reuse of an existing successful local document unless an explicit refresh is requested.
+
+`scripts/collect.py --offline` and `scripts/audit_sec_candidates.py` read only that
+cache. They make no network request and need no identity, so screening rules and
+the text extractor can be changed and re-applied without downloading anything again.
 
 Raw responses and hash sidecars are stored under the Git-ignored `corpus/cache/`
 directory. A corrupted or incomplete cache entry is rejected rather than silently

@@ -1,16 +1,42 @@
 # Corpus
 
-`source_registry.csv` is the reproducible input list. `sources.csv` records the
-latest collection attempt, including failures. `manifest.csv` is the richer ClauseMap
-inventory, and `coverage.json` reports provisional all-category search candidates.
-`audit_summary.json` reports machine-audited document nature, provenance-cluster, and
-overall gate counts. None of these machine classifications is lawyer validation.
+`categories.json` defines what is searched for: 13 kinds of agreement filed with the
+SEC, plus published online terms, each with its search phrases, the titles that count
+as that kind of agreement, and its practice area.
 
-Do not run further SEC collection until the controls in `docs/DATA_ACCESS.md` are
-implemented and the official policy is rechecked. Existing local files should not be
-downloaded again unnecessarily.
+`sec_candidates.csv` lists every SEC exhibit the search found, whether it was
+selected or rejected, and the reason for each rejection. `source_registry.csv` is the
+reproducible list of sources to collect. `sources.csv` records the latest collection
+attempt, including failures. `manifest.csv` is the richer ClauseMap inventory (type,
+practice area, governing law, execution status, duplicates). `coverage.json` reports
+provisional search candidates per clause category, and `audit_summary.json` reports
+machine-audited document nature, provenance-cluster and overall gate counts. None of
+these machine classifications is lawyer validation.
 
-The downloaded contract text is intentionally ignored by Git. The contracts
-remain the property of their publishers and may change without notice. The
-manifest, collection code, provenance metadata, and small quoted examples are
-the project artifacts intended for publication.
+## Rebuilding or extending it
+
+`scripts/run_sec_expansion.sh` runs every stage: search, screening, collection,
+manifest, index and reports. It asks for a contact email for the SEC and keeps it in
+memory only (see `docs/DATA_ACCESS.md`; recheck the SEC policy before a new run). It
+can be stopped and re-run; finished work is reused.
+
+Raw downloads are kept, with their hashes, in the Git-ignored `cache/` folder. The
+stages after the search can therefore be repeated without contacting the SEC:
+
+```
+python scripts/audit_sec_candidates.py
+python scripts/build_registry.py --per-category 200
+python scripts/collect.py --source-kind sec_edgar --offline
+python scripts/prune_documents.py
+python scripts/build_corpus_manifest.py
+python scripts/validate_manifest.py
+clausemap build
+```
+
+## The agreement text
+
+The cleaned text of each collected agreement is in `documents/`. It remains the
+property of its authors and may differ from the live source; every file records its
+source URL, filing identifiers and the SHA-256 hash of the download it was made from.
+The index (`clausemap.sqlite`), `canonical/` and `clause_spans.jsonl` are rebuilt
+from it by `clausemap build` and are not kept in Git.

@@ -4,6 +4,22 @@ Last updated: 2026-12-10
 
 - Corpus metadata is incomplete. Many execution statuses, party roles, governing laws,
   completeness judgments, and provenance clusters remain unknown or unvalidated.
+- The corpus is screened automatically, by how each SEC exhibit names itself in its
+  first lines. The screens were checked by sampling, not exhaustively and not by a
+  lawyer. They wrongly reject some complete agreements (for example one whose title
+  follows a long confidentiality legend, or whose title is not among the phrases
+  listed for its type in `corpus/categories.json`), and some amendments or unrelated
+  documents may still be present. Rejections and their reasons are recorded in
+  `corpus/sec_candidates.csv`.
+- The corpus is uneven. Confidentiality agreements (15), energy and construction
+  agreements (32) and logistics agreements (33) are thin, because few such exhibits
+  filed with the SEC are complete agreements of that type. Almost all agreements
+  come from US public-company filings; governing law is extracted for 78% of
+  documents and about one in seven of those names a non-US jurisdiction. There are
+  no agreements sourced from Indian, UK, Australian, Singapore or Hong Kong
+  registries.
+- About 4 in 10 SEC exhibits are partly redacted, so commercial terms such as prices
+  and caps are often missing from otherwise complete clauses.
 - The 30-executed-agreement/15-independent-cluster gate has not been established.
 - Counts in `corpus/coverage.json` are deterministic search candidates, not
   lawyer-confirmed clauses or evidence of representativeness.

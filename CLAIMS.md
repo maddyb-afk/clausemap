@@ -9,19 +9,41 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 
 - A versioned, extensible taxonomy of 18 baseline commercial clause categories, with
   neutral definitions and boundary guidance (`taxonomy/clause-categories.v1.json`).
-- A source registry of 187 public-source records (`corpus/manifest.csv`): 156 documents
-  collected (125 SEC EDGAR exhibits and 31 standard online terms), 31 collection or
-  extraction failures recorded, and no records left unattempted.
-- The 156 collected documents ship in `corpus/documents/`, with source URL, filing
-  metadata and SHA-256 hashes recorded in the manifest.
-- `clausemap build` produces a deterministic local index of 7,609 heading-aware source
+- A source registry of 969 public-source records (`corpus/manifest.csv`): 958 documents
+  collected (927 SEC EDGAR exhibits and 31 standard online terms), 11 collection
+  failures recorded, and no records left unattempted.
+- The 958 collected documents ship in `corpus/documents/`, with source URL, filing
+  metadata and SHA-256 hashes recorded in the manifest. Manifest validation passes:
+  every document's recorded hash matches its verified raw download where one is cached.
+- The SEC search found 1,523 candidate exhibits across 13 agreement types
+  (`corpus/categories.json`). An automatic audit rejected 596 of them and records the
+  reason for each in `corpus/sec_candidates.csv`: 409 whose opening lines do not name
+  the document as the agreement type searched for (loan agreements, offer letters,
+  press releases and the like), 65 terminations or settlements, 62 amendments, 38
+  letter agreements, 7 orders under another agreement, 6 term sheets or announcements,
+  5 assignments and 4 employment or securities documents. It re-filed 79 exhibits
+  under the agreement type they name themselves as.
+- The text extractor reads paragraphs set in bare `<div>` blocks as well as `<p>`
+  tags. Measured on every cached SEC download, the extracted text covers at least 90%
+  of the visible text of every document (before this fix, 243 downloads yielded almost
+  no text and 133 stored documents were missing more than 10% of theirs).
+- `scripts/collect.py --offline` rebuilds documents from the verified download cache
+  without contacting the network.
+- Every collected document carries a practice area (903 commercial, 55 corporate) and
+  a machine-assigned agreement type taken from the first title the document states.
+- A governing-law phrase is machine-extracted for 749 of the 958 documents (78%).
+  About 105 of those name a jurisdiction outside the United States, most often
+  England and Wales, Canada, Hong Kong and Singapore. These values are unvalidated.
+- `clausemap build` produces a deterministic local index of 50,129 heading-aware source
   spans. Each span carries canonical offsets, document and text hashes, and an
   extraction-pipeline version.
-- The corpus audit identifies four duplicate relationships and assigns 152 provisional
+- The corpus audit identifies 39 duplicate relationships and assigns 919 provisional
   provenance clusters without deleting source files.
-- Automated screening flags 65 potential executed, non-template, non-duplicate
-  agreements across 65 provisional clusters. This is a review queue, not a legal
+- Automated screening flags 508 potential executed, non-template, non-duplicate
+  agreements across 508 provisional clusters. This is a review queue, not a legal
   validation.
+- On this corpus the first candidate search in a clause category takes 0.5 to 2.1
+  seconds and a repeat 0.05 to 0.2 seconds, measured on one laptop for five categories.
 - All 18 categories return machine-generated search candidates; these are not
   lawyer-validated clause classifications.
 - Input accepts pasted text, UTF-8 text files, `.docx` and clean text-based PDFs.
@@ -52,20 +74,32 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   the terminal and the workbench): three precedents proposed, all three quotations
   matched the stored source exactly, and every exported file validated against its
   schema.
-- 101 automated tests pass (`python -m unittest discover -s tests`), including JSON
+- 117 automated tests pass (`python -m unittest discover -s tests`), including JSON
   Schema validation of the demo, the taxonomy, all 18 development cases and their
   draft labels, and tests of the search, quotation matching, pipeline and workbench
-  server against a small fictional corpus.
+  server against a small fictional corpus, and tests of the text extractor, the
+  document-type screens, the audit and the governing-law extraction.
 - An 18-case development packet, one machine-selected case per category across 16
-  distinct source documents, prepared for lawyer review.
+  distinct source documents, prepared for lawyer review. Its review sheet
+  (`eval/review/review_sheet.csv`) was regenerated on this corpus on 2026-12-10 from
+  the product's own candidate search: 108 rows, every quotation matching its stored
+  offsets, no reviewer answers entered yet.
 
 ## Not yet claimable
 
 - The Claude API backend and the Claude Code CLI backend have not been run against a
   live model: no API credentials were available and the CLI was signed out when they
   were written. The custom-command backend and the paste-in route are tested.
-- The candidate ranking has not been reviewed by a lawyer, and the 18-case review
-  sheet was built from the earlier keyword search, not from it.
+- The candidate ranking has not been reviewed by a lawyer: the 18-case review sheet
+  is ready but unanswered.
+- The document-type screens have not been reviewed by a lawyer or checked
+  exhaustively. They were checked by reading every rejection in the first pass of
+  the amendment, termination, letter, order and assignment screens (159 documents)
+  and random samples of about 45 kept and 45 rejected openings. Some complete
+  agreements are wrongly rejected (for example where the title follows a long
+  confidentiality legend), and some wrong-type documents may remain.
+- Agreement types, practice areas and governing-law values are machine-assigned and
+  unvalidated; governing law is unknown for 209 documents.
 - Only one model reply has been put through the automated step. How often a model
   miscopies a quotation, and how the verifier's fallbacks behave at scale, is
   unmeasured.

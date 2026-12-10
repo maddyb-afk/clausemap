@@ -4,23 +4,43 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
-## Towards v3 — in progress — A larger, labelled corpus
+## v3 — 2026-12-10 — A larger, cleaner, labelled corpus
 
-Work on the branch `corpus/sec-expansion`. It becomes v3 once the new agreements are
-downloaded, indexed and checked.
+The corpus grew from 156 to 958 public agreements, and every one is screened and
+labelled.
 
-- **Wider collection.** The SEC search covers 13 agreement types (4 before), aiming
-  for up to about 1,900 exhibits. Documents that only share a title phrase with a
-  commercial agreement (securities offerings, financing, fund administration,
-  employment) are screened out.
-- **Practice-area labels.** Every agreement carries the area it was collected under,
-  currently commercial or corporate, shown beside each search result.
-- **Faster search.** Identical results in about a third of the time.
-- **Lawyer review sheet.** It now grades the search the product actually uses.
-- **One script** (`scripts/run_sec_expansion.sh`) runs the whole expansion and can be
-  re-run safely.
+- **Six times the agreements.** The SEC search covers 13 kinds of agreement (4
+  before): licences, distribution, supply, corporate transactions, services, SaaS
+  and data, research collaborations, marketing, logistics, energy and construction,
+  confidentiality, brand and franchise, and equipment. It found 1,523 candidate
+  exhibits; 927 are in the corpus, with the 31 published online terms.
+- **Screened by what each document says it is.** A search hit only shows that an
+  agreement is mentioned somewhere in a filing. Each exhibit is now read at its
+  opening lines and kept only if it names itself as a complete agreement of the
+  type searched for. This removed 596 candidates: amendments, terminations, side
+  letters, statements of work, and unrelated filings such as loan agreements, offer
+  letters and press releases. Every rejection is recorded with its reason, and 79
+  agreements filed under the wrong type were moved to the right one. The same
+  screen removed 29 of the 156 agreements in v2.
+- **Complete text.** The text extractor missed paragraphs in a page layout used by
+  many filings. It dropped 243 downloads entirely and left 133 stored documents,
+  five of them from v2, with more than a tenth of their text missing. All were
+  re-read from the saved downloads.
+- **Labels on every agreement.** Practice area (commercial or corporate), agreement
+  type taken from the document's own title, and governing law, now found for 78% of
+  agreements (the earlier detector found it for about a third).
+- **Search stays fast.** The first search in a clause category takes 0.5 to 2
+  seconds on the larger corpus and a repeat under 0.2 seconds.
+- **Lawyer review sheet.** It grades the search the product actually uses, and was
+  regenerated on the new corpus. It has not been answered yet.
+- **Repeatable.** `scripts/run_sec_expansion.sh` runs the whole expansion, and
+  everything after the search can be redone from the saved downloads without
+  contacting the SEC.
+- **Tests.** 117 automated tests (101 at v2).
 
-Not yet done: the download itself, the rebuilt index, and the lawyer review.
+Not yet done at v3: no lawyer has reviewed the search results or the screens, the
+Claude API and Claude Code routes have still not been run against a live model, and
+the corpus is almost entirely US filings.
 
 ## v2 — 2026-12-10 — From a clause to a verified report
 
