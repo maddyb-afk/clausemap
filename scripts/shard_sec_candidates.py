@@ -53,6 +53,28 @@ def merge(shards, category_ids):
     return merged
 
 
+def carry_rejections(merged, previous):
+    """Keep rejections the audit has already recorded; returns how many were carried.
+
+    Shards hold candidates as the search found them. The audit's verdicts live only
+    in the merged file, and the audit can lose the evidence for one: the text of a
+    rejected exhibit is deleted, and an older download may not be in the cache. A
+    candidate that was rejected therefore stays rejected, with its reason, when the
+    shards are merged again.
+    """
+    rejected = {
+        row["source_url"]: row for row in previous if row.get("selection_status") == "rejected"
+    }
+    carried = 0
+    for row in merged:
+        earlier = rejected.get(row.get("source_url", ""))
+        if earlier and row.get("selection_status") != "rejected":
+            row["selection_status"] = "rejected"
+            row["exclusion_reason"] = earlier.get("exclusion_reason", "")
+            carried += 1
+    return carried
+
+
 def main(argv=None):
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -77,8 +99,10 @@ def main(argv=None):
     shards = {path.stem: read_candidates(path) for path in sorted(args.shard_dir.glob("*.csv"))}
     if not shards:
         parser.error(f"no shards in {args.shard_dir}; run split and discovery first")
-    known = {row["source_url"] for row in read_candidates(args.candidates)}
+    previous = read_candidates(args.candidates)
+    known = {row["source_url"] for row in previous}
     merged = merge(shards, category_ids)
+    carried = carry_rejections(merged, previous)
     missing = known - {row["source_url"] for row in merged}
     if missing:
         parser.error(f"{len(missing)} existing candidates are absent from the shards; refusing to drop them")
@@ -88,7 +112,8 @@ def main(argv=None):
         writer.writeheader()
         writer.writerows(merged)
     os.replace(temporary, args.candidates)
-    print(f"Merged {len(merged)} candidates from {len(shards)} shards ({len(merged) - len(known)} new)")
+    print(f"Merged {len(merged)} candidates from {len(shards)} shards ({len(merged) - len(known)} new; "
+          f"{carried} earlier rejections kept)")
     return 0
 
 

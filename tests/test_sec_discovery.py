@@ -25,7 +25,7 @@ from discover_sec_contracts import (  # noqa: E402
     valid_user_agent,
 )
 from audit_sec_candidates import audit  # noqa: E402
-from shard_sec_candidates import merge, split  # noqa: E402
+from shard_sec_candidates import carry_rejections, merge, split  # noqa: E402
 
 
 class SecDiscoveryTests(unittest.TestCase):
@@ -357,6 +357,22 @@ class SecDiscoveryTests(unittest.TestCase):
         fresh = discover_sec_contracts.Backoff(threshold=1, sleeper=pauses.append)
         self.assertIsNone(fresh.failure(http(404)))
         self.assertIsNone(fresh.failure(ValueError("response exceeds the 10,000,000-byte safety limit")))
+
+    def test_merging_shards_again_keeps_rejections_the_audit_recorded(self):
+        def row(url, status="selected_auto_unvalidated", reason=""):
+            return {"source_url": url, "selection_status": status, "exclusion_reason": reason}
+
+        previous = [
+            row("https://www.sec.gov/Archives/a.htm", "rejected", "amendment to another agreement"),
+            row("https://www.sec.gov/Archives/b.htm"),
+        ]
+        merged = [row("https://www.sec.gov/Archives/a.htm"), row("https://www.sec.gov/Archives/b.htm"),
+                  row("https://www.sec.gov/Archives/c.htm")]
+        self.assertEqual(carry_rejections(merged, previous), 1)
+        self.assertEqual(merged[0]["selection_status"], "rejected")
+        self.assertEqual(merged[0]["exclusion_reason"], "amendment to another agreement")
+        self.assertEqual([item["selection_status"] for item in merged[1:]], ["selected_auto_unvalidated"] * 2)
+        self.assertEqual(carry_rejections(merged, previous), 0)  # nothing left to carry
 
     def test_a_target_law_is_matched_as_a_whole_word(self):
         india = {"id": "india", "search_phrases": ['"laws of India"'], "accept": ["india"]}
