@@ -95,63 +95,89 @@ def _mechanical_diff(original, revised):
     ))
 
 
+_MARKDOWN_SPECIAL = re.compile(r"([\\`*_\[\]<>#|~!])")
+
+
+def _md(value):
+    """Text from a model, a document or the user, made inert for Markdown.
+
+    It becomes one paragraph with every character that Markdown or HTML acts on
+    escaped, so it cannot add headings, code blocks, links, images or a fabricated
+    "Exact source quotation" to the report.
+    """
+    text = re.sub(r"\s+", " ", "" if value is None else str(value)).strip()
+    text = _MARKDOWN_SPECIAL.sub(r"\\\1", text)
+    text = re.sub(r"^([-+=])", r"\\\1", text)
+    return re.sub(r"^(\d+)([.)])", r"\1\\\2", text)
+
+
+def _fenced(text, language="text"):
+    """A code block whose fence is longer than any run of backticks inside it."""
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    fence = "`" * max(3, longest + 1)
+    return [f"{fence}{language}", text, fence]
+
+
 def _render_markdown(result):
+    position = result["confirmed_position"]
+    current = result["current_provision"]
     lines = [
         "# ClauseMap recommendation", "",
         "> Model-mediated analysis is provisional and requires lawyer review. Source quotations below were inserted from stored spans.", "",
         "## Matter", "",
-        f"- **Category:** {result['category_id']}",
-        f"- **Represented party:** {result['confirmed_position']['represented_party']}",
-        f"- **Commercial role:** {result['confirmed_position']['commercial_role']}",
-        f"- **Governing law:** {result['confirmed_position']['governing_law']}", "",
+        f"- **Category:** {_md(result['category_id'])}",
+        f"- **Represented party:** {_md(position['represented_party'])}",
+        f"- **Commercial role:** {_md(position['commercial_role'])}",
+        f"- **Governing law:** {_md(position['governing_law'])}", "",
         "## Current provision", "",
-        result["current_provision"]["summary"], "",
-        f"**Input section:** {result['current_provision']['section_ref']}", "",
-        "```text", result["current_provision"]["exact_text"], "```", "",
+        _md(current["summary"]), "",
+        f"**Input section:** {_md(current['section_ref'])}", "",
+        *_fenced(current["exact_text"]), "",
         "## Confirmed position", "",
-        f"- **Preferred outcome:** {result['confirmed_position']['preferred_outcome']}",
-        f"- **Acceptable fallback:** {result['confirmed_position']['acceptable_fallback']}", "",
+        f"- **Preferred outcome:** {_md(position['preferred_outcome'])}",
+        f"- **Acceptable fallback:** {_md(position['acceptable_fallback'])}", "",
     ]
     if result["abstention_reason"]:
-        lines.extend(["## Retrieval result", "", f"**Abstention:** {result['abstention_reason']}", ""])
+        lines.extend(["## Retrieval result", "", f"**Abstention:** {_md(result['abstention_reason'])}", ""])
     else:
         lines.extend(["## Top precedents", ""])
         for index, precedent in enumerate(result["precedents"], 1):
+            caveats = "; ".join(_md(caveat) for caveat in precedent["caveats"]) or "None stated"
             lines.extend([
-                f"### {index}. {precedent['title']}", "",
-                f"- **Section:** {precedent.get('quote_section_ref') or 'not identified in the stored passage'}",
-                f"- **Agreement type:** {precedent['agreement_type']}",
-                f"- **Execution status:** {precedent['execution_status']}",
-                f"- **Governing law:** {precedent['governing_law']}",
+                f"### {index}. {_md(precedent['title'])}", "",
+                f"- **Section:** {_md(precedent.get('quote_section_ref') or 'not identified in the stored passage')}",
+                f"- **Agreement type:** {_md(precedent['agreement_type'])}",
+                f"- **Execution status:** {_md(precedent['execution_status'])}",
+                f"- **Governing law:** {_md(precedent['governing_law'])}",
                 f"- **Public source:** [canonical page]({precedent['source_url']})",
                 f"- **Span ID:** `{precedent['span_id']}`", "",
-                "**Exact source quotation**", "", "```text", precedent["exact_quote"], "```", "",
-                f"**Why comparable:** {precedent['comparability_explanation']}", "",
-                f"**Material differences:** {precedent['material_differences']}", "",
-                f"**Confidence and caveats:** {precedent['confidence']} — {'; '.join(precedent['caveats']) or 'None stated'}", "",
+                "**Exact source quotation**", "", *_fenced(precedent["exact_quote"]), "",
+                f"**Why comparable:** {_md(precedent['comparability_explanation'])}", "",
+                f"**Material differences:** {_md(precedent['material_differences'])}", "",
+                f"**Confidence and caveats:** {_md(precedent['confidence'])} — {caveats}", "",
             ])
             if precedent["orientation_components"]:
                 lines.extend(["**Issue-level orientation**", ""])
                 for component in precedent["orientation_components"]:
                     lines.append(
-                        f"- {component['issue']}: `{component['orientation']}` — "
-                        f"{component['textual_basis']} Alignment: {component['alignment_with_confirmed_position']}"
+                        f"- {_md(component['issue'])}: `{component['orientation']}` — "
+                        f"{_md(component['textual_basis'])} Alignment: {_md(component['alignment_with_confirmed_position'])}"
                     )
                 lines.append("")
     lines.extend(["## Drafting alternatives", ""])
     for label, value in result["drafting_alternatives"].items():
-        lines.extend([f"### {label.replace('_', ' ').title()}", "", value["text"], ""])
+        lines.extend([f"### {label.replace('_', ' ').title()}", "", _md(value["text"]), ""])
     if result["adaptation"]:
         adaptation = result["adaptation"]
         lines.extend([
-            "## Proposed revision", "", adaptation["proposed_revision"], "",
-            "## Drafting rationale", "", adaptation["drafting_rationale"], "",
-            "## Negotiation notes", "", adaptation["negotiation_notes"], "",
+            "## Proposed revision", "", *_fenced(adaptation["proposed_revision"]), "",
+            "## Drafting rationale", "", _md(adaptation["drafting_rationale"]), "",
+            "## Negotiation notes", "", _md(adaptation["negotiation_notes"]), "",
             "A mechanical comparison is provided in `redline.diff`.", "",
         ])
     lines.extend(["## Human-review flags", ""])
-    lines.extend([f"- {flag}" for flag in result["human_review_flags"]] or ["- None stated."])
-    lines.extend(["", "## Limitations", "", result["limitations"], ""])
+    lines.extend([f"- {_md(flag)}" for flag in result["human_review_flags"]] or ["- None stated."])
+    lines.extend(["", "## Limitations", "", _md(result["limitations"]), ""])
     return "\n".join(lines)
 
 
@@ -193,7 +219,8 @@ def finalize_recommendation(prepared, analysis, database_path: Path, output_dir:
                 "which the confirmed executed_only precedent policy excludes"
             )
         exact_quote = _exact_quote(span, item.get("quote_start"), item.get("quote_end"))
-        caveats = list(item.get("caveats", []))
+        raw_caveats = item.get("caveats", [])
+        caveats = [raw_caveats] if isinstance(raw_caveats, str) else list(raw_caveats or [])
         if f"|{category_id}|" not in span.get("category_ids", ""):
             caveats.append(
                 f"Source span is not tagged as a {category_id} search candidate; confirm the clause category."
@@ -281,4 +308,6 @@ def finalize_recommendation(prepared, analysis, database_path: Path, output_dir:
         (output_dir / "redline.diff").write_text(
             _mechanical_diff(current["text"], adaptation["proposed_revision"]), encoding="utf-8"
         )
+    else:
+        (output_dir / "redline.diff").unlink(missing_ok=True)  # never leave an earlier run's revision
     return result

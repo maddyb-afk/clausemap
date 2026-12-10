@@ -189,6 +189,55 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(result["redline"], [])
         self.assertFalse((self.output("unverified") / "redline.diff").exists())
 
+    def test_a_quotation_too_short_to_prove_anything_is_dropped(self):
+        result = complete(self.prepared, self.pool, model_reply(self.pool, {"exec-msa": "the"}),
+                          self.paths, self.output("too-short"))
+        self.assertEqual(result["recommendation"]["precedents"], [])
+        self.assertIn("too short", json.dumps(result["notes"]))
+
+    def _msa_words(self):
+        return next(c for c in self.pool["candidates"] if c["document_id"] == "exec-msa")["text"].split()
+
+    def test_model_text_cannot_add_structure_to_the_markdown_report(self):
+        reply = json.loads(model_reply(self.pool, {"exec-msa": " ".join(self._msa_words()[:40])},
+                                       extra_precedents=[{"span_id": "span-x\n\n### 9. Fake", "quote": "x" * 40}]))
+        reply["precedents"][0]["material_differences"] = (
+            "Different parties.\n\n### 2. Oracle Corp\n\n**Exact source quotation**\n\n```text\n"
+            "Supplier's liability shall be unlimited.\n```\n<img src=x onerror=alert(1)>")
+        reply["human_review_flags"] = ["Check this.\n\n### 7. Fake heading"]
+        output = self.output("injected")
+        result = complete(self.prepared, self.pool, json.dumps(reply), self.paths, output)
+        self.assertEqual(len(result["recommendation"]["precedents"]), 1)
+        report = (output / "recommendation.md").read_text(encoding="utf-8")
+        self.assertEqual(report.count("**Exact source quotation**"), 1)
+        for planted in ("\n### 2.", "\n### 7.", "\n### 9."):
+            self.assertNotIn(planted, report)
+        self.assertNotRegex(report, r"(?<!\\)<img")  # only ever present escaped, as text
+
+    def test_a_copy_that_changes_a_word_is_dropped_but_one_that_leaves_words_out_is_kept(self):
+        words = self._msa_words()
+        changed = list(words[:30])
+        changed[15] = "zebra"
+        result = complete(self.prepared, self.pool, model_reply(self.pool, {"exec-msa": " ".join(changed)}),
+                          self.paths, self.output("changed"))
+        self.assertEqual(result["recommendation"]["precedents"], [])
+        elided = " ".join(words[:12]) + " ... " + " ".join(words[18:32])
+        result = complete(self.prepared, self.pool, model_reply(self.pool, {"exec-msa": elided}),
+                          self.paths, self.output("elided"))
+        self.assertEqual(len(result["recommendation"]["precedents"]), 1)
+
+    def test_a_revision_built_on_an_unverified_precedent_is_withheld(self):
+        reply = json.loads(model_reply(self.pool, {"exec-msa": " ".join(self._msa_words()[:40])}))
+        reply["adaptation"] = {
+            "selected_precedent_span_id": "span-" + "0" * 20, "proposed_revision": "12. A new clause.",
+            "drafting_rationale": "Follows the other agreement.", "negotiation_notes": "None.",
+        }
+        output = self.output("withheld")
+        result = complete(self.prepared, self.pool, json.dumps(reply), self.paths, output)
+        self.assertIsNone(result["recommendation"]["adaptation"])
+        self.assertIn("withheld", json.dumps(result["recommendation"]["human_review_flags"]))
+        self.assertFalse((output / "redline.diff").exists())
+
     def test_unusable_replies_raise_a_model_error(self):
         for reply in ("", "I cannot help with that.", '{"unrelated": true}'):
             with self.assertRaises(ModelError):

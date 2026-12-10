@@ -79,11 +79,22 @@ def _clean_quote(quote):
     return quote
 
 
+def _joined(text, index):
+    """True when text[index - 1] and text[index] belong to one word or one number."""
+    before, here = text[index - 1], text[index]
+    if before.isalnum() and here.isalnum():
+        return True
+    # "$1,000,000" and "2.5": a separator between digits does not end the number.
+    if here in ",." and before.isdigit() and index + 1 < len(text) and text[index + 1].isdigit():
+        return True
+    return before in ",." and here.isdigit() and index >= 2 and text[index - 2].isdigit()
+
+
 def _snap_to_words(text, start, end):
-    """Widen offsets so a quotation never starts or ends in the middle of a word."""
-    while start > 0 and text[start - 1].isalnum() and text[start].isalnum():
+    """Widen offsets so a quotation never starts or ends inside a word or a number."""
+    while start > 0 and _joined(text, start):
         start -= 1
-    while end < len(text) and text[end - 1].isalnum() and text[end].isalnum():
+    while end < len(text) and _joined(text, end):
         end += 1
     while start < end and text[start].isspace():
         start += 1

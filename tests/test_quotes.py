@@ -22,6 +22,14 @@ STORED = (
 )
 
 
+class NumberTests(unittest.TestCase):
+    def test_a_quotation_never_ends_inside_a_number(self):
+        from clausemap.quotes import locate_quote
+        span = "The cap shall not exceed $1,000,000 in aggregate for all claims under this Agreement."
+        located = locate_quote(span, "The cap shall not exceed $1,000")
+        self.assertTrue(span[located["start"]:located["end"]].endswith("$1,000,000"))
+
+
 class LocateQuoteTests(unittest.TestCase):
     def located(self, quote):
         found = locate_quote(STORED, quote)
