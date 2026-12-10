@@ -35,6 +35,22 @@ No final test set existed and no held-out result was affected.
 
 No final test set existed and no held-out result was affected.
 
+### 2026-12-10 — Review sheet regenerated on the expanded corpus
+
+- The corpus grew from 156 to 958 agreements, and 29 of the earlier 156 were removed
+  by the new document-type screens (amendments, terminations, letters, and exhibits
+  that do not name themselves as the agreement type searched for).
+- None of the 18 development cases, their query passages or their draft labels
+  refers to a removed document; all 18 query passages are unchanged.
+- `eval/review/review_sheet.csv` was regenerated: 108 candidate rows (54 from
+  ClauseMap, 54 from the keyword baseline), every quotation matching its stored
+  offsets. The candidates differ from the earlier sheet because there are now far
+  more agreements to draw on. No reviewer answer had been entered, so none was lost.
+- Review can start from this sheet. If the corpus changes again before the review is
+  finished, finish the review first or regenerate and start again; do not mix the two.
+
+No final test set existed and no held-out result was affected.
+
 | Date | Change | Triggering evidence | Affected results | New test-set status |
 |---|---|---|---|---|
 | — | — | — | — | — |
