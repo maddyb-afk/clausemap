@@ -11,6 +11,31 @@ sys.path.insert(0, str(ROOT / "src"))
 from clausemap.input import InputError, extract_input, extract_pasted_text, prepare_input  # noqa: E402
 
 
+class DocxSafetyTests(unittest.TestCase):
+    def test_entities_broken_xml_text_boxes_and_hyphens(self):
+        import io
+        import zipfile
+        from clausemap.input import InputError, _extract_docx
+
+        def docx(xml):
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as archive:
+                archive.writestr("word/document.xml", xml)
+            return buffer.getvalue()
+
+        w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+        bomb = (f'<?xml version="1.0"?><!DOCTYPE d [<!ENTITY a "aaaa">]><w:document {w}><w:body>'
+                '<w:p><w:r><w:t>&a;</w:t></w:r></w:p></w:body></w:document>')
+        with self.assertRaises(InputError):
+            _extract_docx(docx(bomb))
+        with self.assertRaises(InputError):
+            _extract_docx(docx(f"<w:document {w}><w:body><w:p>"))
+        boxed = (f"<w:document {w}><w:body><w:p><w:r><w:t>12. LIMITATION</w:t></w:r><w:r><w:pict><w:txbxContent>"
+                 "<w:p><w:r><w:t>DRAFT</w:t></w:r></w:p></w:txbxContent></w:pict></w:r></w:p>"
+                 "<w:p><w:r><w:t>third</w:t><w:noBreakHyphen/><w:t>party</w:t></w:r></w:p></w:body></w:document>")
+        self.assertEqual(_extract_docx(docx(boxed)), "12. LIMITATION\n\nthird-party")
+
+
 class ConfidentialInputTests(unittest.TestCase):
     @staticmethod
     def write_minimal_text_pdf(path, text):

@@ -359,6 +359,8 @@ def _make_handler(workbench, index_path):
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError as exc:
                 raise RequestError(400, "Bad Content-Length.") from exc
+            if length < 0:
+                raise RequestError(400, "Bad Content-Length.")
             if length > MAX_BODY_BYTES:
                 raise RequestError(413, "That file is too large for the local workbench (30 MB limit).")
             try:

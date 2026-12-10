@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import re
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
@@ -17,24 +18,48 @@ class InputError(ValueError):
     pass
 
 
+MAX_DOCX_XML_BYTES = 50_000_000
+_WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _walk(node):
+    """Elements in document order, leaving out text boxes (watermarks, labels, stamps)."""
+    for child in node:
+        if child.tag == _WORD + "txbxContent":
+            continue
+        yield child
+        yield from _walk(child)
+
+
 def _extract_docx(data: bytes) -> str:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            xml = archive.read("word/document.xml")
+            info = archive.getinfo("word/document.xml")
+            if info.file_size > MAX_DOCX_XML_BYTES:
+                raise InputError("The .docx file is too large to read safely")
+            xml = archive.read(info)
     except (zipfile.BadZipFile, KeyError) as exc:
         raise InputError("The .docx file is invalid or lacks word/document.xml") from exc
-    root = ElementTree.fromstring(xml)
-    namespace = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    # Word never writes these. Refusing them stops a crafted file from expanding
+    # entities until the computer runs out of memory.
+    if re.search(rb"<!(?:DOCTYPE|ENTITY)", xml):
+        raise InputError("The .docx file contains XML declarations that ClauseMap does not accept")
+    try:
+        root = ElementTree.fromstring(xml)
+    except ElementTree.ParseError as exc:
+        raise InputError(f"The .docx file's text could not be read ({exc})") from exc
     paragraphs = []
-    for paragraph in root.iter(namespace + "p"):
+    for paragraph in (node for node in _walk(root) if node.tag == _WORD + "p"):
         parts = []
-        for node in paragraph.iter():
-            if node.tag == namespace + "t" and node.text:
+        for node in _walk(paragraph):
+            if node.tag == _WORD + "t" and node.text:
                 parts.append(node.text)
-            elif node.tag == namespace + "tab":
+            elif node.tag == _WORD + "tab":
                 parts.append("\t")
-            elif node.tag in {namespace + "br", namespace + "cr"}:
+            elif node.tag in {_WORD + "br", _WORD + "cr"}:
                 parts.append("\n")
+            elif node.tag == _WORD + "noBreakHyphen":
+                parts.append("-")
         text = "".join(parts).strip()
         if text:
             paragraphs.append(text)
@@ -63,10 +88,12 @@ def extract_input(path: Path):
         raise InputError(f"Unsupported input type {suffix or '(none)'}; use .txt, .docx, or text-based .pdf")
     data = path.read_bytes()
     if suffix == ".txt":
+        if data.startswith((b"\xff\xfe", b"\xfe\xff")):  # saved as "Unicode" (UTF-16) by Notepad or PowerShell
+            data = data.decode("utf-16", errors="replace").encode("utf-8")
         try:
-            text = data.decode("utf-8")
+            text = data.decode("utf-8-sig")
         except UnicodeDecodeError:
-            text = data.decode("utf-8", errors="replace")
+            text = data.decode("utf-8-sig", errors="replace")
             warnings = ["Invalid UTF-8 bytes were replaced during text extraction."]
         else:
             warnings = []
