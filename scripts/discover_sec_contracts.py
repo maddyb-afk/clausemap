@@ -181,6 +181,95 @@ def classify_text(category: Dict, description: str, text: str) -> bool:
     return any(phrase.casefold() in haystack for phrase in category["match_phrases"])
 
 
+_ORDINAL = (r"(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|"
+            r"\d+(?:st|nd|rd|th))")
+# How an exhibit names itself in its opening lines. Each of these is a document
+# that changes, ends, transfers or sits under another agreement, so it cannot
+# serve as a precedent for a complete agreement of the searched type.
+OPENING_ZONE_CHARS = 1_000
+TITLE_ZONE_CHARS = 600
+PARTIAL_DOCUMENT_OPENINGS = [
+    (re.compile(
+        rf"\b(?:{_ORDINAL}\s+|omnibus\s+|limited\s+)?(?:amendment|addendum)(?:\s+(?:no\.?|number|#)\s*\w+)?\s+to\b|"
+        rf"\b(?:amendment|addendum)\s*(?:no\.?|number|#)\s*\d+|\bagreement to amend\b|\bamending agreement\b|"
+        rf"\bthis\s+(?:{_ORDINAL}\s+)?(?:amendment|addendum)\b", re.IGNORECASE),
+     "amendment to another agreement rather than a complete agreement"),
+    (re.compile(
+        r"\b(?:mutual\s+)?termination\s+(?:and\s+\w+\s+)?agreement\b|\bmutual termination\b|\bsettlement agreement\b|"
+        # "Termination of the X Agreement" as a title, not as a numbered clause
+        # heading or a phrase inside a sentence of a complete agreement.
+        r"(?<!\d\.\s)(?<!\d\s)(?<!on\s)(?<!upon\s)(?<!and\s)(?<!or\s)"
+        r"\btermination of (?:the\s+)?[\w ,&'-]{0,80}?agreements?\b", re.IGNORECASE),
+     "termination or settlement of another agreement rather than a complete agreement"),
+    (re.compile(r"\bassignment and assumption\b", re.IGNORECASE),
+     "assignment of another agreement rather than a complete agreement"),
+    (re.compile(
+        r"\b(?:statement of work|work order|change order|purchase order)\s*(?:no\.?|number|#)\s*\d+|"
+        r"\bthis statement of work\b", re.IGNORECASE),
+     "order under another agreement rather than a complete agreement"),
+    (re.compile(r"\bside letter\b|\bletter agreement\b|\bextension of the\b[\w ,&'-]{0,80}?agreement\b", re.IGNORECASE),
+     "letter agreement or side letter rather than a complete agreement"),
+]
+# "This Supply Agreement (this "Agreement") ..." — the document naming itself as
+# a complete agreement. A partial-document phrase after this point is a recital
+# about the agreement's history, not the document's own title.
+_SELF_DESCRIBED_AGREEMENT = re.compile(
+    r"\bthis\s+(?![^.()]{0,60}\b(?:amendment|addendum|termination|assignment|letter|statement of work)\b)"
+    r"[^.()]{0,160}?\bagreement\b[^.()]{0,60}\(", re.IGNORECASE)
+
+
+# Other kinds of document that may quote a commercial agreement's name in passing.
+OTHER_DOCUMENT_OPENINGS = [
+    (re.compile(r"\bpromissory note\b|\bthis (?:\w+ )?note\b|\bwarrant (?:to purchase|certificate)\b|\bthis warrant\b|"
+                r"\bfor value received\b"),
+     "note or warrant, not a commercial contract"),
+    (re.compile(r"\bterm sheet\b|\bletter of intent\b|\bmemorandum of understanding\b|\bnews release\b|"
+                r"\bpress release\b|\bfor immediate release\b"),
+     "term sheet, letter of intent or announcement rather than a complete agreement"),
+    (re.compile(r"\bdear [\w.\[\]* ]{1,40}[:,]|\bladies and gentlemen\b|\bto whom it may concern\b|\bvia e-?mail\b"),
+     "letter rather than a complete agreement"),
+]
+
+
+def _first_match(patterns, zone: str, limit: int):
+    earliest = None
+    for pattern, reason in patterns:
+        match = pattern.search(zone)
+        if match and match.start() < limit and (earliest is None or match.start() < earliest[0]):
+            earliest = (match.start(), reason)
+    return earliest
+
+
+def opening_exclusion_reason(text: str, category: Optional[Dict] = None) -> Optional[str]:
+    """Screen an exhibit by how it names itself in its opening lines.
+
+    A search hit only shows that an agreement type is mentioned somewhere. A
+    precedent has to *be* that type, so with a category the opening must name
+    one of the category's agreement titles, and must not first name itself as
+    a different kind of document (a loan, a letter, an amendment, and so on).
+    These are document-type screens, not legal judgments about any agreement.
+    """
+    zone = re.sub(r"\s+", " ", text[:OPENING_ZONE_CHARS])
+    lowered = zone.casefold()
+    self_described = _SELF_DESCRIBED_AGREEMENT.search(zone)
+    limit = self_described.start() if self_described else len(zone)
+    partial = _first_match(PARTIAL_DOCUMENT_OPENINGS, zone, limit)
+    if partial:
+        return partial[1]
+    if not category or not category.get("title_phrases"):
+        return None
+    # The title must come at the head of the document: before or inside the
+    # sentence in which the document names itself, and in any case early. A
+    # later mention is normally a recital about some other agreement.
+    title_limit = min(self_described.end(), TITLE_ZONE_CHARS) if self_described else TITLE_ZONE_CHARS
+    positions = [lowered.find(phrase.casefold()) for phrase in category["title_phrases"]]
+    positions = [position for position in positions if 0 <= position < title_limit]
+    if not positions:
+        return f"opening does not name the document as a {category['label'].lower()} agreement type"
+    other = _first_match(OTHER_DOCUMENT_TYPES + OTHER_DOCUMENT_OPENINGS, lowered, min(positions))
+    return other[1] if other else None
+
+
 def title_matches(category: Dict, title: str) -> bool:
     normalized = title.casefold()
     return any(phrase.casefold() in normalized for phrase in category["title_phrases"])
@@ -335,6 +424,8 @@ def discover(args: argparse.Namespace) -> int:
                         body, final_url = client.get(exhibit["url"])
                         text = visible_text(body)
                         if len(text) < 5_000 or not classify_text(category, exhibit["description"], text):
+                            continue
+                        if opening_exclusion_reason(text, category):
                             continue
                         title = infer_title(exhibit["description"], text, exhibit["type"], category)
                         if not title_matches(category, title):

@@ -28,9 +28,16 @@ def build(web_rows, candidate_rows, per_category=30, existing_rows=None):
     seen_urls = {row["source_url"] for row in output}
     # Preserve previously registered SEC sources so expansion never silently drops
     # a collected file merely because newer candidates were discovered.
+    # A source the audit has explicitly rejected is removed, and one it has
+    # re-filed under another agreement type takes its current details.
+    rejected_urls = {row["source_url"] for row in candidate_rows if row.get("selection_status") == "rejected"}
+    current = {row["source_url"]: row for row in candidate_rows if row.get("selection_status") != "rejected"}
     for row in existing_rows or []:
         if row.get("source_kind") != "sec_edgar" or row.get("source_url") in seen_urls:
             continue
+        if row["source_url"] in rejected_urls:
+            continue
+        row = current.get(row["source_url"], row)
         output.append({field: row.get(field, "") for field in REGISTRY_FIELDS})
         seen_urls.add(row["source_url"])
         counts[row.get("contract_category", "")] += 1

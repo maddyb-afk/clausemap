@@ -92,10 +92,13 @@ fi
 echo "== 3/6 Merging, screening and registering candidates"
 "$PYTHON" scripts/shard_sec_candidates.py merge
 "$PYTHON" scripts/audit_sec_candidates.py
-"$PYTHON" scripts/build_registry.py --per-category "$TARGET"
+# The audit may re-file an agreement under the type it names itself as, so a
+# category can hold a few more than the per-category search target.
+"$PYTHON" scripts/build_registry.py --per-category "$((TARGET + 50))"
 
 echo "== 4/6 Writing agreement text (served from the verified download cache)"
 "$PYTHON" scripts/collect.py --source-kind sec_edgar --delay 0.12 | tail -n 3
+"$PYTHON" scripts/prune_documents.py
 
 echo "== 5/6 Rebuilding the manifest and reports"
 "$PYTHON" scripts/build_corpus_manifest.py

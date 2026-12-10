@@ -18,11 +18,13 @@ from discover_sec_contracts import (  # noqa: E402
     extract_hit_document,
     hit_exhibit_type_allowed,
     infer_title,
+    opening_exclusion_reason,
     parse_filing_index,
     title_exclusion_reason,
     title_matches,
     valid_user_agent,
 )
+from audit_sec_candidates import audit  # noqa: E402
 from shard_sec_candidates import merge, split  # noqa: E402
 
 
@@ -125,6 +127,83 @@ class SecDiscoveryTests(unittest.TestCase):
             "Stock Purchase Agreement", "Data Processing Agreement", "Amended and Restated Supply Agreement",
         ):
             self.assertIsNone(title_exclusion_reason(services, title), title)
+
+    def test_opening_must_show_a_complete_agreement_of_the_searched_type(self):
+        supply = {"id": "supply_procurement_manufacturing", "label": "Supply agreements",
+                  "title_phrases": ["supply agreement"]}
+        legend = "EX-10.1 2 ex101.htm Exhibit 10.1 CERTAIN INFORMATION HAS BEEN OMITTED BECAUSE IT IS NOT MATERIAL. "
+        tail = " The Supplier shall supply the Products." * 40
+        for opening in (
+            "SUPPLY AGREEMENT This Supply Agreement (this \"Agreement\") is made between Seller and Buyer.",
+            "AMENDED AND RESTATED SUPPLY AGREEMENT This Amended and Restated Supply Agreement (this \"Agreement\") "
+            "replaces the Supply Agreement dated 2019, as amended by the First Amendment to Supply Agreement.",
+            "MASTER SUPPLY AGREEMENT between Seller and Buyer TABLE OF CONTENTS 1. Definitions 2. Supply "
+            "12. Term and Termination 12.1 Termination of this Agreement",
+        ):
+            self.assertIsNone(opening_exclusion_reason(legend + opening + tail, supply), opening)
+        for opening, reason in (
+            ("SEVENTH AMENDMENT TO AMENDED AND RESTATED SUPPLY AGREEMENT This Seventh Amendment", "amendment"),
+            ("Amendment No. 2 to the Supply Agreement This Amendment No. 2", "amendment"),
+            ("TERMINATION AGREEMENT This Termination Agreement ends the Supply Agreement", "termination"),
+            ("SETTLEMENT AGREEMENT AND RELEASE The parties to the Supply Agreement agree", "termination or settlement"),
+            ("ASSIGNMENT AND ASSUMPTION AGREEMENT of the Supply Agreement", "assignment"),
+            ("STATEMENT OF WORK #2 under the Supply Agreement", "order under another agreement"),
+            ("Re: Side Letter to Supply Agreement Dear Sirs", "letter"),
+            ("LOAN AGREEMENT between Lender and Borrower, who is party to a Supply Agreement", "financing"),
+            ("Dear Tom: We are pleased to offer you employment. You must honour the Supply Agreement.", "letter"),
+            ("PROMISSORY NOTE FOR VALUE RECEIVED the maker, a party to the Supply Agreement, promises", "note"),
+            ("News Release: Company signs Supply Agreement with major customer", "announcement"),
+            ("TAX MATTERS AGREEMENT between Parent and SpinCo dated as of January 1", "does not name"),
+            ("LICENSE AGREEMENT This License Agreement (this \"Agreement\") is made between Licensor and "
+             "Licensee. WHEREAS the parties also entered into a Supply Agreement", "does not name"),
+        ):
+            self.assertIn(reason, opening_exclusion_reason(legend + opening + tail, supply) or "", opening)
+        # Without a category only the partial-document screens apply.
+        self.assertIsNone(opening_exclusion_reason("TAX MATTERS AGREEMENT between Parent and SpinCo"))
+        self.assertIn("amendment", opening_exclusion_reason("FIRST AMENDMENT TO LICENSE AGREEMENT"))
+
+    def test_audit_rejects_refiles_and_reads_collected_documents(self):
+        categories = [
+            {"id": "supply_procurement_manufacturing", "label": "Supply agreements",
+             "title_phrases": ["supply agreement"]},
+            {"id": "services_outsourcing", "label": "Services agreements",
+             "title_phrases": ["transition services agreement", "services agreement"]},
+        ]
+        bodies = {
+            "https://sec.example/supply.htm": "SUPPLY AGREEMENT This Supply Agreement is made between A and B.",
+            "https://sec.example/amendment.htm": "FIRST AMENDMENT TO SUPPLY AGREEMENT This First Amendment",
+            "https://sec.example/tsa.htm": "TRANSITION SERVICES AGREEMENT by and between A and B. Dated 2022.",
+            "https://sec.example/loan.htm": "LOAN AGREEMENT The Borrower is party to a Supply Agreement.",
+        }
+
+        class Cache:
+            def load(self, url):
+                return mock.Mock(body=bodies[url].encode()) if url in bodies else None
+
+        with tempfile.TemporaryDirectory() as directory:
+            older = Path(directory) / "older.md"
+            older.write_text(
+                "---\ncompany: \"Old Co\"\n---\n\n> Source text collected from the public URL above.\n\n"
+                "Exhibit 10.2 TERMINATION AGREEMENT This Termination Agreement ends the Supply Agreement.\n",
+                encoding="utf-8",
+            )
+            rows = [
+                {"contract_category": "supply_procurement_manufacturing", "document_title": "Supply Agreement",
+                 "source_url": url, "selection_status": "selected_auto_unvalidated", "exclusion_reason": ""}
+                for url in list(bodies) + ["https://sec.example/older.htm", "https://sec.example/unseen.htm"]
+            ]
+            rejected, refiled = audit(rows, categories, Cache(), {"https://sec.example/older.htm": older})
+        by_url = {row["source_url"].rsplit("/", 1)[1]: row for row in rows}
+        self.assertEqual((rejected, refiled), (3, 1))
+        self.assertEqual(by_url["supply.htm"]["selection_status"], "selected_auto_unvalidated")
+        self.assertIn("amendment", by_url["amendment.htm"]["exclusion_reason"])
+        self.assertIn("financing", by_url["loan.htm"]["exclusion_reason"])
+        self.assertIn("termination", by_url["older.md".replace(".md", ".htm")]["exclusion_reason"])
+        self.assertEqual(by_url["tsa.htm"]["contract_category"], "services_outsourcing")
+        self.assertEqual(by_url["tsa.htm"]["document_title"], "Transition Services Agreement")
+        self.assertEqual(by_url["tsa.htm"]["selection_status"], "selected_auto_unvalidated")
+        # An exhibit that cannot be read is left alone rather than guessed at.
+        self.assertEqual(by_url["unseen.htm"]["selection_status"], "selected_auto_unvalidated")
 
     def test_search_hits_outside_the_wanted_exhibit_types_are_skipped_early(self):
         self.assertTrue(hit_exhibit_type_allowed({"_source": {"file_type": "EX-10.25"}}, ("EX-10",)))

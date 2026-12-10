@@ -53,6 +53,25 @@ class BuildRegistryTests(unittest.TestCase):
             {"https://www.sec.gov/Archives/existing.htm", "https://www.sec.gov/Archives/new.htm"},
         )
 
+    def test_audit_rejections_and_refiling_apply_to_existing_sources(self):
+        def source(name, category="ip_technology_licenses", title="Agreement"):
+            return {
+                "company": name, "document_title": title, "agreement_type": "agreement",
+                "contract_category": category, "source_kind": "sec_edgar",
+                "source_url": f"https://www.sec.gov/Archives/{name}.htm", "sec_filing_date": "2026-01-01",
+            }
+        existing = [source("kept"), source("amendment"), source("refiled")]
+        candidates = [
+            dict(source("kept"), selection_status="selected_auto_unvalidated"),
+            dict(source("amendment"), selection_status="rejected"),
+            dict(source("refiled", "services_outsourcing", "Transition Services Agreement"),
+                 selection_status="selected_auto_unvalidated"),
+        ]
+        rows = {row["company"]: row for row in build([], candidates, per_category=5, existing_rows=existing)}
+        self.assertEqual(set(rows), {"kept", "refiled"})
+        self.assertEqual(rows["refiled"]["contract_category"], "services_outsourcing")
+        self.assertEqual(rows["refiled"]["document_title"], "Transition Services Agreement")
+
 
 if __name__ == "__main__":
     unittest.main()
