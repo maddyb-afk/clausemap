@@ -15,10 +15,12 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from clean_html import clean_html, slugify
+from clean_pdf import clean_pdf
 from http_cache import RateLimitedClient, VerifiedDownloadCache
 
 
 DEFAULT_USER_AGENT = "ClauseMap/0.3 (public legal-document research; contact via repository issues)"
+ACCEPTED_TYPES = "text/html,application/xhtml+xml,application/pdf,text/plain;q=0.9"
 REQUIRED_REGISTRY_FIELDS = {"company", "document_title", "agreement_type", "source_url"}
 REGISTRY_METADATA_FIELDS = [
     "company", "document_title", "agreement_type", "contract_category", "source_kind",
@@ -209,10 +211,18 @@ def collect(args: argparse.Namespace) -> int:
                     base["collection_status"] = "robots_denied"
                     raise PermissionError(reason)
 
-                response = client.get(row["source_url"])
-                if response.content_type not in {"text/html", "application/xhtml+xml", "text/plain"}:
+                response = client.get(row["source_url"], accept=ACCEPTED_TYPES)
+                if response.content_type == "application/pdf" or response.body[:5] == b"%PDF-":
+                    # A regulator publishes an agreement as an annexure to a covering
+                    # circular; only the agreement is kept.
+                    result = clean_pdf(
+                        response.body, response.final_url,
+                        trim_preamble=row.get("source_kind") == "regulator_web",
+                    )
+                elif response.content_type in {"text/html", "application/xhtml+xml", "text/plain"}:
+                    result = clean_html(response.body, response.final_url)
+                else:
                     raise ValueError(f"unsupported content type: {response.content_type}")
-                result = clean_html(response.body, response.final_url)
                 if result.sha256 != response.sha256:
                     raise ValueError("cleaner input hash does not match verified download hash")
                 suffix = ""
@@ -255,7 +265,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--documents-dir", type=Path, default=root / "corpus/documents")
     parser.add_argument("--log", type=Path, default=root / "corpus/logs/collection.jsonl")
     parser.add_argument("--company", action="append", help="collect only this company (repeatable)")
-    parser.add_argument("--source-kind", choices=("canonical_web", "sec_edgar"), help="collect only this source kind")
+    parser.add_argument("--source-kind", choices=("canonical_web", "regulator_web", "sec_edgar"), help="collect only this source kind")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--delay", type=float, default=0.5, help="seconds between sources")
     parser.add_argument("--timeout", type=int, default=30)
