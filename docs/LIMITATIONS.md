@@ -1,14 +1,30 @@
 # Current limitations
 
-Last updated: 2026-11-29
+Last updated: 2026-12-10
 
 - Corpus metadata is incomplete. Many execution statuses, party roles, governing laws,
   completeness judgments, and provenance clusters remain unknown or unvalidated.
 - The 30-executed-agreement/15-independent-cluster gate has not been established.
 - Counts in `corpus/coverage.json` are deterministic search candidates, not
   lawyer-confirmed clauses or evidence of representativeness.
-- Retrieval uses metadata filters and SQLite full-text search. No evaluation yet shows
-  whether semantic retrieval or reranking would improve lawyer usefulness.
+- Candidate search ranks by keyword overlap (BM25 within the category, plus heading,
+  agreement-type, governing-law and execution-status signals). It is not semantic
+  search, its weights were tuned by hand on one demo matter, and no evaluation yet
+  shows how useful its ranking is to a lawyer. The older `clausemap search` command
+  still requires every query word to appear.
+- The automated model step tolerates imperfect copying: when a model changes spacing,
+  case, or elides the middle of a passage, the verifier shows the continuous stored
+  text the copy points to and adds a caveat. That text is always genuine source text,
+  but it may be longer than, or not quite, the passage the analysis discusses.
+- A stored passage can span several headings. The section label shown for a quotation
+  is the nearest heading above it inside that passage, found by pattern matching; it
+  can be missing or wrong where the source's headings are irregular.
+- For a long agreement, the clause is chosen by grouping numbered headings with their
+  sub-clauses. Unnumbered or irregularly numbered documents may need the section
+  picked by hand.
+- The web workbench is a local, single-user tool with no accounts or access control
+  beyond listening on the loopback address. Matters are held in memory and are lost
+  when it stops; only exported run files persist.
 - Heading detection and PDF extraction are imperfect. Tables, columns, footnotes,
   redactions, definitions, schedules, and cross-references may be separated or ordered
   incorrectly. Scanned PDFs are unsupported.

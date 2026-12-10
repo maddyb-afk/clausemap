@@ -44,11 +44,18 @@ redline (`redline.diff`).
    indemnification, confidentiality, data privacy, governing law and 12 more).
 3. **Intake.** The lawyer supplies the clause (pasted text, `.txt`, `.docx` or a
    text-based PDF) and confirms the client's position before any analysis runs.
-4. **Model step.** A large language model (LLM), whether Claude or an OpenAI model
-   through one shared Agent Skill, compares candidates and proposes precedents by
-   span ID only.
-5. **Deterministic finalizer.** Code, not the model, inserts quotations from stored
-   offsets and rejects any citation it cannot verify.
+4. **Candidate search.** The clause and the confirmed position, in plain language,
+   are ranked against every stored span in the category. Each candidate shows why it
+   surfaced (heading, shared terms, agreement type, governing law) and what to be
+   wary of (online terms, unknown execution status, redactions). The confirmed
+   precedent policy is a hard gate, and no single source can fill the list.
+5. **Model step.** A large language model (LLM) compares the candidates and proposes
+   up to three precedents. It names each by span ID and copies the words it relies
+   on; it also drafts three alternatives and a proposed revision.
+6. **Deterministic verification.** Code, not the model, finds each copied passage in
+   the stored span, replaces it with the stored characters, and discards any
+   precedent it cannot find. The finalizer then re-checks every offset and exports
+   the report, sources, review log and a mechanical redline.
 
 The model can be wrong about relevance. It cannot fabricate a quotation.
 
@@ -64,6 +71,57 @@ clausemap search --category limitation_of_liability \
   --query "consequential damages" --limit 3
 python -m unittest discover -s tests
 ```
+
+## Run a clause end to end
+
+**In the browser.** Start the local workbench:
+
+```bash
+clausemap serve
+```
+
+It opens `http://127.0.0.1:8377`. Paste a clause or upload the agreement, pick the
+category, confirm who you act for and what they want, and choose **Find precedents**.
+Review the candidate passages, untick any you do not want considered, then run the
+analysis. The report shows each precedent's quotation exactly as stored, an
+issue-by-issue orientation table, three drafting alternatives, a proposed revision as
+a redline, and how every quotation was verified. Everything can be downloaded or
+printed. **Load the worked example** fills the form with a fictional matter.
+
+**From the terminal.** One command from clause to exported report:
+
+```bash
+clausemap run --file agreement.docx --category limitation_of_liability \
+  --agreement-type "services agreement" --represented-party Customer \
+  --commercial-role customer --governing-law "New York" \
+  --preferred-outcome "cap of 12 months' fees; data breach uncapped" \
+  --acceptable-fallback "super-cap of 2x fees for data breach" \
+  --precedent-policy executed_only --output-dir runs/matter-001
+```
+
+Use `--stdin` in place of `--file` to pipe the clause in; clause text is never passed
+as a command-line argument. `clausemap candidates --prepared FILE` shows the ranked
+candidates without calling a model.
+
+**Connecting a model.** The analysis step needs a language model. ClauseMap uses the
+first of these it finds, or the one you select:
+
+| Backend | Set-up |
+| --- | --- |
+| Claude API | `pip install -e ".[api]"` (Python 3.10+) and `ANTHROPIC_API_KEY`, or `ant auth login` |
+| Claude Code CLI | `claude` installed and signed in (`/login`) |
+| Custom command | `CLAUSEMAP_MODEL_COMMAND` set to a program that reads the prompt on standard input and prints the reply |
+| Any chat model, by hand | In the workbench, **Copy prompt** and paste the reply back; in the terminal, `--backend manual`, then `--model-reply FILE` |
+
+Whichever route is used, the reply goes through the same verification before
+anything is shown.
+
+**Confidentiality.** The workbench listens only on this computer and refuses requests
+from other sites. The search step is entirely local. The analysis step sends your
+clause, your instructions and the ticked public passages to the model you chose, so
+use a model you are permitted to use for the matter. Uploads are parsed in a
+temporary folder and deleted; run files are written only to the git-ignored `runs/`
+folder.
 
 Other commands: `clausemap evidence SPAN_ID --neighbors 1` (exact span with
 surrounding context), `clausemap verify-quote SPAN_ID "exact words"`, and
@@ -108,7 +166,15 @@ No performance figure is claimed until the review is finished. See
 
 ## Limitations
 
-- Retrieval uses keyword search with category cues, not semantic search.
+- Retrieval ranks by keyword overlap (BM25 with category cues and document
+  metadata), not semantic search. The ranking is a starting point, not a judgment
+  of legal relevance.
+- When a model paraphrases instead of copying, the verifier shows the continuous
+  stored passage its copy pointed to and says so; the lawyer must confirm it is the
+  passage the analysis describes.
+- The workbench is a single-user local tool. It has no accounts, no matter history
+  beyond the files in `runs/`, and has not been tested with a live model on every
+  backend (see [verified claims](CLAIMS.md)).
 - The corpus is not a market survey. Most documents are SEC exhibits, which skew
   towards US public companies, and some are redacted or are amendments.
 - Clause-category tags are machine candidates, not lawyer-confirmed labels.

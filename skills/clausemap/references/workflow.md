@@ -3,6 +3,25 @@
 Run commands from the repository root after installing dependencies and building the
 local index.
 
+## One-command route
+
+When a model backend is configured (or the user will carry the prompt to a model
+themselves), the whole workflow below runs as one command, with the same
+verification:
+
+```bash
+clausemap run --file AGREEMENT.docx --category CATEGORY_ID \
+  --agreement-type CONFIRMED_TYPE --represented-party CONFIRMED_PARTY \
+  --commercial-role CONFIRMED_ROLE --governing-law CONFIRMED_OR_UNKNOWN \
+  --preferred-outcome CONFIRMED_POSITION --acceptable-fallback CONFIRMED_FALLBACK \
+  --precedent-policy executed_only --output-dir runs/MATTER_ID
+```
+
+Add `--backend manual` to write `prompt.txt` instead of calling a model, then repeat
+with `--model-reply REPLY_FILE`. `clausemap serve` offers the same steps in a local
+web page. The step-by-step commands that follow remain available and are what the
+one-command route runs internally.
+
 ## Prepare confidential input
 
 For a file:

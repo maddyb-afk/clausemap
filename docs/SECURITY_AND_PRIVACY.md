@@ -1,6 +1,6 @@
 # Security and privacy
 
-Last updated: 2026-09-20
+Last updated: 2026-12-10
 
 ClauseMap V1 is a local workflow, not a hosted service. This document describes the
 repository code; the data practices of any host model or platform are separate and
@@ -17,11 +17,39 @@ must be reviewed by the user or organization.
 - Prepared-matter files and recommendations may contain confidential clauses. Store
   them only in an approved location. The repository's `runs/` directory is Git-ignored,
   but that is not access control or encryption.
-- ClauseMap code contains no telemetry, hosted database, authentication, or automatic
-  upload function.
+- ClauseMap code contains no telemetry, hosted database or authentication. Nothing
+  leaves the computer until the user starts the analysis step; see "Automated model
+  step" below for what is sent then.
 
 The checked-in `demo/` input is fictional and intentionally non-confidential. Do not
 replace it with a client agreement in a public branch.
+
+## Automated model step
+
+`clausemap run` and the workbench's analysis button send one request to the model
+backend the user selected: the Claude API, the Claude Code CLI, or a command named in
+`CLAUSEMAP_MODEL_COMMAND`. The request contains the selected clause, the confirmed
+instructions, and the public candidate passages. It does not contain the rest of an
+uploaded agreement. The clause is passed on standard input or in the request body,
+never as a command-line argument.
+
+The paste-in route (`--backend manual`, or **Copy prompt** in the workbench) sends
+nothing: it produces the same prompt as text for the user to take to a model they are
+permitted to use. With no backend configured, this is the only route offered.
+
+Each run folder keeps the prompt's inputs (`prepared-matter.json`,
+`candidates.json`) and the model's raw reply (`model-reply.txt`) beside the report.
+They contain the clause and should be stored and deleted with the same care.
+
+## Local workbench
+
+`clausemap serve` binds to `127.0.0.1` only. It rejects requests whose `Host` is not
+this computer, requests from other web origins, and write requests without the
+workbench's own header, so another website open in the same browser cannot read or
+drive it. The page loads no external scripts, fonts or images. Uploaded files are
+parsed in a temporary folder that is removed immediately; the extracted text is held
+in memory until the workbench stops. There are no user accounts: anyone who can use
+the computer while it is running can open it.
 
 ## Host-model boundary
 

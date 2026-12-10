@@ -1,0 +1,246 @@
+import json
+import os
+import shlex
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from clausemap.input import extract_pasted_text, prepare_input  # noqa: E402
+from clausemap.model import ModelError, parse_reply, resolve_backend  # noqa: E402
+from clausemap.pipeline import (  # noqa: E402
+    PipelineError, chunk_input, complete, current_clause, input_sections, model_request, prepare_matter,
+    retrieve, run_matter, word_diff,
+)
+from workbench_fixture import CLAUSE, INTAKE, build_project, model_reply  # noqa: E402
+
+
+LONG_AGREEMENT = (
+    "1. DEFINITIONS\n\n" + "In this Agreement capitalised terms have the meanings given to them below. " * 60
+    + "\n\n8. LIMITATION OF LIABILITY\n\nSupplier's total aggregate liability under this Agreement shall not "
+    "exceed the fees paid in the three months preceding the claim, and Supplier shall not be liable for any "
+    "indirect or consequential loss.\n\n"
+    "9. INSURANCE\n\n" + "Supplier shall maintain the insurance policies described in the schedule. " * 40
+    + "\n\n15. LIMITATION OF LIABILITY FOR DATA\n\nSupplier shall not be liable for loss or corruption of "
+    "Customer data except to the extent caused by Supplier's breach of its security obligations, and its "
+    "liability for such loss shall not exceed the fees paid in the preceding year."
+)
+
+
+class PipelineTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = tempfile.TemporaryDirectory()
+        cls.paths = build_project(cls.directory.name)
+        cls.prepared = prepare_matter(extract_pasted_text(CLAUSE), "limitation_of_liability", INTAKE, cls.paths)
+        cls.pool = retrieve(cls.prepared, cls.paths)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.directory.cleanup()
+
+    def output(self, name):
+        return Path(self.directory.name) / "runs" / name
+
+    # ------------------------------------------------------------ clause selection
+    def test_short_pasted_clause_is_taken_whole(self):
+        clause = current_clause(self.prepared)
+        self.assertEqual(clause["text"], CLAUSE)
+        self.assertEqual(self.prepared["confirmation_required"], [])
+
+    def test_long_agreement_needs_a_choice_between_candidate_clauses(self):
+        extracted = extract_pasted_text(LONG_AGREEMENT)
+        with self.assertRaises(PipelineError) as raised:
+            prepare_matter(extracted, "limitation_of_liability", INTAKE, self.paths)
+        self.assertIn("Choose one", str(raised.exception))
+        candidates = prepare_input(
+            extracted, "limitation_of_liability", self.paths["taxonomy"], self.paths["cues"], **INTAKE,
+        )["selected_clause_candidates"]
+        self.assertGreaterEqual(len(candidates), 2)
+        chosen = candidates[0]["input_span_id"]
+        prepared = prepare_matter(extracted, "limitation_of_liability", INTAKE, self.paths, selection=chosen)
+        self.assertEqual(current_clause(prepared)["input_span_id"], chosen)
+        self.assertEqual(len(prepared["selected_clause_candidates"]), 1)
+
+    def test_numbered_sub_clauses_are_selected_with_their_heading(self):
+        document = (
+            "1. DEFINITIONS\n\n" + "In this Agreement capitalised terms have the meanings given below. " * 110
+            + "\n\n8. LIMITATION OF LIABILITY\n\n"
+            "8.1 Supplier's total aggregate liability shall not exceed the fees paid.\n\n"
+            "8.2 Supplier shall not be liable for any indirect or consequential loss.\n\n"
+            "9. INSURANCE\n\n" + "Supplier shall maintain the policies described in the schedule. " * 20
+            + "\n\n10. NOTICES\n\nNotices must be given in writing to the address on the cover page."
+        )
+        extracted = extract_pasted_text(document)
+        chunks = chunk_input(extracted, self.paths)
+        sections = input_sections(chunks, extracted["canonical_text"])
+        self.assertEqual(
+            [section["section_ref"].split()[0] for section in sections], ["1.", "8.", "9.", "10."],
+        )
+        liability = [section for section in sections if "limitation_of_liability" in section["categories"]]
+        self.assertEqual(len(liability), 1)
+        self.assertEqual(liability[0]["passages"], 3)
+        self.assertGreater(sections[0]["passages"], 1)  # the long definitions section overflowed into pieces
+
+        clause = current_clause(prepare_matter(extracted, "limitation_of_liability", INTAKE, self.paths))
+        self.assertTrue(clause["text"].startswith("8. LIMITATION OF LIABILITY"))
+        self.assertTrue(clause["text"].endswith("indirect or consequential loss."))
+        self.assertNotIn("INSURANCE", clause["text"])
+        by_sub_clause = prepare_matter(
+            extracted, "limitation_of_liability", INTAKE, self.paths, selection=chunks[-4]["input_span_id"],
+        )
+        self.assertEqual(current_clause(by_sub_clause)["text"], clause["text"])
+
+    def test_selection_by_offsets_uses_exactly_that_text(self):
+        extracted = extract_pasted_text(LONG_AGREEMENT)
+        text = extracted["canonical_text"]
+        start = text.index("Supplier's total aggregate liability")
+        end = text.index("9. INSURANCE")
+        prepared = prepare_matter(
+            extracted, "limitation_of_liability", INTAKE, self.paths, selection={"start": start, "end": end},
+        )
+        clause = current_clause(prepared)
+        self.assertEqual(clause["text"], text[start:end].strip())
+        self.assertEqual(clause["input_span_id"], "input-span-selection")
+        with self.assertRaises(PipelineError):
+            prepare_matter(extracted, "limitation_of_liability", INTAKE, self.paths, selection={"start": 5, "end": 9})
+        with self.assertRaises(PipelineError):
+            prepare_matter(extracted, "limitation_of_liability", INTAKE, self.paths, selection="input-span-9999")
+
+    def test_unknown_precedent_policy_is_rejected(self):
+        with self.assertRaises(PipelineError):
+            prepare_matter(
+                extract_pasted_text(CLAUSE), "limitation_of_liability", dict(INTAKE, precedent_policy="anything"),
+                self.paths,
+            )
+
+    # ------------------------------------------------------------------ the prompt
+    def test_prompt_is_refused_until_instructions_are_confirmed(self):
+        prepared = prepare_matter(
+            extract_pasted_text(CLAUSE), "limitation_of_liability", dict(INTAKE, preferred_outcome=""), self.paths,
+        )
+        self.assertIn("preferred_outcome", prepared["confirmation_required"])
+        with self.assertRaises(PipelineError):
+            model_request(prepared, self.pool, self.paths)
+
+    def test_prompt_carries_the_clause_the_position_and_every_candidate(self):
+        request = model_request(self.prepared, self.pool, self.paths)
+        self.assertIn(CLAUSE, request["user"])
+        self.assertIn(INTAKE["preferred_outcome"], request["user"])
+        for candidate in self.pool["candidates"]:
+            self.assertIn(candidate["span_id"], request["user"])
+            self.assertIn(candidate["text"], request["user"])
+        self.assertIn(request["system"], request["prompt"])
+        self.assertIn(request["user"], request["prompt"])
+
+    # ---------------------------------------------------------- verifying a reply
+    def test_reply_quotes_are_replaced_by_stored_text_and_exports_are_written(self):
+        sloppy = (
+            "Each party's total aggregate liability under this Agreement shall not exceed the fees paid in the "
+            "twelve months preceding the claim,   except that liability for breach of CONFIDENTIALITY or data "
+            "protection obligations shall not exceed three times those fees"
+        )
+        invented = {
+            "span_id": "span-does-not-exist", "quote": "Supplier's liability is unlimited.",
+            "comparability_explanation": "", "material_differences": "", "confidence": "high",
+            "caveats": [], "orientation_components": [],
+        }
+        reply = "Here is the analysis:\n```json\n" + model_reply(
+            self.pool, {"exec-msa": sloppy}, extra_precedents=[invented],
+        ) + "\n```"
+        result = complete(self.prepared, self.pool, reply, self.paths, self.output("verified"))
+
+        precedents = result["recommendation"]["precedents"]
+        self.assertEqual(len(precedents), 1)
+        stored = next(c for c in self.pool["candidates"] if c["document_id"] == "exec-msa")["text"]
+        self.assertIn(precedents[0]["exact_quote"], stored)
+        self.assertIn("confidentiality or data protection", precedents[0]["exact_quote"])
+        self.assertNotIn("CONFIDENTIALITY", precedents[0]["exact_quote"])
+        self.assertEqual(precedents[0]["display_title"], "Acme Hosting Corp — Master Services Agreement")
+        self.assertEqual(result["notes"]["quote_resolution"][0]["method"], "case_insensitive")
+        self.assertEqual(result["notes"]["dropped_precedents"][0]["span_id"], "span-does-not-exist")
+        self.assertTrue(any("span-does-not-exist" in flag for flag in result["analysis"]["human_review_flags"]))
+
+        for name in ("recommendation.md", "recommendation.json", "sources.json", "review_log.json",
+                     "redline.diff", "candidates.json", "model-analysis.json", "model-reply.txt", "run.json"):
+            self.assertTrue((self.output("verified") / name).is_file(), name)
+            self.assertIn(name, result["files"])
+        report = (self.output("verified") / "recommendation.md").read_text(encoding="utf-8")
+        self.assertIn(precedents[0]["exact_quote"], report)
+        self.assertNotIn("span-does-not-exist", json.dumps(result["recommendation"]["precedents"]))
+        record = json.loads((self.output("verified") / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(record["model"]["backend"], "pasted-reply")
+        self.assertEqual(record["quote_verification"]["quote_resolution"][0]["method"], "case_insensitive")
+        operations = {operation["op"] for operation in result["redline"]}
+        self.assertEqual(operations, {"equal", "delete", "insert"})
+
+    def test_reply_with_only_unverifiable_quotes_becomes_an_abstention(self):
+        reply = model_reply(self.pool, {"exec-msa": "Supplier accepts unlimited liability for everything."})
+        result = complete(self.prepared, self.pool, reply, self.paths, self.output("unverified"))
+        self.assertEqual(result["recommendation"]["precedents"], [])
+        self.assertTrue(result["analysis"]["abstention_reason"])
+        self.assertIsNone(result["analysis"]["adaptation"])
+        self.assertEqual(result["redline"], [])
+        self.assertFalse((self.output("unverified") / "redline.diff").exists())
+
+    def test_unusable_replies_raise_a_model_error(self):
+        for reply in ("", "I cannot help with that.", '{"unrelated": true}'):
+            with self.assertRaises(ModelError):
+                complete(self.prepared, self.pool, reply, self.paths, self.output("unusable"))
+        with self.assertRaises(ModelError):
+            complete(self.prepared, self.pool, json.dumps({"precedents": []}), self.paths, self.output("unusable"))
+        self.assertEqual(parse_reply('noise {"a": 1} {"precedents": [], "x": 2}')["x"], 2)
+
+    # -------------------------------------------------------------- model backends
+    def test_command_backend_runs_end_to_end_with_the_prompt_on_stdin(self):
+        folder = Path(self.directory.name) / "fake-model"
+        folder.mkdir()
+        quote = "In no event shall Supplier's liability exceed the purchase price of the Products"
+        (folder / "reply.json").write_text(model_reply(self.pool, {"exec-supply": quote}), encoding="utf-8")
+        script = folder / "model.py"
+        script.write_text(
+            "import pathlib, sys\n"
+            "prompt = sys.stdin.read()\n"
+            "here = pathlib.Path(__file__).parent\n"
+            "(here / 'argv.txt').write_text(' '.join(sys.argv[1:]))\n"
+            "(here / 'prompt.txt').write_text(prompt)\n"
+            "print(here.joinpath('reply.json').read_text())\n",
+            encoding="utf-8",
+        )
+        command = f"{shlex.quote(sys.executable)} {shlex.quote(str(script))}"
+        with mock.patch.dict(os.environ, {"CLAUSEMAP_MODEL_COMMAND": command}):
+            self.assertEqual(resolve_backend("command"), "command")
+            result = run_matter(self.prepared, self.paths, self.output("command"), backend="command", pool=self.pool)
+        self.assertEqual(result["model"]["backend"], "command")
+        self.assertTrue(result["recommendation"]["precedents"][0]["exact_quote"].startswith("In no event shall"))
+        self.assertIn(CLAUSE, (folder / "prompt.txt").read_text(encoding="utf-8"))
+        self.assertEqual((folder / "argv.txt").read_text(encoding="utf-8"), "")
+
+    def test_no_connected_model_is_reported_plainly(self):
+        with mock.patch("clausemap.model.describe_backends", return_value=[]), \
+                mock.patch.dict(os.environ, {"CLAUSEMAP_MODEL_BACKEND": ""}):
+            self.assertEqual(resolve_backend("auto"), "")
+            with self.assertRaises(ModelError) as raised:
+                run_matter(self.prepared, self.paths, self.output("none"), pool=self.pool)
+        self.assertIn("paste-in", str(raised.exception))
+        with self.assertRaises(ModelError):
+            resolve_backend("not-a-backend")
+
+    def test_word_diff_reconstructs_both_versions(self):
+        original = "Supplier's liability shall not exceed the fees paid in the six months preceding the claim."
+        revised = "Supplier's liability shall not exceed the fees paid in the twelve months preceding the claim."
+        operations = word_diff(original, revised)
+        self.assertEqual("".join(o["text"] for o in operations if o["op"] != "insert"), original)
+        self.assertEqual("".join(o["text"] for o in operations if o["op"] != "delete"), revised)
+        self.assertIn({"op": "delete", "text": "six"}, operations)
+        self.assertIn({"op": "insert", "text": "twelve"}, operations)
+
+
+if __name__ == "__main__":
+    unittest.main()

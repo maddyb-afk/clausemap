@@ -2,8 +2,10 @@
 
 import difflib
 import json
+import re
 from pathlib import Path
 
+from .canonical import _looks_like_heading
 from .index import get_span
 
 
@@ -50,6 +52,30 @@ def _exact_quote(span, start, end):
     return quote
 
 
+_NAMED_HEADING = re.compile(r"^(?:#{1,6}\s*)?(?:section|article|clause)\s+(?:\d{1,3}|[ivxlc]{1,7})\b", re.IGNORECASE)
+
+
+def quote_section_ref(span, quote_start):
+    """The heading nearest above the quoted words, so a citation names the right section.
+
+    A stored span can run across several headings; its own `section_ref` is only the
+    first of them. Returns "" when no heading in the span precedes the quotation and
+    the span itself has no usable label.
+    """
+    text = span["text"]
+    found = ""
+    for match in re.finditer(r"[^\n](?:[^\n]|\n(?!\n))*", text):
+        if match.start() > quote_start:
+            break
+        paragraph = match.group(0)
+        one_line = " ".join(paragraph.split())
+        if len(one_line) <= 160 and (_looks_like_heading(paragraph) or _NAMED_HEADING.match(one_line)):
+            found = one_line.lstrip("# ").strip()
+    if found:
+        return found
+    return "" if span["section_ref"].startswith("offset:") else span["section_ref"]
+
+
 def _validate_orientation(components):
     for component in components:
         label = _require(component, "orientation", str)
@@ -93,7 +119,7 @@ def _render_markdown(result):
         for index, precedent in enumerate(result["precedents"], 1):
             lines.extend([
                 f"### {index}. {precedent['title']}", "",
-                f"- **Section:** {precedent['section_ref']}",
+                f"- **Section:** {precedent.get('quote_section_ref') or 'not identified in the stored passage'}",
                 f"- **Agreement type:** {precedent['agreement_type']}",
                 f"- **Execution status:** {precedent['execution_status']}",
                 f"- **Governing law:** {precedent['governing_law']}",
@@ -181,6 +207,7 @@ def finalize_recommendation(prepared, analysis, database_path: Path, output_dir:
             "document_id": span["document_id"],
             "title": span["title"],
             "section_ref": span["section_ref"],
+            "quote_section_ref": quote_section_ref(span, item["quote_start"]),
             "agreement_type": span["agreement_type"],
             "execution_status": span["execution_status"],
             "governing_law": span["governing_law"],
@@ -193,7 +220,7 @@ def finalize_recommendation(prepared, analysis, database_path: Path, output_dir:
         }
         enriched.append(record)
         sources.append({key: record[key] for key in (
-            "span_id", "document_id", "title", "section_ref", "source_url",
+            "span_id", "document_id", "title", "section_ref", "quote_section_ref", "source_url",
             "source_file_hash_sha256", "canonical_text_hash_sha256",
             "extraction_pipeline_version", "source_start_offset", "source_end_offset", "exact_quote"
         )})

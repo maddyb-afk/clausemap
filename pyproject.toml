@@ -8,6 +8,8 @@ dependencies = ["beautifulsoup4>=4.12,<5", "pypdf>=5,<7"]
 
 [project.optional-dependencies]
 dev = ["jsonschema>=4.23,<5"]
+# Optional: call the Claude API directly for the model step (needs Python 3.10+).
+api = ["anthropic>=1,<2; python_version >= '3.10'"]
 
 [project.scripts]
 clausemap = "clausemap.cli:main"
@@ -21,6 +23,9 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+clausemap = ["web/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

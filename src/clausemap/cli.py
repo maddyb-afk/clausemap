@@ -10,7 +10,12 @@ from pathlib import Path
 from .input import InputError, extract_input, extract_pasted_text, prepare_input
 from .index import IndexMissingError, build_index, evidence_package, get_span, load_taxonomy, search, verify_quote
 from .evaluation import EvaluationError, evaluate_directories
+from .model import BACKENDS, ModelError, describe_backends, resolve_backend
+from .pipeline import (
+    PipelineError, complete, model_request, prepare_matter, project_paths, retrieve, run_matter,
+)
 from .recommendation import RecommendationError, finalize_recommendation
+from .retrieval import DEFAULT_POOL, MAX_POOL
 
 
 def paths(root: Path):
@@ -83,6 +88,37 @@ def main(argv=None):
     finalize.add_argument("--prepared", type=Path, required=True)
     finalize.add_argument("--analysis", type=Path, required=True)
     finalize.add_argument("--output-dir", type=Path, required=True)
+    run = subparsers.add_parser(
+        "run", help="end to end: find precedents, run the model step, verify quotations and export")
+    run_source = run.add_mutually_exclusive_group(required=True)
+    run_source.add_argument("--file", type=Path)
+    run_source.add_argument("--stdin", action="store_true")
+    run.add_argument("--category", required=True)
+    run.add_argument("--agreement-type", required=True)
+    run.add_argument("--represented-party", required=True)
+    run.add_argument("--commercial-role", required=True)
+    run.add_argument("--governing-law", required=True, help='use "unknown" if not known')
+    run.add_argument("--preferred-outcome", required=True)
+    run.add_argument("--acceptable-fallback", required=True)
+    run.add_argument("--precedent-policy", choices=("executed_only", "executed_and_standard_terms"), required=True)
+    run_clause = run.add_mutually_exclusive_group()
+    run_clause.add_argument("--input-span", help="ID of the input passage that is the clause")
+    run_clause.add_argument("--whole-input", action="store_true", help="treat the entire input as the clause")
+    run.add_argument("--query", default="", help="extra search terms")
+    run.add_argument("--pool", type=int, default=DEFAULT_POOL, help="candidate passages shown to the model")
+    run.add_argument("--backend", choices=("auto",) + BACKENDS + ("manual",), default="auto")
+    run.add_argument("--model", default="", help="model name for the chosen backend")
+    run.add_argument("--model-reply", type=Path, help="a saved model reply to verify instead of calling a model")
+    run.add_argument("--output-dir", type=Path, required=True)
+    candidates = subparsers.add_parser(
+        "candidates", help="rank stored passages against a prepared matter's clause and position")
+    candidates.add_argument("--prepared", type=Path, required=True)
+    candidates.add_argument("--query", default="")
+    candidates.add_argument("--limit", type=int, default=DEFAULT_POOL)
+    serve = subparsers.add_parser("serve", help="open the local web workbench")
+    serve.add_argument("--port", type=int, default=8377)
+    serve.add_argument("--runs-dir", type=Path)
+    serve.add_argument("--no-browser", action="store_true")
     evaluate = subparsers.add_parser("evaluate", help="calculate metrics from lawyer-validated labels")
     evaluate.add_argument("--cases-dir", type=Path, required=True)
     evaluate.add_argument("--labels-dir", type=Path, required=True)
@@ -163,6 +199,22 @@ def _run(args, parser, root, defaults):
             }
         except (RecommendationError, OSError, json.JSONDecodeError) as exc:
             parser.error(str(exc))
+    elif args.command == "serve":
+        from .server import serve
+        try:
+            return serve(root, port=args.port, runs_dir=args.runs_dir, open_browser=not args.no_browser)
+        except PipelineError as exc:
+            parser.error(str(exc))
+    elif args.command == "candidates":
+        if args.limit < 1 or args.limit > MAX_POOL:
+            parser.error(f"limit must be between 1 and {MAX_POOL}")
+        try:
+            prepared = json.loads(args.prepared.read_text(encoding="utf-8"))
+            result = retrieve(prepared, _pipeline_paths(root, args), query=args.query, limit=args.limit)
+        except (PipelineError, ValueError, OSError) as exc:
+            parser.error(str(exc))
+    elif args.command == "run":
+        result, exit_code = _run_end_to_end(args, parser, root)
     elif args.command == "evaluate":
         try:
             result = evaluate_directories(args.cases_dir, args.labels_dir)
@@ -176,6 +228,69 @@ def _run(args, parser, root, defaults):
         result = {"schema_version": "1.0.0", "prepared_matter": str(args.output), "candidate_count": len(result["selected_clause_candidates"])}
     print(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True))
     return exit_code
+
+
+def _pipeline_paths(root, args):
+    pipeline_paths = project_paths(root)
+    pipeline_paths["database"] = args.database
+    return pipeline_paths
+
+
+def _run_end_to_end(args, parser, root):
+    """`clausemap run`: one command from input to verified export."""
+    if args.pool < 1 or args.pool > MAX_POOL:
+        parser.error(f"pool must be between 1 and {MAX_POOL}")
+    pipeline_paths = _pipeline_paths(root, args)
+    intake = {
+        "agreement_type": args.agreement_type, "represented_party": args.represented_party,
+        "commercial_role": args.commercial_role, "governing_law": args.governing_law,
+        "preferred_outcome": args.preferred_outcome, "acceptable_fallback": args.acceptable_fallback,
+        "precedent_policy": args.precedent_policy,
+    }
+    try:
+        extracted = extract_pasted_text(sys.stdin.read()) if args.stdin else extract_input(args.file)
+        selection = args.input_span or ({"start": 0, "end": len(extracted["canonical_text"])} if args.whole_input else None)
+        prepared = prepare_matter(extracted, args.category, intake, pipeline_paths, selection=selection)
+        pool = retrieve(prepared, pipeline_paths, query=args.query, limit=args.pool)
+        if args.model_reply:
+            outcome = complete(prepared, pool, args.model_reply.read_text(encoding="utf-8"), pipeline_paths, args.output_dir)
+        elif args.backend == "manual":
+            request = model_request(prepared, pool, pipeline_paths)
+            args.output_dir.mkdir(parents=True, exist_ok=True)
+            prompt_path = args.output_dir / "prompt.txt"
+            prompt_path.write_text(request["prompt"], encoding="utf-8")
+            return {
+                "schema_version": "1.0.0", "status": "awaiting_model_reply", "prompt": str(prompt_path),
+                "candidate_count": len(pool["candidates"]),
+                "next_step": "Give prompt.txt to a model, save its reply, then repeat this command with "
+                             "--model-reply REPLY_FILE in place of --backend manual.",
+            }, 3
+        else:
+            if not resolve_backend(args.backend):
+                details = " ".join(f"[{item['label']}] {item['detail']}" for item in describe_backends())
+                parser.error(
+                    "No model is connected, so the analysis step cannot run. " + details
+                    + " Or repeat this command with --backend manual to write prompt.txt for any model you may use."
+                )
+            outcome = run_matter(prepared, pipeline_paths, args.output_dir, backend=args.backend,
+                                 model=args.model or None, pool=pool)
+    except (InputError, PipelineError, ModelError, OSError) as exc:
+        parser.error(str(exc))
+    recommendation = outcome["recommendation"]
+    return {
+        "schema_version": "1.0.0",
+        "status": "abstained" if recommendation["abstention_reason"] else "completed",
+        "output_dir": outcome["output_dir"],
+        "files": outcome["files"],
+        "model": outcome["model"],
+        "abstention_reason": recommendation["abstention_reason"],
+        "precedents": [
+            {"span_id": item["span_id"], "title": item["display_title"], "section_ref": item["section_ref"],
+             "quote_characters": len(item["exact_quote"]), "confidence": item["confidence"]}
+            for item in recommendation["precedents"]
+        ],
+        "quote_verification": outcome["notes"],
+    }, 0
 
 
 if __name__ == "__main__":

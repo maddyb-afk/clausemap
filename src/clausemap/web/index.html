@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClauseMap</title>
+<style>
+:root {
+  --bg: #f5f3ee; --panel: #ffffff; --ink: #1b2330; --muted: #5b6473; --line: #dad6cb;
+  --accent: #0e5a5a; --accent-ink: #ffffff; --accent-soft: #e1eeec;
+  --evidence-bg: #fbf9f2; --draft-bg: #f4f2fb; --draft-line: #6657c9;
+  --warn-bg: #fcf1d8; --warn-ink: #6f4b00; --bad-bg: #fbe6e1; --bad-ink: #8f2c19;
+  --ok: #2a6a45; --ok-bg: #e2f1e7; --blue: #2a5795; --blue-bg: #e3ecf8;
+  --amber: #8a5c00; --amber-bg: #fbeecb; --grey: #555d6b; --grey-bg: #eceae4;
+  --mark: #fff1b8; --ins-bg: #dff3e4; --ins-ink: #1d5e38; --del-bg: #fbe3df; --del-ink: #9a2f1c;
+  --shadow: 0 1px 2px rgba(20, 28, 40, .06), 0 4px 14px rgba(20, 28, 40, .05);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13161b; --panel: #1b1f26; --ink: #e9e6df; --muted: #a2a9b5; --line: #303641;
+    --accent: #62c4bb; --accent-ink: #0b1716; --accent-soft: #1c3331;
+    --evidence-bg: #181d21; --draft-bg: #201e30; --draft-line: #a092f2;
+    --warn-bg: #382d12; --warn-ink: #f1c869; --bad-bg: #3b1d18; --bad-ink: #f3a595;
+    --ok: #7fd3a1; --ok-bg: #18301f; --blue: #8fb8f0; --blue-bg: #18273d;
+    --amber: #f0c56a; --amber-bg: #382d12; --grey: #b2b8c2; --grey-bg: #262b33;
+    --mark: #5a4a10; --ins-bg: #173522; --ins-ink: #8fe0ad; --del-bg: #40201b; --del-ink: #f5a999;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+h1, h2, h3, h4, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.mark-name { font: 600 21px/1 var(--serif); letter-spacing: .2px; }
+.tagline { color: var(--muted); font-size: 13.5px; }
+.top-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grey); }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--amber); }
+
+.layout { display: grid; grid-template-columns: minmax(330px, 400px) minmax(0, 1fr); gap: 22px;
+  padding: 22px 24px 60px; max-width: 1500px; margin: 0 auto; align-items: start; }
+@media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+
+.matter { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 18px; position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow: auto; }
+@media (max-width: 1000px) { .matter { position: static; max-height: none; } }
+.matter h2 { font: 600 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.matter h2:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.field { margin-bottom: 10px; }
+.field label, .legend { display: block; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.hint { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+input[type=text], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--bg); }
+textarea { resize: vertical; min-height: 64px; line-height: 1.45; }
+#clauseText { min-height: 150px; font-family: var(--serif); font-size: 14.5px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible,
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.radio { display: flex; gap: 8px; align-items: flex-start; padding: 7px 9px; border: 1px solid var(--line);
+  border-radius: 7px; margin-bottom: 6px; cursor: pointer; }
+.radio input { margin-top: 3px; }
+.radio b { display: block; font-size: 13.5px; }
+.radio span { color: var(--muted); font-size: 12.5px; }
+.filebar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 13px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px;
+  border-radius: 7px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600;
+  font-size: 13.5px; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.small { padding: 4px 9px; font-size: 12.5px; font-weight: 500; }
+.btn.link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 500; text-decoration: underline; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+.wide { width: 100%; padding: 11px 14px; font-size: 14.5px; }
+
+.work { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 18px 20px; }
+.card > h2 { font: 600 18px/1.25 var(--serif); margin-bottom: 4px; }
+.sub { color: var(--muted); font-size: 13.5px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--bg); }
+.step b { display: block; margin-bottom: 3px; }
+.step span { color: var(--muted); font-size: 13.5px; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+.notice { border-radius: 8px; padding: 10px 12px; font-size: 13.5px; border: 1px solid transparent; }
+.notice.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.notice.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.notice.info { background: var(--accent-soft); }
+.notice + .notice { margin-top: 8px; }
+
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--grey-bg);
+  color: var(--grey); white-space: nowrap; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.warn { background: var(--amber-bg); color: var(--amber); }
+.chip.blue { background: var(--blue-bg); color: var(--blue); } .chip.bad { background: var(--bad-bg); color: var(--bad-ink); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.label { font: 600 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.evidence { font-family: var(--serif); font-size: 15px; line-height: 1.55; background: var(--evidence-bg);
+  border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 10px 14px; white-space: pre-wrap;
+  overflow-wrap: anywhere; }
+.evidence.clamp { max-height: 9.6em; overflow: hidden; position: relative; }
+.evidence.clamp::after { content: ""; position: absolute; inset: auto 0 0 0; height: 2.6em;
+  background: linear-gradient(transparent, var(--evidence-bg)); }
+.evidence .skipped { font-family: var(--sans); font-size: 12px; color: var(--muted); font-style: italic; }
+.evidence.context { border-left-color: var(--line); color: var(--muted); font-size: 14px; margin: 6px 0; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+mark.q { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+.cand { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; margin-top: 12px; }
+.cand.off { opacity: .55; }
+.cand-head { display: flex; gap: 10px; align-items: flex-start; }
+.cand-head h3 { font: 600 15px/1.3 var(--sans); }
+.cand-head .grow { flex: 1; min-width: 0; }
+.rank { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--accent-soft); font-size: 12.5px; font-weight: 700; flex: none; }
+.why { font-size: 13px; color: var(--muted); margin: 8px 0; }
+.why .caution { color: var(--warn-ink); }
+.cand-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+code { font: 12px var(--mono); color: var(--muted); }
+
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.toolbar select { width: auto; }
+details.manual { margin-top: 12px; border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
+details.manual summary, details.more summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+details.manual ol, details.manual ul { margin: 8px 0 8px 18px; padding: 0; font-size: 13.5px; }
+details.manual textarea { font: 12px/1.4 var(--mono); min-height: 110px; }
+
+.spinner { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+.running { display: flex; gap: 12px; align-items: center; }
+
+.banner { border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 8px; padding: 10px 14px;
+  background: var(--panel); font-size: 13.5px; }
+.prec { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-top: 14px; }
+.prec-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.prec-head h3 { font: 600 17px/1.3 var(--serif); }
+.quote { margin: 0 0 12px; }
+.quote .label { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+.verified { margin-top: 5px; font-size: 12.5px; color: var(--ok); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.verified.loose { color: var(--warn-ink); }
+.analysis { border-top: 1px dashed var(--line); padding-top: 10px; }
+.analysis h4, .draft h4 { font: 600 13.5px/1.3 var(--sans); margin: 10px 0 2px; }
+.analysis p { font-size: 14.5px; }
+table.orient { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13.5px; }
+table.orient th { text-align: left; font: 600 11px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); }
+table.orient td { vertical-align: top; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); }
+table.orient td:first-child { font-weight: 600; width: 20%; }
+@media (max-width: 760px) { table.orient, table.orient tbody, table.orient tr, table.orient td { display: block; width: auto; }
+  table.orient thead { display: none; } table.orient td { border: 0; padding: 2px 0; } table.orient tr { border-bottom: 1px solid var(--line); padding: 8px 0; } }
+ul.plain { margin: 4px 0 0 18px; padding: 0; font-size: 14px; }
+ul.plain li { margin-bottom: 4px; }
+
+.draft { background: var(--draft-bg); border: 1px dashed var(--draft-line); border-radius: 8px; padding: 12px 14px; }
+.draft .label { color: var(--draft-line); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.draft-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; margin-top: 6px; }
+.alts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 1200px) { .alts { grid-template-columns: 1fr; } }
+.alts .draft h3 { font: 600 14.5px/1.3 var(--sans); margin-top: 6px; }
+.support { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+ins { background: var(--ins-bg); color: var(--ins-ink); text-decoration: none; border-radius: 2px; }
+del { background: var(--del-bg); color: var(--del-ink); border-radius: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; background: var(--panel); padding: 4px 11px; cursor: pointer; font-size: 12.5px; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.flags li::marker { color: var(--amber); }
+.picker-item { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px;
+  padding: 9px 11px; margin-top: 8px; cursor: pointer; }
+.picker-item.flagged { border-color: var(--accent); }
+.picker-item .prev { color: var(--muted); font-size: 13px; font-family: var(--serif); }
+table.verify { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+table.verify td, table.verify th { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.export { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+@media print {
+  body { background: #fff; font-size: 11.5pt; }
+  .top-meta, .matter, .no-print, .toolbar, details.manual, .export, .btn { display: none !important; }
+  .layout { display: block; padding: 0; }
+  .card, .prec { box-shadow: none; break-inside: avoid; }
+  .evidence.clamp { max-height: none; } .evidence.clamp::after { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark-name">ClauseMap</span>
+    <span class="tagline">How real agreements handle your clause, quoted exactly</span>
+  </div>
+  <div class="top-meta" id="topMeta"></div>
+</header>
+
+<main class="layout">
+  <aside class="matter" aria-label="Matter">
+    <form id="matterForm" autocomplete="off">
+      <h2>1 &middot; The clause</h2>
+      <div class="field">
+        <label for="clauseText">Clause or agreement text</label>
+        <textarea id="clauseText" placeholder="Paste the clause you are negotiating, or the whole agreement."></textarea>
+        <div class="filebar">
+          <label class="btn small" for="fileInput">Upload .docx, .pdf or .txt</label>
+          <input id="fileInput" type="file" accept=".docx,.pdf,.txt" hidden>
+          <span id="fileName" class="hint"></span>
+          <button type="button" class="btn link" id="fileClear" hidden>Remove</button>
+          <button type="button" class="btn link" id="loadExample" hidden>Load the worked example</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="category">Clause category</label>
+        <select id="category" required></select>
+        <div class="hint" id="categoryHint"></div>
+      </div>
+
+      <h2>2 &middot; Who you act for</h2>
+      <div class="row2">
+        <div class="field">
+          <label for="representedParty">Represented party</label>
+          <input type="text" id="representedParty" placeholder="e.g. Customer">
+        </div>
+        <div class="field">
+          <label for="commercialRole">Commercial role</label>
+          <input type="text" id="commercialRole" list="roleList" placeholder="e.g. customer">
+          <datalist id="roleList">
+            <option value="customer"><option value="supplier"><option value="licensor"><option value="licensee">
+            <option value="buyer"><option value="seller"><option value="distributor"><option value="reseller">
+            <option value="service provider"><option value="manufacturer">
+          </datalist>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="agreementType">Agreement type</label>
+          <input type="text" id="agreementType" list="typeList" placeholder="e.g. services agreement">
+          <datalist id="typeList"></datalist>
+        </div>
+        <div class="field">
+          <label for="governingLaw">Governing law</label>
+          <input type="text" id="governingLaw" placeholder="e.g. Delaware, or unknown">
+        </div>
+      </div>
+
+      <h2>3 &middot; What the client wants</h2>
+      <div class="field">
+        <label for="preferredOutcome">Preferred outcome</label>
+        <textarea id="preferredOutcome" placeholder="The position you have been instructed to seek."></textarea>
+      </div>
+      <div class="field">
+        <label for="acceptableFallback">Acceptable fallback</label>
+        <textarea id="acceptableFallback" placeholder="What the client would settle for."></textarea>
+      </div>
+
+      <h2>4 &middot; Which precedents count</h2>
+      <label class="radio"><input type="radio" name="policy" value="executed_only">
+        <div><b>Filed agreements that appear executed</b><span>Excludes online terms, templates and filings whose execution status is unknown.</span></div></label>
+      <label class="radio"><input type="radio" name="policy" value="executed_and_standard_terms" checked>
+        <div><b>All filed agreements and published online terms</b><span>Online terms are click-through documents, not negotiated deals; they are ranked lower unless your document is one too.</span></div></label>
+      <div class="field" style="margin-top:10px">
+        <label for="extraTerms">Extra search terms <span class="hint" style="font-weight:400">(optional)</span></label>
+        <input type="text" id="extraTerms" placeholder="e.g. gross negligence super-cap">
+      </div>
+
+      <button class="btn primary wide" type="submit" id="findBtn">Find precedents</button>
+      <p class="hint" style="margin-top:8px">The search runs on this computer against the local corpus. Nothing leaves it at this step.</p>
+    </form>
+  </aside>
+
+  <section class="work" id="work" aria-live="polite"></section>
+</main>
+
+<script>
+"use strict";
+const state = { meta: null, input: null, inputKey: "", file: null, matter: null, selection: null, timer: null, view: "redline" };
+const $ = (id) => document.getElementById(id);
+
+function h(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value === false || value == null) continue;
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value === true) node.setAttribute(key, "");
+    else node.setAttribute(key, value);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    node.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return node;
+}
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: "POST", body: JSON.stringify(body),
+    headers: { "Content-Type": "application/json", "X-ClauseMap-Request": "1" },
+  };
+  let response;
+  try { response = await fetch(path, options); }
+  catch (error) { throw new Error("The local ClauseMap server is not responding. Is `clausemap serve` still running?"); }
+  let payload = {};
+  try { payload = await response.json(); } catch (error) { /* non-JSON error body */ }
+  if (!response.ok) {
+    const failure = new Error(payload.error || `Request failed (${response.status}).`);
+    failure.status = response.status;
+    throw failure;
+  }
+  return payload;
+}
+
+const words = (value) => String(value || "").replace(/_/g, " ");
+const sentence = (value) => { const text = words(value); return text.charAt(0).toUpperCase() + text.slice(1); };
+const known = (value) => value && !["unknown", "none_identified", ""].includes(String(value).toLowerCase());
+const plural = (count, one, many) => `${count.toLocaleString()} ${count === 1 ? one : (many || one + "s")}`;
+
+function statusChip(status) {
+  const map = {
+    executed: ["Executed", "ok"], appears_executed_unverified: ["Appears executed · unverified", "ok"],
+    unknown: ["Execution status unknown", ""], possible_template_or_model_form: ["Possible template", "warn"],
+    not_applicable_standard_terms: ["Published online terms", "blue"],
+  };
+  const [label, tone] = map[status] || [sentence(status), ""];
+  return h("span", { class: "chip " + tone }, label);
+}
+
+function metaChips(item) {
+  const chips = [h("span", { class: "chip" }, sentence(item.agreement_subtype && known(item.agreement_subtype) ? item.agreement_subtype : item.agreement_type)), statusChip(item.execution_status)];
+  if (known(item.governing_law)) chips.push(h("span", { class: "chip" }, item.governing_law));
+  if (known(item.effective_date)) chips.push(h("span", { class: "chip" }, "Effective " + item.effective_date));
+  else if (known(item.filing_date)) chips.push(h("span", { class: "chip" }, "Filed " + item.filing_date));
+  return h("div", { class: "chips" }, chips);
+}
+
+function stemPattern(stems) {
+  const usable = (stems || []).filter((stem) => stem.length >= 4).slice(0, 60)
+    .map((stem) => stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return usable.length ? new RegExp("\\b(?:" + usable.join("|") + ")[A-Za-z]*", "gi") : null;
+}
+// Where a long passage's collapsed preview should open: the paragraph that starts the
+// 700-character stretch with the most distinct matching terms. 0 means "from the top".
+function focusOffset(text, stems) {
+  const pattern = stemPattern(stems);
+  if (!pattern || text.length <= 1200) return 0;
+  const hits = [...text.matchAll(pattern)].map((match) => [match.index, match[0].toLowerCase().slice(0, 5)]);
+  let best = 0, bestCount = 0;
+  for (let i = 0; i < hits.length; i += 1) {
+    const seen = new Set();
+    for (let j = i; j < hits.length && hits[j][0] - hits[i][0] <= 700; j += 1) seen.add(hits[j][1]);
+    if (seen.size > bestCount) { bestCount = seen.size; best = hits[i][0]; }
+  }
+  const paragraph = text.lastIndexOf("\n\n", best);
+  const offset = paragraph < 0 ? 0 : paragraph + 2;
+  return offset < 400 ? 0 : offset;
+}
+function highlighted(text, stems) {
+  const pattern = stemPattern(stems);
+  const fragment = document.createDocumentFragment();
+  if (!pattern) { fragment.append(text); return fragment; }
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    fragment.append(text.slice(last, match.index), h("mark", {}, match[0]));
+    last = match.index + match[0].length;
+  }
+  fragment.append(text.slice(last));
+  return fragment;
+}
+
+function copyButton(getText, label) {
+  const button = h("button", { type: "button", class: "btn small no-print" }, label || "Copy");
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(getText()); button.textContent = "Copied"; }
+    catch (error) { button.textContent = "Copy failed"; }
+    setTimeout(() => { button.textContent = label || "Copy"; }, 1600);
+  });
+  return button;
+}
+
+function notice(tone, ...content) { return h("div", { class: "notice " + tone, role: tone === "bad" ? "alert" : null }, content); }
+function setWork(...nodes) { const work = $("work"); work.replaceChildren(...nodes.flat().filter(Boolean)); }
+
+// ------------------------------------------------------------------ start-up
+async function init() {
+  try { state.meta = await api("/api/meta"); }
+  catch (error) { setWork(notice("bad", error.message)); return; }
+  const meta = state.meta;
+  const select = $("category");
+  select.append(h("option", { value: "" }, "Choose a category…"));
+  for (const category of meta.categories) select.append(h("option", { value: category.id }, category.label));
+  select.addEventListener("change", showCategoryHint);
+  const types = new Set(["services agreement", "software license agreement", "supply agreement", "distribution agreement", "reseller agreement", "online service terms"]);
+  for (const type of meta.corpus.agreement_types) types.add(words(type.id));
+  for (const type of types) $("typeList").append(h("option", { value: type }));
+  $("loadExample").hidden = !meta.example;
+
+  const backend = meta.backends.find((item) => item.id === meta.default_backend);
+  $("topMeta").replaceChildren(
+    h("span", {}, `${plural(meta.corpus.documents, "public agreement")} · ${plural(meta.corpus.spans, "passage")}`),
+    h("span", { class: "pill", title: backend ? backend.detail : "Use the paste-in route, or connect a model and restart the workbench." },
+      h("span", { class: "dot " + (backend ? "ok" : "warn") }), backend ? "Model: " + backend.label : "No model connected"),
+  );
+  renderWelcome();
+}
+
+function showCategoryHint() {
+  const category = state.meta.categories.find((item) => item.id === $("category").value);
+  $("categoryHint").textContent = category
+    ? `${category.definition} ${category.candidate_documents != null ? `Candidate passages in ${plural(category.candidate_documents, "corpus document")}.` : ""}`
+    : "";
+}
+
+function renderWelcome() {
+  const meta = state.meta;
+  const status = meta.corpus.by_execution_status || {};
+  setWork(h("div", { class: "card" },
+    h("h2", {}, "Find precedent for the clause on your desk"),
+    h("p", { class: "sub" }, "ClauseMap searches a local corpus of public agreements, shows you the passages word for word, and drafts against the position you have confirmed. Every quotation is inserted from the stored source text by code, not typed by a model."),
+    meta.index_ready ? null : notice("bad", "The evidence index has not been built. Run `clausemap build` in the project folder, then reload this page."),
+    h("div", { class: "steps" },
+      h("div", { class: "step" }, h("b", {}, "1 · Describe the matter"), h("span", {}, "Paste the clause, pick its category, and confirm who you act for and what they want.")),
+      h("div", { class: "step" }, h("b", {}, "2 · Review the candidates"), h("span", {}, "See the passages the search found, with their source, status and why each surfaced. Untick any you do not want considered.")),
+      h("div", { class: "step" }, h("b", {}, "3 · Get the recommendation"), h("span", {}, "Up to three precedents with exact quotations, issue-by-issue orientation, three drafting options and a redline. Or an honest “nothing comparable”.")),
+    ),
+    h("div", { class: "stats" },
+      h("span", { class: "chip ok" }, `${(status.appears_executed_unverified || 0) + (status.executed || 0)} filed agreements that appear executed`),
+      h("span", { class: "chip" }, `${status.unknown || 0} filed, execution unknown`),
+      h("span", { class: "chip warn" }, `${status.possible_template_or_model_form || 0} possible templates`),
+      h("span", { class: "chip blue" }, `${status.not_applicable_standard_terms || 0} published online terms`),
+    ),
+    h("p", { class: "hint", style: "margin-top:12px" }, "The corpus is a research sample, not a market survey. Document metadata was extracted by machine and has not been verified by a lawyer. Nothing here is legal advice."),
+  ));
+}
+
+// ------------------------------------------------------------------ the form
+$("fileInput").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  state.file = file || null;
+  $("fileName").textContent = file ? file.name : "";
+  $("fileClear").hidden = !file;
+  $("clauseText").disabled = Boolean(file);
+  if (file) $("clauseText").placeholder = "Using the uploaded file.";
+});
+$("fileClear").addEventListener("click", () => {
+  state.file = null; $("fileInput").value = ""; $("fileName").textContent = ""; $("fileClear").hidden = true;
+  $("clauseText").disabled = false; $("clauseText").placeholder = "Paste the clause you are negotiating, or the whole agreement.";
+});
+$("loadExample").addEventListener("click", () => {
+  const example = state.meta.example;
+  $("fileClear").click();
+  $("clauseText").value = example.text;
+  $("category").value = example.category_id; showCategoryHint();
+  $("representedParty").value = example.intake.represented_party;
+  $("commercialRole").value = example.intake.commercial_role;
+  $("agreementType").value = words(example.intake.agreement_type);
+  $("governingLaw").value = example.intake.governing_law;
+  $("preferredOutcome").value = example.intake.preferred_outcome;
+  $("acceptableFallback").value = example.intake.acceptable_fallback;
+  const radio = document.querySelector(`input[name=policy][value="${example.intake.precedent_policy}"]`);
+  if (radio) radio.checked = true;
+});
+$("matterForm").addEventListener("submit", (event) => { event.preventDefault(); state.selection = null; findPrecedents(); });
+
+function intake() {
+  return {
+    agreement_type: $("agreementType").value.trim(), represented_party: $("representedParty").value.trim(),
+    commercial_role: $("commercialRole").value.trim(), governing_law: $("governingLaw").value.trim(),
+    preferred_outcome: $("preferredOutcome").value.trim(), acceptable_fallback: $("acceptableFallback").value.trim(),
+    precedent_policy: (document.querySelector("input[name=policy]:checked") || {}).value || "",
+  };
+}
+
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(new Error("The file could not be read."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function ensureInput() {
+  const text = $("clauseText").value;
+  const key = state.file ? `file:${state.file.name}:${state.file.size}:${state.file.lastModified}` : `text:${text}`;
+  if (state.input && state.inputKey === key) return state.input;
+  if (!state.file && !text.trim()) throw new Error("Paste the clause text or upload the agreement first.");
+  const body = state.file ? { filename: state.file.name, data_base64: await readFile(state.file) } : { text };
+  state.input = await api("/api/extract", body);
+  state.inputKey = key;
+  return state.input;
+}
+
+async function findPrecedents(retried) {
+  clearInterval(state.timer);
+  const button = $("findBtn");
+  const categoryId = $("category").value;
+  if (!categoryId) { setWork(notice("warn", "Choose the clause category first.")); $("category").focus(); return; }
+  button.disabled = true; button.textContent = "Searching…";
+  try {
+    const input = await ensureInput();
+    if (!state.selection) {
+      // One section that reads like this category is taken as the clause; a short
+      // paste with no such section is taken whole; anything else needs a choice.
+      const matches = input.sections.filter((section) => section.categories.includes(categoryId));
+      if (matches.length === 1) state.selection = { start: matches[0].start_offset, end: matches[0].end_offset };
+      else if (!input.whole_input_ok) { renderPicker(input, categoryId, matches); return; }
+    }
+    state.matter = await api("/api/matter", {
+      input_id: input.input_id, category_id: categoryId, intake: intake(), selection: state.selection,
+      query: $("extraTerms").value.trim(), limit: state.meta.default_pool,
+    });
+    renderMatter();
+  } catch (error) {
+    if (error.status === 404 && !retried) { state.input = null; return findPrecedents(true); }
+    setWork(notice("bad", error.message));
+  } finally {
+    button.disabled = false; button.textContent = "Find precedents";
+  }
+}
+
+// --------------------------------------------------------- choosing the clause
+function renderPicker(input, categoryId, matches) {
+  const label = state.meta.categories.find((item) => item.id === categoryId).label.toLowerCase();
+  const list = h("div", {});
+  let shown = 0;
+  // Sections stay in document order so a clause can be found where the reader expects it.
+  const addBatch = () => {
+    for (const section of input.sections.slice(shown, shown + 60)) {
+      const flagged = matches.includes(section);
+      list.append(h("label", { class: "picker-item" + (flagged ? " flagged" : "") },
+        h("input", { type: "checkbox", value: section.input_span_id, checked: flagged && matches.length <= 3 }),
+        h("div", {},
+          h("div", { class: "chips" }, h("b", {}, section.section_ref.startsWith("offset:") ? "(continued text)" : section.section_ref.slice(0, 90)),
+            flagged ? h("span", { class: "chip ok" }, "Looks like " + label) : null,
+            h("span", { class: "hint" }, plural(section.characters, "character"))),
+          h("div", { class: "prev" }, section.preview + (section.characters > section.preview.length ? "…" : "")))));
+    }
+    shown += 60;
+    more.hidden = shown >= input.sections.length;
+  };
+  const more = h("button", { type: "button", class: "btn small", style: "margin-top:10px", onclick: () => addBatch() }, "Show more of the document");
+  const alertBox = h("div", {});
+  const confirm = h("button", { type: "button", class: "btn primary", onclick: () => {
+    const ticked = [...list.querySelectorAll("input:checked")].map((box) => input.sections.find((section) => section.input_span_id === box.value));
+    if (!ticked.length) { alertBox.replaceChildren(notice("warn", "Tick the section that contains the clause.")); return; }
+    state.selection = { start: Math.min(...ticked.map((section) => section.start_offset)), end: Math.max(...ticked.map((section) => section.end_offset)) };
+    findPrecedents();
+  } }, "Use the ticked text");
+  setWork(h("div", { class: "card" },
+    h("h2", {}, "Which section is the clause?"),
+    h("p", { class: "sub" }, matches.length
+      ? `${plural(matches.length, "section")} of ${input.filename} could be the ${label} clause. Tick the text to analyse; if you tick more than one, everything from the first to the last is used as one extract.`
+      : `Nothing in ${input.filename} was recognised as a ${label} clause. Tick the section to analyse, or check the category.`),
+    (input.warnings || []).map((warning) => notice("warn", warning)),
+    h("div", { class: "toolbar no-print", style: "margin:0 0 10px" }, confirm),
+    alertBox, list, more));
+  addBatch();
+  const first = list.querySelector(".flagged");
+  if (first) first.scrollIntoView({ block: "center" });
+}
+
+// ---------------------------------------------------------------- candidates
+function clauseCard(matter) {
+  const clause = matter.clause;
+  const body = h("div", { class: "evidence clamp" }, clause.text);
+  const toggle = h("button", { type: "button", class: "btn small no-print", onclick: () => {
+    const clamped = body.classList.toggle("clamp"); toggle.textContent = clamped ? "Show all" : "Show less";
+  } }, "Show all");
+  // A document with more than one section lets the lawyer correct the automatic choice.
+  const categoryId = matter.intake.category_id;
+  const change = state.input && state.input.sections.length > 1
+    ? h("button", { type: "button", class: "btn small", onclick: () => renderPicker(
+        state.input, categoryId, state.input.sections.filter((section) => section.categories.includes(categoryId))) },
+      "Choose different text")
+    : null;
+  return h("div", { class: "card" },
+    h("div", { class: "label" }, "Your clause · as supplied"),
+    h("h2", { style: "margin-top:4px" }, clause.section_ref.startsWith("offset:") ? "Selected text" : clause.section_ref.slice(0, 110)),
+    h("p", { class: "sub", style: "margin-bottom:10px" }, `${matter.input.filename} · ${plural(clause.text.length, "character")} · held in memory only`),
+    body, clause.text.length > 700 ? null : (body.classList.remove("clamp"), null),
+    h("div", { class: "toolbar no-print", style: "margin-top:8px" }, clause.text.length > 700 ? toggle : null, change),
+    (matter.input.warnings || []).map((warning) => notice("warn", warning)),
+    (matter.review_flags || []).map((flag) => notice("warn", flag)));
+}
+
+function candidateCard(candidate, stems, onToggle) {
+  // Open the preview at the category heading when the server found one deep in the passage.
+  const focus = candidate.focus_offset >= 400 ? candidate.focus_offset : focusOffset(candidate.text, stems);
+  const body = h("div", { class: "evidence clamp" });
+  const paint = (clamped) => body.replaceChildren(
+    clamped && focus ? h("span", { class: "skipped" }, `Preview starts ${focus.toLocaleString()} characters into this passage, at its most relevant part.\n\n`) : "",
+    highlighted(clamped && focus ? candidate.text.slice(focus) : candidate.text, stems));
+  paint(true);
+  const context = h("div", {});
+  const expand = h("button", { type: "button", class: "btn small", onclick: () => {
+    const clamped = body.classList.toggle("clamp"); paint(clamped); expand.textContent = clamped ? "Show full passage" : "Collapse";
+  } }, "Show full passage");
+  const around = h("button", { type: "button", class: "btn small", onclick: async () => {
+    if (context.childNodes.length) { context.replaceChildren(); around.textContent = "Surrounding text"; return; }
+    try {
+      const pack = await api(`/api/evidence?span_id=${encodeURIComponent(candidate.span_id)}&neighbors=1`);
+      const index = pack.spans.findIndex((span) => span.span_id === candidate.span_id);
+      const before = pack.spans.slice(0, index).map((span) => h("div", { class: "evidence context" }, span.text));
+      const after = pack.spans.slice(index + 1).map((span) => h("div", { class: "evidence context" }, span.text));
+      context.replaceChildren(h("div", { class: "label", style: "margin-top:10px" }, "Preceding passage in the source"), before.length ? before : h("p", { class: "hint" }, "None."),
+        h("div", { class: "label", style: "margin-top:8px" }, "Following passage"), after.length ? after : h("p", { class: "hint" }, "None."));
+      around.textContent = "Hide surrounding text";
+    } catch (error) { context.replaceChildren(notice("bad", error.message)); }
+  } }, "Surrounding text");
+  const box = h("input", { type: "checkbox", checked: true, "aria-label": "Include this passage in the analysis", value: candidate.span_id });
+  const card = h("article", { class: "cand" },
+    h("div", { class: "cand-head" },
+      h("span", { class: "rank" }, candidate.rank), box,
+      h("div", { class: "grow" }, h("h3", {}, candidate.display_title), h("div", { style: "margin-top:4px" }, metaChips(candidate))),
+      h("a", { class: "btn small", href: candidate.source_url, target: "_blank", rel: "noopener noreferrer" }, "Source ↗")),
+    h("div", { class: "why" },
+      candidate.retrieval.reasons.length ? "Why it surfaced: " + candidate.retrieval.reasons.join(" · ") + ". " : "",
+      candidate.retrieval.cautions.length ? h("span", { class: "caution" }, candidate.retrieval.cautions.join(" · ") + ".") : null),
+    body, context,
+    h("div", { class: "cand-foot" }, candidate.text.length > 600 ? expand : (body.classList.remove("clamp"), paint(false), null), around,
+      candidate.section_ref.startsWith("offset:") ? null : h("span", {}, "Opens at: " + candidate.section_ref.slice(0, 70)), h("code", {}, candidate.span_id)));
+  box.addEventListener("change", () => { card.classList.toggle("off", !box.checked); onToggle(); });
+  return card;
+}
+
+function renderMatter() {
+  const matter = state.matter;
+  const pool = matter.pool;
+  const stats = pool.stats;
+  const list = h("div", { id: "candList" });
+  const analyseButton = h("button", { type: "button", class: "btn primary" }, "");
+  const ticked = () => [...list.querySelectorAll("input[type=checkbox]:checked")].map((box) => box.value);
+  const refresh = () => {
+    const count = ticked().length;
+    analyseButton.textContent = `Analyse ${plural(count, "passage")}`;
+    analyseButton.disabled = !count || matter.confirmation_required.length > 0 || !state.meta.default_backend;
+  };
+  for (const candidate of pool.candidates) list.append(candidateCard(candidate, pool.highlight_stems, refresh));
+
+  const backendSelect = h("select", { "aria-label": "Model" },
+    state.meta.backends.filter((item) => item.available).map((item) => h("option", { value: item.id, selected: item.id === state.meta.default_backend }, item.label)));
+  analyseButton.addEventListener("click", () => startAnalysis(ticked(), backendSelect.value));
+
+  const promptBox = h("textarea", { readonly: true, "aria-label": "Prompt for the model", hidden: true });
+  const replyBox = h("textarea", { "aria-label": "Model reply", placeholder: "Paste the model’s JSON reply here." });
+  const manualAlert = h("div", {});
+  const manual = h("details", { class: "manual no-print", open: !state.meta.default_backend },
+    h("summary", {}, "Use any chat model instead (copy the prompt, paste the reply)"),
+    h("ol", {},
+      h("li", {}, "Copy the prompt. It contains your clause, your instructions and the ticked passages, so paste it only into a model you are permitted to use for this matter."),
+      h("li", {}, "Paste the model’s reply below. ClauseMap checks every quotation against the stored source text before showing anything.")),
+    h("div", { class: "toolbar", style: "margin-top:0" },
+      h("button", { type: "button", class: "btn small", onclick: async (event) => {
+        manualAlert.replaceChildren();
+        try {
+          const result = await api(`/api/matter/${matter.matter_id}/prompt`, { span_ids: ticked() });
+          promptBox.value = result.prompt; promptBox.hidden = false;
+          try { await navigator.clipboard.writeText(result.prompt); event.target.textContent = `Copied (${result.characters.toLocaleString()} characters)`; }
+          catch (error) { event.target.textContent = "Select and copy the prompt below"; promptBox.select(); }
+        } catch (error) { manualAlert.replaceChildren(notice("bad", error.message)); }
+      } }, "Copy prompt")),
+    promptBox, h("div", { style: "height:8px" }), replyBox,
+    h("div", { class: "toolbar", style: "margin-top:8px" },
+      h("button", { type: "button", class: "btn small primary", onclick: async () => {
+        manualAlert.replaceChildren();
+        try {
+          const view = await api(`/api/matter/${matter.matter_id}/complete`, { reply: replyBox.value, span_ids: ticked() });
+          Object.assign(state.matter, view); renderResult();
+        } catch (error) { manualAlert.replaceChildren(notice("bad", error.message)); }
+      } }, "Verify quotations and build the report")),
+    manualAlert);
+
+  const excluded = Object.values(stats.excluded || {}).reduce((sum, value) => sum + value, 0);
+  setWork(
+    clauseCard(matter),
+    h("div", { class: "card", id: "candCard" },
+      h("h2", {}, pool.candidates.length ? `${plural(pool.candidates.length, "candidate passage")} for ${pool.category_label.toLowerCase()}` : "No candidate passages"),
+      h("p", { class: "sub" }, `Drawn from ${plural(stats.eligible_spans, "eligible passage")} in ${plural(stats.eligible_documents, "document")} across ${plural(stats.eligible_provenance_clusters, "independent source")}.`
+        + (excluded ? ` ${plural(excluded, "passage")} excluded by your precedent policy.` : "")
+        + " Ranked by keyword overlap with your clause and position; the ranking is not a judgment of legal relevance."),
+      pool.warnings.map((warning) => notice("warn", warning)),
+      matter.confirmation_required.length ? notice("warn", "Before analysis, fill in: " + matter.confirmation_required.map(words).join(", ") + ". Then choose Find precedents again. If you do not know the governing law, enter “unknown”.") : null,
+      h("div", { class: "toolbar no-print" }, state.meta.default_backend ? analyseButton : null,
+        state.meta.default_backend ? h("span", { class: "sub" }, "with") : null, state.meta.default_backend ? backendSelect : null,
+        state.meta.default_backend
+          ? h("span", { class: "hint" }, "Sends your clause, instructions and the ticked passages to the model.")
+          : h("span", { class: "hint" }, "No model is connected on this computer; use the paste-in route below.")),
+      state.meta.default_backend ? null : h("details", { class: "manual no-print" },
+        h("summary", {}, "How to connect a model so this runs in one click"),
+        h("ul", {}, state.meta.backends.map((item) => h("li", {}, h("strong", {}, item.label + ": "), item.detail))),
+        h("p", { class: "hint" }, "Then reload this page.")),
+      manual, h("div", { id: "runStatus" }), list),
+  );
+  refresh();
+}
+
+// ------------------------------------------------------------------ analysis
+async function startAnalysis(spanIds, backend) {
+  const status = $("runStatus");
+  try {
+    const view = await api(`/api/matter/${state.matter.matter_id}/analyse`, { span_ids: spanIds, backend });
+    Object.assign(state.matter, view);
+  } catch (error) { status.replaceChildren(notice("bad", error.message)); return; }
+  const started = Date.now();
+  const clock = h("span", {}, "0:00");
+  status.replaceChildren(h("div", { class: "notice info running", style: "margin-top:12px" }, h("span", { class: "spinner" }),
+    h("span", {}, `The model is reading ${plural(spanIds.length, "passage")} against your position. This usually takes one to three minutes. `, clock)));
+  clearInterval(state.timer);
+  state.timer = setInterval(async () => {
+    const seconds = Math.floor((Date.now() - started) / 1000);
+    clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    if (seconds % 2) return;
+    try {
+      const view = await api(`/api/matter/${state.matter.matter_id}`);
+      if (view.status === "running") return;
+      clearInterval(state.timer);
+      Object.assign(state.matter, view);
+      if (view.status === "done") renderResult();
+      else status.replaceChildren(notice("bad", view.error || "The analysis failed."));
+    } catch (error) { clearInterval(state.timer); status.replaceChildren(notice("bad", error.message)); }
+  }, 1000);
+}
+
+// -------------------------------------------------------------------- result
+const ORIENTATION = {
+  favours_represented_party: ["Favours your client", "ok"], favours_counterparty: ["Favours the counterparty", "bad"],
+  mutual: ["Mutual", "blue"], mixed: ["Mixed", "warn"], unclear: ["Unclear", ""],
+};
+const METHOD = {
+  exact: "the model’s copy matched the stored text exactly",
+  normalized: "matched after normalising spacing and punctuation marks",
+  case_insensitive: "matched ignoring letter case",
+  anchored: "the model elided part of the passage; the continuous stored text is shown",
+  partial: "only part of the model’s copy matched; the matching stored text is shown",
+};
+
+function precedentCard(precedent, index, resolution) {
+  const method = (resolution || {}).method || "exact";
+  const loose = method === "anchored" || method === "partial";
+  const quote = h("div", { class: "evidence" }, precedent.exact_quote);
+  const full = h("div", { hidden: true, style: "margin-top:8px" });
+  const toggle = h("button", { type: "button", class: "btn small no-print", onclick: () => {
+    if (full.hidden && !full.childNodes.length && precedent.span_text) {
+      const text = precedent.span_text;
+      full.append(h("div", { class: "label", style: "margin-bottom:5px" }, "Full stored passage, quotation outlined"),
+        h("div", { class: "evidence" }, text.slice(0, precedent.quote_start), h("mark", { class: "q" }, text.slice(precedent.quote_start, precedent.quote_end)), text.slice(precedent.quote_end)));
+    }
+    full.hidden = !full.hidden; toggle.textContent = full.hidden ? "Show within the full passage" : "Hide the full passage";
+  } }, "Show within the full passage");
+  const rows = precedent.orientation_components.map((component) => {
+    const [label, tone] = ORIENTATION[component.orientation] || [sentence(component.orientation), ""];
+    return h("tr", {}, h("td", {}, component.issue), h("td", {}, h("span", { class: "chip " + tone }, label)),
+      h("td", {}, component.textual_basis), h("td", {}, component.alignment_with_confirmed_position));
+  });
+  return h("article", { class: "prec" },
+    h("div", { class: "prec-head" }, h("span", { class: "rank" }, index + 1),
+      h("div", { style: "flex:1;min-width:0" }, h("h3", {}, precedent.display_title || precedent.title), h("div", { style: "margin-top:5px" }, metaChips(precedent))),
+      h("a", { class: "btn small no-print", href: precedent.source_url, target: "_blank", rel: "noopener noreferrer" }, "Source ↗")),
+    h("figure", { class: "quote" },
+      h("div", { class: "label" }, h("span", {}, "Source text · verbatim"), precedent.quote_section_ref ? h("span", {}, "Under: " + precedent.quote_section_ref.slice(0, 80)) : null),
+      quote,
+      h("div", { class: "verified" + (loose ? " loose" : "") },
+        h("span", {}, `${loose ? "⚠" : "✓"} Inserted from the stored source at characters ${precedent.source_start_offset.toLocaleString()}–${precedent.source_end_offset.toLocaleString()}; ${METHOD[method] || method}.`),
+        precedent.span_text ? toggle : null),
+      full),
+    h("div", { class: "analysis" },
+      h("div", { class: "label" }, "Model analysis · provisional"),
+      h("h4", {}, "Why it may be comparable"), h("p", {}, precedent.comparability_explanation || "Not stated."),
+      h("h4", {}, "Material differences"), h("p", {}, precedent.material_differences || "Not stated."),
+      rows.length ? h("table", { class: "orient" },
+        h("thead", {}, h("tr", {}, h("th", {}, "Issue"), h("th", {}, "Orientation"), h("th", {}, "Textual basis"), h("th", {}, "Against your position"))),
+        h("tbody", {}, rows)) : null,
+      h("h4", {}, `Confidence: ${precedent.confidence || "not stated"}`),
+      precedent.caveats.length ? h("ul", { class: "plain" }, precedent.caveats.map((caveat) => h("li", {}, caveat))) : null));
+}
+
+function renderResult() {
+  const matter = state.matter;
+  const result = matter.result;
+  const rec = result.recommendation;
+  const resolution = Object.fromEntries((result.notes.quote_resolution || []).map((item) => [item.span_id, item]));
+  const number = Object.fromEntries(rec.precedents.map((precedent, index) => [precedent.span_id, index + 1]));
+  const labels = { preferred_position: "Preferred position", moderate_fallback: "Moderate fallback", minimal_amendment: "Minimal amendment" };
+
+  const alternatives = Object.entries(labels).map(([key, label]) => {
+    const option = rec.drafting_alternatives[key];
+    const support = (option.supporting_span_ids || []).map((id) => number[id]).filter(Boolean);
+    return h("div", { class: "draft" },
+      h("div", { class: "label" }, h("span", {}, "Generated drafting · not a quotation"), copyButton(() => option.text)),
+      h("h3", {}, label), h("div", { class: "draft-text" }, option.text),
+      h("div", { class: "support" }, support.length ? "Informed by precedent " + support.join(", ") : "Not tied to a retrieved precedent"));
+  });
+
+  let revision = null;
+  if (rec.adaptation) {
+    const body = h("div", { class: "draft-text" });
+    const paint = () => {
+      if (state.view === "clean") body.replaceChildren(rec.adaptation.proposed_revision);
+      else body.replaceChildren(...result.redline.map((part) => part.op === "equal" ? document.createTextNode(part.text) : h(part.op === "insert" ? "ins" : "del", {}, part.text)));
+      for (const button of seg.children) button.setAttribute("aria-pressed", String(button.dataset.view === state.view));
+    };
+    const seg = h("div", { class: "seg no-print", role: "group", "aria-label": "Revision view" },
+      h("button", { type: "button", "data-view": "redline", onclick: () => { state.view = "redline"; paint(); } }, "Redline"),
+      h("button", { type: "button", "data-view": "clean", onclick: () => { state.view = "clean"; paint(); } }, "Clean"));
+    revision = h("div", { class: "card" },
+      h("h2", {}, "Proposed revision"),
+      h("p", { class: "sub", style: "margin-bottom:10px" }, `Drafted against your confirmed position, leaning most on precedent ${number[rec.adaptation.selected_precedent_span_id] || "—"}. The comparison with your clause is mechanical.`),
+      h("div", { class: "draft" },
+        h("div", { class: "label" }, h("span", {}, "Generated drafting · not a quotation"), h("span", { style: "display:flex;gap:8px;align-items:center" }, seg, copyButton(() => rec.adaptation.proposed_revision, "Copy clean text"))),
+        body),
+      h("div", { class: "analysis", style: "margin-top:12px" }, h("div", { class: "label" }, "Model analysis · provisional"),
+        h("h4", {}, "Drafting rationale"), h("p", {}, rec.adaptation.drafting_rationale),
+        h("h4", {}, "Negotiation notes"), h("p", {}, rec.adaptation.negotiation_notes)));
+    paint();
+  }
+
+  const dropped = result.notes.dropped_precedents || [];
+  const verification = h("details", { class: "more" },
+    h("summary", {}, "Verification record"),
+    rec.precedents.length ? h("table", { class: "verify" },
+      h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "Span"), h("th", {}, "Source characters"), h("th", {}, "How the quotation was located"), h("th", {}, "Source file SHA-256"))),
+      h("tbody", {}, rec.precedents.map((precedent, index) => h("tr", {}, h("td", {}, index + 1), h("td", {}, h("code", {}, precedent.span_id)),
+        h("td", {}, `${precedent.source_start_offset}–${precedent.source_end_offset}`), h("td", {}, METHOD[(resolution[precedent.span_id] || {}).method] || "recorded offsets"),
+        h("td", {}, h("code", {}, String(precedent.source_file_hash_sha256).slice(0, 16) + "…")))))) : null,
+    dropped.length ? h("div", { style: "margin-top:8px" }, h("b", {}, "Discarded before display"), h("ul", { class: "plain" }, dropped.map((item) => h("li", {}, `${item.span_id || "No span ID"}: ${item.reason}`)))) : h("p", { class: "hint", style: "margin-top:8px" }, "No proposed precedent was discarded."),
+    h("p", { class: "hint", style: "margin-top:8px" }, `Model: ${result.model.backend} (${result.model.model}). Files saved in ${result.output_dir}.`));
+
+  const base = `/runs/${matter.matter_id}`;
+  const exportRow = h("div", { class: "export no-print" },
+    h("a", { class: "btn small", href: `${base}/file/recommendation.md` }, "Report (.md)"),
+    result.files.includes("redline.diff") ? h("a", { class: "btn small", href: `${base}/file/redline.diff` }, "Redline (.diff)") : null,
+    h("a", { class: "btn small", href: `${base}/file/sources.json` }, "Sources (.json)"),
+    h("a", { class: "btn small", href: `${base}/file/review_log.json` }, "Review log (.json)"),
+    h("a", { class: "btn small", href: `${base}/archive.zip` }, "Everything (.zip)"),
+    h("button", { type: "button", class: "btn small", onclick: () => window.print() }, "Print or save as PDF"));
+
+  const position = rec.confirmed_position;
+  setWork(
+    h("div", { class: "banner" }, h("b", {}, "Provisional. "), "The analysis and drafting below were written by a model and need a lawyer’s review. The quotations were not: code inserted each one from the stored source text and checked it. ",
+      h("button", { type: "button", class: "btn link no-print", onclick: () => renderMatter() }, "Back to the candidates")),
+    h("div", { class: "card" },
+      h("div", { class: "label" }, `${state.matter.pool.category_label} · acting for ${position.represented_party} (${position.commercial_role})`),
+      h("h2", { style: "margin:4px 0 8px" }, "Your clause as it stands"),
+      h("div", { class: "analysis", style: "border:0;padding:0" }, h("div", { class: "label" }, "Model analysis · provisional"), h("p", { style: "margin-top:4px" }, rec.current_provision.summary)),
+      h("details", { class: "more", style: "margin-top:10px" }, h("summary", {}, "Clause text and confirmed position"),
+        h("div", { class: "evidence", style: "margin-top:8px" }, rec.current_provision.exact_text),
+        h("p", { style: "margin-top:8px;font-size:14px" }, h("b", {}, "Preferred outcome: "), position.preferred_outcome),
+        h("p", { style: "margin-top:4px;font-size:14px" }, h("b", {}, "Acceptable fallback: "), position.acceptable_fallback),
+        h("p", { style: "margin-top:4px;font-size:14px" }, h("b", {}, "Governing law: "), position.governing_law, h("b", {}, " · Precedent policy: "), words(position.precedent_policy)))),
+    h("div", { class: "card" },
+      h("h2", {}, rec.abstention_reason ? "No sufficiently comparable precedent" : (rec.precedents.length === 1 ? "One precedent" : `${rec.precedents.length} precedents`)),
+      rec.abstention_reason
+        ? notice("warn", rec.abstention_reason)
+        : h("p", { class: "sub" }, `Chosen by the model from the ${plural(matter.pool.candidates.length, "candidate")} retrieved. Frequency in this corpus is not evidence of market practice.`),
+      rec.precedents.map((precedent, index) => precedentCard(precedent, index, resolution[precedent.span_id]))),
+    h("div", { class: "card" }, h("h2", {}, "Drafting alternatives"),
+      h("p", { class: "sub" }, "Three positions against your instructions. Figures in square brackets are for you to set."), h("div", { class: "alts" }, alternatives)),
+    revision,
+    h("div", { class: "card" }, h("h2", {}, "For your review"),
+      rec.human_review_flags.length ? h("ul", { class: "plain flags" }, rec.human_review_flags.map((flag) => h("li", {}, flag))) : h("p", { class: "sub" }, "The model raised no review flags."),
+      (result.analysis.assumptions || []).length ? h("div", { style: "margin-top:12px" }, h("div", { class: "label" }, "Assumptions made"), h("ul", { class: "plain" }, result.analysis.assumptions.map((item) => h("li", {}, item)))) : null,
+      h("p", { class: "hint", style: "margin-top:12px" }, rec.limitations),
+      h("div", { style: "margin-top:12px" }, verification), exportRow),
+  );
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+init();
+</script>
+</body>
+</html>
