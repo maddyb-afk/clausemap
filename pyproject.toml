@@ -1,6 +1,6 @@
 [project]
 name = "clausemap"
-version = "0.2.0"
+version = "2.0.0"
 description = "Source-verifiable precedent retrieval for public commercial contracts"
 readme = "README.md"
 requires-python = ">=3.9"
