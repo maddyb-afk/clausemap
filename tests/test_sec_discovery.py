@@ -330,6 +330,34 @@ class SecDiscoveryTests(unittest.TestCase):
         hits = list(discover_sec_contracts.search_hits("second", "2020-01-01", "2020-12-31", client, 3))
         self.assertEqual(hits, [{"_id": "a:b"}])
 
+    def test_repeated_failures_pause_the_search_and_a_success_resets_it(self):
+        import socket
+        import urllib.error
+
+        def http(code):
+            return urllib.error.HTTPError("https://www.sec.gov/x", code, "error", None, None)
+
+        pauses = []
+        backoff = discover_sec_contracts.Backoff(threshold=3, first_pause=60, longest_pause=200, sleeper=pauses.append)
+        self.assertIsNone(backoff.failure(http(504)))
+        self.assertIsNone(backoff.failure(socket.timeout("timed out")))
+        self.assertEqual(backoff.failure(http(502)), 60)        # third failure in a row: pause
+        for _ in range(2):
+            backoff.failure(http(504))
+        self.assertEqual(backoff.failure(http(403)), 120)       # still failing: a longer pause
+        for _ in range(3):
+            backoff.failure(http(429))
+        self.assertEqual(pauses, [60, 120, 200])                # never longer than the cap
+        backoff.failure(http(504))
+        backoff.success()
+        self.assertIsNone(backoff.failure(http(504)))           # the count starts again
+        backoff.failure(http(504))
+        self.assertEqual(backoff.failure(http(504)), 60)        # and so does the length of the pause
+        # A missing page or an oversized exhibit says nothing about the server's health.
+        fresh = discover_sec_contracts.Backoff(threshold=1, sleeper=pauses.append)
+        self.assertIsNone(fresh.failure(http(404)))
+        self.assertIsNone(fresh.failure(ValueError("response exceeds the 10,000,000-byte safety limit")))
+
     def test_a_target_law_is_matched_as_a_whole_word(self):
         india = {"id": "india", "search_phrases": ['"laws of India"'], "accept": ["india"]}
         governed = "This Agreement shall be governed by and construed in accordance with the laws of the State of {}."

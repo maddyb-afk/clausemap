@@ -8,6 +8,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import warnings
 from collections import Counter
@@ -375,6 +377,48 @@ def read_candidates(path: Path) -> List[Dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+class Backoff:
+    """Wait when the SEC stops answering, instead of working through requests that fail.
+
+    Its servers have slow stretches, and it refuses clients it considers too fast.
+    After a few failures in a row this pauses, for longer each time, and starts
+    again from a short pause once a request succeeds.
+    """
+
+    def __init__(self, threshold: int = 3, first_pause: float = 60.0, longest_pause: float = 600.0,
+                 sleeper=time.sleep):
+        self.threshold = threshold
+        self.first_pause = first_pause
+        self.longest_pause = longest_pause
+        self.sleeper = sleeper
+        self.failures = 0
+        self.pause = first_pause
+
+    @staticmethod
+    def is_trouble(exc: Exception) -> bool:
+        """True for a failure that says the server is struggling or refusing us."""
+        if isinstance(exc, urllib.error.HTTPError):
+            return exc.code in (403, 429) or exc.code >= 500
+        return isinstance(exc, OSError)   # timeouts, dropped connections, network errors
+
+    def success(self) -> None:
+        self.failures = 0
+        self.pause = self.first_pause
+
+    def failure(self, exc: Exception) -> Optional[float]:
+        """Record a failed request; returns the seconds paused, if it paused."""
+        if not self.is_trouble(exc):
+            return None
+        self.failures += 1
+        if self.failures < self.threshold:
+            return None
+        paused = self.pause
+        self.sleeper(paused)
+        self.failures = 0
+        self.pause = min(self.pause * 2, self.longest_pause)
+        return paused
+
+
 def law_targets(config: Dict, wanted_ids) -> List[Dict]:
     """The governing-law targets named on the command line, from the configuration."""
     known = {item["id"]: item for item in config.get("governing_law_targets", [])}
@@ -443,6 +487,7 @@ def discover(args: argparse.Namespace) -> int:
     seen_hashes = {row["discovery_content_sha256"] for row in candidates if row.get("discovery_content_sha256")}
     write_candidates(args.output, candidates)
     client = SecClient(args.user_agent, args.delay, args.timeout, args.cache_dir, args.refresh_cache)
+    backoff = Backoff()
 
     laws = law_targets(config, args.governing_law or [])
     for category, law, queries, target in search_passes(categories, laws, args):
@@ -471,6 +516,7 @@ def discover(args: argparse.Namespace) -> int:
                 visited_filings.add(metadata["sec_accession"])
                 try:
                     index_body, filing_url = client.get(metadata["sec_filing_url"])
+                    backoff.success()
                     exhibits = parse_filing_index(index_body, filing_url, allowed_prefixes)
                     hit_document = extract_hit_document(hit)
                     if hit_document:
@@ -529,6 +575,9 @@ def discover(args: argparse.Namespace) -> int:
                         break  # one agreement per filing and company for a more diverse corpus
                 except Exception as exc:
                     print(f"skip {metadata['sec_accession']}: {type(exc).__name__}: {exc}", file=sys.stderr)
+                    paused = backoff.failure(exc)
+                    if paused:
+                        print(f"the SEC is not answering; waited {paused:.0f} seconds", file=sys.stderr, flush=True)
                 if accepted >= target:
                     break
         print(f"{label}: discovered {accepted} high-confidence candidates", flush=True)

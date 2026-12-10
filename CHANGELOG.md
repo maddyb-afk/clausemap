@@ -41,7 +41,12 @@ because an SEC download needs the maintainer's own contact email.
   which is kept as it is; a guard refuses any push that would publish them.
 - **Slow SEC responses are retried.** A search page that timed out ended the search
   for that agreement type. Timeouts are now retried with a pause, and a search page
-  that still fails ends only that one query.
+  that still fails ends only that one query. When the SEC stops answering, each
+  search process waits a minute, then longer, instead of failing request after
+  request.
+- **More searches side by side.** The run uses six search processes instead of
+  three, each taking the next agreement type nobody has started, and still stays
+  under the SEC's limit of ten requests a second in total.
 
 ## v3 — 2026-12-10 — A larger, cleaner, labelled corpus
 

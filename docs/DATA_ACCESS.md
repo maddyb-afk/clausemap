@@ -14,10 +14,20 @@ total of 10 requests per second. ClauseMap's existing scripts use a single-proce
 default delay of 0.25 seconds between SEC requests (a maximum configured pace of four
 requests per second, excluding network time).
 
-`scripts/run_sec_expansion.sh` runs discovery in three processes. Each waits at
-least 0.4 seconds between its own requests, a combined ceiling of 7.5 requests per
-second, and skips search hits that are not exhibits of the wanted type before
-requesting their filing index.
+`scripts/run_sec_expansion.sh` runs discovery in several processes (`WORKERS`, six
+by default). Each waits `WORKERS / 9` seconds between its own requests, a combined
+ceiling of 9 requests per second however many processes run, and the script refuses
+a setting that could exceed 10. Each process skips search hits that are not exhibits
+of the wanted type before requesting their filing index. A request that times out
+is retried after a pause, and after three failures in a row (gateway errors,
+timeouts, or a refusal for going too fast) a process waits a minute, then longer,
+before trying again.
+
+In practice the run is far below the ceiling. Measured during the second
+2026-12-10 run, three processes made between one and three requests a second,
+because each waits for the SEC's answer before sending the next; around the opening
+of the US market the SEC answered so slowly that this fell below one request every
+five seconds.
 
 The 2026-12-10 run made its requests in about 70 minutes, recorded 23 skipped filings
 (gateway errors, one timeout and three exhibits over the 10 MB safety limit) and no

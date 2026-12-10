@@ -7,8 +7,9 @@
 #
 # The SEC asks automated clients to identify themselves with a name and contact email
 # and to stay at or below 10 requests per second in total. This script never stores
-# the identity; it reads it from the environment. Three discovery processes each wait
-# at least DELAY seconds between requests, a ceiling of 7.5 requests per second.
+# the identity; it reads it from the environment. WORKERS discovery processes each
+# wait DELAY seconds between their own requests; DELAY defaults to WORKERS / 9, a
+# combined ceiling of 9 requests per second however many processes run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,7 +39,12 @@ PYTHON=${PYTHON:-.venv/bin/python}
 TARGET=${TARGET:-400}        # agreements wanted per category (a category may set a lower one)
 PAGES=${PAGES:-30}           # search-result pages (100 hits each) read per query
 START=${START:-2010-01-01}   # earliest filing date searched
-DELAY=${DELAY:-0.4}          # seconds between requests in each discovery process
+WORKERS=${WORKERS:-6}        # search processes run side by side
+DELAY=${DELAY:-$(awk -v w="$WORKERS" 'BEGIN { printf "%.2f", w / 9 }')}   # seconds between one process's requests
+if ! awk -v w="$WORKERS" -v d="$DELAY" 'BEGIN { exit !(w >= 1 && w == int(w) && d + 0 >= w / 10) }'; then
+  echo "WORKERS must be a whole number, and DELAY at least WORKERS / 10 seconds, to stay within the SEC's limit." >&2
+  exit 2
+fi
 # Governing laws looked for specifically, and how many agreements per category and law.
 # Set LAWS="" to skip this part.
 LAWS=${LAWS-india england singapore hong_kong australia}
@@ -72,10 +78,27 @@ echo "== 1/6 Preparing per-category shards"
 "$PYTHON" scripts/shard_sec_candidates.py split
 before=$(count_candidates)
 
+# The agreement types to search, in the order the configuration lists them.
+CATEGORIES=()
+while IFS= read -r category; do
+  CATEGORIES+=("$category")
+done < <("$PYTHON" -c 'import json
+for item in json.load(open("corpus/categories.json"))["categories"]:
+    if item["source"] == "sec_edgar":
+        print(item["id"])')
+
+# Each process takes the next type nobody has taken yet. Making a folder either
+# succeeds or fails as one step, so two processes can never take the same type and
+# write to the same shard.
+CLAIMS=corpus/cache/discovery-claims
+rm -rf "$CLAIMS"
+mkdir -p "$CLAIMS"
+
 run_worker() {
-  local number=$1; shift
+  local number=$1
   local category
-  for category in "$@"; do
+  for category in "${CATEGORIES[@]}"; do
+    mkdir "$CLAIMS/$category" 2>/dev/null || continue
     "$PYTHON" scripts/discover_sec_contracts.py --category "$category" \
       --output "$SHARDS/$category.csv" --resume --target "$TARGET" \
       --pages-per-query "$PAGES" --start-date "$START" --delay "$DELAY" \
@@ -93,13 +116,12 @@ run_worker() {
   done
 }
 
-echo "== 2/6 Searching SEC EDGAR in three processes (this is the long step; $before candidates so far)"
-run_worker 1 ip_technology_licenses services_outsourcing marketing_agency_promotion \
-             confidentiality_nondisclosure equipment_purchase_lease &
-run_worker 2 sales_distribution_commercialization saas_cloud_data \
-             logistics_operations_maintenance brand_content_franchise &
-run_worker 3 supply_procurement_manufacturing corporate_transactions_alliances \
-             research_development_collaboration energy_construction_offtake &
+echo "== 2/6 Searching SEC EDGAR in $WORKERS processes (this is the long step; $before candidates so far)"
+number=1
+while [[ $number -le $WORKERS ]]; do
+  run_worker "$number" &
+  number=$((number + 1))
+done
 while [[ -n "$(jobs -rp)" ]]; do
   sleep 60
   echo "   $(date +%H:%M)  $(count_candidates) candidates found"
