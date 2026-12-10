@@ -92,8 +92,14 @@ of the publishers' stated terms, not a legal conclusion about any document.
 | Source | Publisher's stated terms | In the repository? |
 |---|---|---|
 | SEC EDGAR exhibits | The SEC's webmaster FAQ says public filing content is free to access and reuse. The SEC does not own the agreements; their authors do. Filed agreements have been republished for years by commercial databases and by open research datasets, one of which states that it makes no representation about the status of the underlying contracts. | Yes, with source URL and filing identifiers for every document |
-| Published online terms (31) | Each is a company's own web page under that company's copyright. No reuse licence was checked page by page. | Yes at present; the least clear of the three to republish |
+| Published online terms (31) | Each is a company's own web page under that company's copyright. No reuse licence was checked page by page. | No. Listed by link; text kept on the local computer only |
 | SEBI standard agreements (9) | SEBI's website policy allows its material to be reproduced free of charge after asking permission by email, accurately and with the source acknowledged. | No. Kept on the local computer only, until permission is asked for and given |
 
-Whether a public copy of this repository should carry the full agreement texts is
-the maintainer's decision. Nothing has been published: the repository has no remote.
+The maintainer decided this on 2026-12-10. It is enforced by `.gitignore`, which
+admits only files named as SEC exhibits into `corpus/documents/`, and recorded for
+each document in the `rights_redistribution_status` column of `corpus/manifest.csv`.
+
+Two things to know before any public release. Nothing has been published: the
+repository has no remote. And the online terms were part of the repository up to
+`v3`, so they remain in the history behind the `v1`, `v2` and `v3` tags; publishing
+that history would publish them. Removing them means rewriting those versions.

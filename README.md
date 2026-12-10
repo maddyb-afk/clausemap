@@ -201,6 +201,11 @@ Details: [limitations](docs/LIMITATIONS.md) · [methodology](docs/methodology.md
 MIT for code and original documentation. Third-party agreement text in
 `corpus/documents/` remains the property of its authors and is included for
 research and reference; source URLs and filing identifiers are recorded in
-`corpus/manifest.csv`. Each source has its own reuse terms, set out in the
-[data-access policy](docs/DATA_ACCESS.md#reuse-terms-by-source); the SEBI texts are
-kept on the local computer only and are not part of the repository.
+`corpus/manifest.csv`.
+
+Only the agreements filed with the SEC are part of the repository, each with a link
+to its filing. The published online terms and the SEBI agreements are listed by
+link and kept on the local computer only; `corpus/README.md` says how to fetch them.
+The reasons are in the
+[data-access policy](docs/DATA_ACCESS.md#reuse-terms-by-source). A party to an
+agreement here who wants its text removed need only ask.

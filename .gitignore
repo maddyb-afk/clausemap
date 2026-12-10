@@ -15,10 +15,14 @@ corpus/canonical/
 corpus/clause_spans.jsonl
 corpus/clausemap.sqlite
 
-# Text from sources that ask for permission before their material is reproduced
-# (SEBI's website policy). The index uses these files locally; re-fetch them with
-# scripts/collect.py --source-kind regulator_web. See docs/DATA_ACCESS.md.
-corpus/documents/securities-and-exchange-board-of-india--*.md
+# Only agreements filed with the SEC are kept in the repository. Texts from other
+# sources stay on this computer: published online terms are each company's own
+# copyrighted page, and SEBI asks for permission before its material is reproduced.
+# The index uses the local files; a fresh copy re-fetches them with
+# scripts/collect.py --source-kind canonical_web (or regulator_web).
+# See "Reuse terms by source" in docs/DATA_ACCESS.md.
+corpus/documents/*.md
+!corpus/documents/*--[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]--ex-*.md
 
 # Confidential/local ClauseMap run outputs; the curated demo is stored separately.
 runs/

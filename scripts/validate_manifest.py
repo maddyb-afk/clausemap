@@ -19,10 +19,12 @@ REQUIRED = {
 }
 STATUSES = {"success", "failed", "robots_denied"}
 SOURCE_KINDS = {"canonical_web", "regulator_web", "sec_edgar"}
-# Sources whose text is kept on this computer only, because the publisher asks for
-# permission before its material is reproduced. A fresh copy of the repository does
-# not have these files until `scripts/collect.py --source-kind KIND` fetches them.
-LOCAL_ONLY_SOURCE_KINDS = {"regulator_web"}
+# Sources whose text is kept on this computer only: a company's published terms are
+# its own copyrighted page, and a regulator may ask for permission before its
+# material is reproduced. A fresh copy of the repository does not have these files
+# until `scripts/collect.py --source-kind KIND` fetches them. Only SEC exhibits are
+# kept in the repository itself.
+LOCAL_ONLY_SOURCE_KINDS = {"canonical_web", "regulator_web"}
 def known_categories(root: Path) -> set:
     """Source categories are defined once, in corpus/categories.json."""
     data = json.loads((root / "corpus/categories.json").read_text(encoding="utf-8"))
@@ -150,8 +152,8 @@ def main(argv=None) -> int:
         require_all_registry_sources=args.require_all_registry_sources, not_present=not_present,
     )
     if not_present:
-        print(f"Note: {len(not_present)} local-only source texts are not on this computer. "
-              "Fetch them with: scripts/collect.py --source-kind regulator_web")
+        print(f"Note: {len(not_present)} local-only source texts are not on this computer. Fetch them with "
+              "scripts/collect.py --source-kind canonical_web and --source-kind regulator_web.")
     if errors:
         print("Manifest validation failed:")
         for error in errors:

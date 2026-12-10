@@ -48,7 +48,7 @@ class ManifestTests(unittest.TestCase):
             }])
             self.assertEqual(validate(manifest, root), [])
 
-    def test_an_unfetched_local_only_text_is_noted_but_a_missing_public_one_is_an_error(self):
+    def test_an_unfetched_local_only_text_is_noted_but_a_missing_sec_exhibit_is_an_error(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = root / "sources.csv"
@@ -61,12 +61,26 @@ class ManifestTests(unittest.TestCase):
                     "local_path": f"corpus/documents/{kind}.md", "collection_status": "success",
                     "final_url": f"https://example.com/{kind}.pdf", "content_sha256": "a" * 64, "failure_reason": "",
                 }
-            self.write_csv(manifest, [row("regulator_web", "capital_markets_standard_forms")])
+            self.write_csv(manifest, [
+                row("regulator_web", "capital_markets_standard_forms"),
+                row("canonical_web", "technology_service_agreements"),
+            ])
             not_present = []
             self.assertEqual(validate(manifest, root, not_present=not_present), [])
-            self.assertEqual(not_present, ["corpus/documents/regulator_web.md"])
-            self.write_csv(manifest, [row("canonical_web", "technology_service_agreements")])
-            self.assertTrue(any("missing local file" in item for item in validate(manifest, root)))
+            self.assertEqual(not_present, ["corpus/documents/regulator_web.md", "corpus/documents/canonical_web.md"])
+            # SEC exhibits are kept in the repository, so one that is missing is a fault.
+            exhibit = row("sec_edgar", "services_outsourcing")
+            exhibit.update({
+                "source_url": "https://www.sec.gov/Archives/edgar/data/42/000004225000001/msa.htm",
+                "sec_cik": "42", "sec_accession": "0000042-25-000001", "sec_filing_form": "8-K",
+                "sec_filing_date": "2025-03-01", "sec_exhibit": "EX-10.1",
+                "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/42/000004225000001/0000042-25-000001-index.html",
+            })
+            self.write_csv(manifest, [exhibit])
+            self.assertEqual(
+                [item for item in validate(manifest, root) if "missing local file" in item],
+                ["row 2: missing local file corpus/documents/sec_edgar.md"],
+            )
 
     def test_every_category_in_categories_json_is_accepted_and_others_are_not(self):
         with tempfile.TemporaryDirectory() as directory:

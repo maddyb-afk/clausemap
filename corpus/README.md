@@ -45,14 +45,31 @@ python scripts/build_registry.py --per-category 200
 python scripts/collect.py --source-kind regulator_web --delay 1
 ```
 
-The texts land in `documents/` but are not kept in Git (see the reuse terms in
-`docs/DATA_ACCESS.md`). A fresh copy of the repository builds its index without them
-until the last command above is run.
+The texts land in `documents/` but are not kept in Git (see below).
 
 ## The agreement text
 
 The cleaned text of each collected agreement is in `documents/`. It remains the
 property of its authors and may differ from the live source; every file records its
 source URL, filing identifiers and the SHA-256 hash of the download it was made from.
+
+Only the SEC exhibits are kept in Git. The SEC states that public filing content is
+free to access and reuse, and each file links to its filing. A party to one of these
+agreements who wants its text removed need only ask.
+
+The 31 published online terms and the 9 SEBI agreements are not in Git: the first
+are each a company's own copyrighted page, and SEBI asks for permission before its
+material is reproduced. They are listed, with their links, in `source_registry.csv`,
+and a fresh copy of the repository builds its index from the SEC exhibits alone
+until they are fetched:
+
+```
+python scripts/collect.py --source-kind canonical_web
+python scripts/collect.py --source-kind regulator_web --delay 1
+```
+
+Published terms change, so a fresh fetch gets today's wording, not the wording this
+corpus was built on. Nine of the 108 passages in the lawyer review sheet, and one of
+the 18 development cases, come from online terms and may not resolve in a fresh copy.
 The index (`clausemap.sqlite`), `canonical/` and `clause_spans.jsonl` are rebuilt
 from it by `clausemap build` and are not kept in Git.

@@ -23,10 +23,12 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   mis-decoded letterheads are removed, wrapped lines are rejoined into paragraphs,
   and a regulator's covering circular is dropped so the document starts at the
   agreement. A scanned PDF with no text layer is refused; there is no OCR.
-- 958 collected documents ship in `corpus/documents/`; the 9 SEBI texts are kept
-  locally only (SEBI's website policy asks for permission before reproduction) and
-  are re-fetched with `scripts/collect.py --source-kind regulator_web`. Every
-  document has its source URL, filing
+- The 927 SEC exhibits ship in `corpus/documents/`. The 31 online terms (each a
+  company's own copyrighted page) and the 9 SEBI texts (SEBI's website policy asks
+  for permission before reproduction) are kept locally only and are re-fetched with
+  `scripts/collect.py --source-kind canonical_web` and `--source-kind regulator_web`.
+  The earlier versions (tags `v1` to `v3`) still contain the online terms in their
+  history. Every document has its source URL, filing
   metadata and SHA-256 hashes recorded in the manifest. Manifest validation passes:
   every document's recorded hash matches its verified raw download where one is cached.
 - The SEC search found 1,523 candidate exhibits across 13 agreement types

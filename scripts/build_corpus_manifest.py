@@ -469,11 +469,14 @@ def assign_provenance_clusters(records, duplicate_of):
         )
 
 
+# The publisher's stated reuse terms, and where the full text is kept as a result.
+# The reasoning and the dates the terms were checked are in docs/DATA_ACCESS.md.
 RIGHTS_STATUS = {
-    "sec_edgar": "sec_edgar_public_filing_reuse_policy_recorded;source_specific_release_review_required",
+    "sec_edgar": "sec_public_filing_free_to_reuse_per_sec_policy;full_text_in_repository_with_source_link",
     "regulator_web": "regulator_website_reuse_needs_permission_and_acknowledgement;full_text_local_only",
+    "canonical_web": "publisher_copyright_web_page;full_text_local_only",
 }
-DEFAULT_RIGHTS_STATUS = "public_source_metadata;full_text_local_only_pending_source_specific_review"
+DEFAULT_RIGHTS_STATUS = "reuse_terms_not_recorded;full_text_local_only"
 
 
 def category_settings(root: Path):

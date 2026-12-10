@@ -33,7 +33,11 @@ because an SEC download needs the maintainer's own contact email.
   confidentiality agreements from tender-offer filings.
 - **Governing law named by adjective.** "Governed by English law" is now read, which
   gave six existing agreements a governing law.
-- **Reuse terms per source** are recorded in `docs/DATA_ACCESS.md`.
+- **Only SEC agreement texts are in the repository.** Each source's reuse terms are
+  recorded in `docs/DATA_ACCESS.md`. The SEC says filed content is free to reuse, so
+  those 927 texts stay, each linked to its filing. The 31 online terms (each company's
+  own copyrighted page) and the SEBI texts are now listed by link and kept on the
+  local computer only. The online terms are still in the history of `v1` to `v3`.
 
 ## v3 — 2026-12-10 — A larger, cleaner, labelled corpus
 
