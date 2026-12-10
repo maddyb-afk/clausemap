@@ -92,9 +92,19 @@ def _has_block_parent(tag: Tag, root: Tag) -> bool:
     return False
 
 
+BLOCK_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre", "table"]
+# Many filings (for example those produced with Workiva) set every paragraph in
+# a bare <div> or <center> rather than a <p>. Such a container is treated as a
+# paragraph only when it holds no block of its own, so that text is never
+# emitted twice.
+CONTAINER_TAGS = ["div", "center"]
+
+
 def _markdown_blocks(root: Tag) -> Iterable[str]:
-    for tag in root.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre", "table"]):
+    for tag in root.find_all(BLOCK_TAGS + CONTAINER_TAGS):
         if _has_block_parent(tag, root):
+            continue
+        if tag.name in CONTAINER_TAGS and tag.find(BLOCK_TAGS + CONTAINER_TAGS) is not None:
             continue
         text = normalize_text(tag.get_text(" ", strip=True))
         if not text:

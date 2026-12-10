@@ -25,6 +25,24 @@ class CleanHtmlTests(unittest.TestCase):
         self.assertNotIn("Home Products", result.markdown)
         self.assertEqual(result.canonical_url, "https://example.com/terms")
 
+    def test_paragraphs_set_in_bare_div_blocks_are_kept_once(self):
+        # Many SEC exhibits (for example those produced with Workiva) contain no <p> at all.
+        clause = "The Supplier shall deliver the Products to the Buyer in accordance with the forecast. "
+        paragraphs = "".join(f"<div><font>{index}. {clause * 3}</font></div>" for index in range(1, 30))
+        html = (
+            "<html><body><div><div style='text-align:center'><font>SUPPLY AGREEMENT</font></div></div>"
+            f"{paragraphs}<div><p>A paragraph inside a block is not repeated.</p></div>"
+            "<table><tr><td><div>Cell text stays in its table row</div></td><td>Price</td></tr></table>"
+            "</body></html>"
+        ).encode()
+        result = clean_html(html, "https://example.com/exhibit.htm")
+        self.assertIn("SUPPLY AGREEMENT", result.markdown)
+        self.assertIn("29. The Supplier shall deliver", result.markdown)
+        self.assertEqual(result.markdown.count("A paragraph inside a block is not repeated."), 1)
+        self.assertEqual(result.markdown.count("Cell text stays in its table row"), 1)
+        self.assertIn("Cell text stays in its table row | Price", result.markdown)
+        self.assertEqual(result.markdown.count("17. The Supplier shall deliver"), 1)
+
     def test_short_extraction_fails_loudly(self):
         with self.assertRaisesRegex(ValueError, "implausibly short"):
             clean_html(b"<html><body><main><p>Too short.</p></main></body></html>", "https://example.com")
