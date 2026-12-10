@@ -15,6 +15,15 @@ from clausemap.canonical import (  # noqa: E402
 )
 
 
+class LongSectionTests(unittest.TestCase):
+    def test_every_piece_of_a_long_section_carries_the_section_heading(self):
+        body = " ".join(f"Sentence number {n} of the limitation clause continues here." for n in range(200))
+        text = canonicalize("10. LIMITATION OF LIABILITY\n\n" + body + "\n\n11. GOVERNING LAW\n\nNew York law applies.")
+        pieces = [span for span in chunk_canonical_text(text) if "Sentence number" in span.text]
+        self.assertGreater(len(pieces), 1)
+        self.assertEqual({span.section_ref for span in pieces}, {"10. LIMITATION OF LIABILITY"})
+
+
 class CanonicalTextTests(unittest.TestCase):
     def test_normalization_is_reproducible_and_removes_collection_wrapper(self):
         source = "---\nsource_url: https://example.com\n---\n\n# Terms\r\n\r\nConfi-\ndential\u00a0information.\n"

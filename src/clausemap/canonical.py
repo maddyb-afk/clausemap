@@ -98,6 +98,9 @@ def chunk_canonical_text(text: str, max_chars: int = MAX_SPAN_CHARS) -> List[Can
     spans: List[CanonicalSpan] = []
     for start, end in ranges:
         if end - start > max_chars:
+            # Every piece of a long section sits under that section's heading, not
+            # under whatever sentence fragment the piece happens to begin with.
+            heading = _section_reference(text, start)
             cursor = start
             while cursor < end:
                 cut = min(cursor + max_chars, end)
@@ -108,7 +111,7 @@ def chunk_canonical_text(text: str, max_chars: int = MAX_SPAN_CHARS) -> List[Can
                 piece = text[cursor:cut].strip()
                 if piece:
                     piece_start = text.find(piece, cursor, cut + 1)
-                    spans.append(CanonicalSpan(piece_start, piece_start + len(piece), piece, _section_reference(text, piece_start)))
+                    spans.append(CanonicalSpan(piece_start, piece_start + len(piece), piece, heading))
                 cursor = cut
             continue
         piece = text[start:end]
