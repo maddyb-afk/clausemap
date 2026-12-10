@@ -1,5 +1,6 @@
 import csv
 import json
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -69,6 +70,11 @@ class ClauseMapIndexTests(unittest.TestCase):
             self.assertFalse(verify_quote(database, stored["span_id"], "")["verified"])
             self.assertFalse(verify_quote(database, stored["span_id"], "   ")["verified"])
             self.assertEqual(verify_quote(database, "span-missing", "x")["reason"], "unknown_span_id")
+            # Looking up a document's spans in order must not scan the whole table.
+            connection = sqlite3.connect(database)
+            indexes = {row[1] for row in connection.execute("PRAGMA index_list('spans')")}
+            connection.close()
+            self.assertIn("spans_by_document", indexes)
 
     def test_queries_before_build_fail_clearly_without_creating_a_database(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -90,6 +90,7 @@ def build_index(root: Path, manifest_path: Path, taxonomy_path: Path, cues_path:
             review_status TEXT NOT NULL, text TEXT NOT NULL,
             FOREIGN KEY(document_id) REFERENCES documents(document_id)
         );
+        CREATE INDEX spans_by_document ON spans(document_id, start_offset);
         CREATE VIRTUAL TABLE spans_fts USING fts5(span_id UNINDEXED, text, tokenize='unicode61');
     """)
     coverage = Counter()
