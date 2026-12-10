@@ -99,7 +99,24 @@ The maintainer decided this on 2026-12-10. It is enforced by `.gitignore`, which
 admits only files named as SEC exhibits into `corpus/documents/`, and recorded for
 each document in the `rights_redistribution_status` column of `corpus/manifest.csv`.
 
-Two things to know before any public release. Nothing has been published: the
-repository has no remote. And the online terms were part of the repository up to
-`v3`, so they remain in the history behind the `v1`, `v2` and `v3` tags; publishing
-that history would publish them. Removing them means rewriting those versions.
+### The earlier versions must not be published as they are
+
+The online terms were part of the repository up to `v3`, so they remain in the
+history behind the `v1`, `v2` and `v3` tags. The maintainer decided on 2026-12-10 to
+leave that history as it is on this computer and never to publish those texts.
+Nothing has been published: the repository has no remote.
+
+Publishing the history as it stands would publish them, so a guard stops it. Git
+runs `scripts/hooks/pre-push` before every push and refuses if any commit being sent
+adds or changes a text in `corpus/documents/` that is not named as an SEC exhibit.
+It is installed in this copy; a new copy of the repository needs it installed again:
+
+```
+cp scripts/hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+```
+
+To publish, make a separate copy of the repository, remove those 31 files from
+every version in that copy, and push the copy. This was rehearsed on 2026-12-10 on
+a scratch copy: all three versions and both branches came out identical apart from
+the 31 texts, with authors, dates and messages unchanged. The original is never
+rewritten.

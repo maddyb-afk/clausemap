@@ -28,7 +28,10 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   for permission before reproduction) are kept locally only and are re-fetched with
   `scripts/collect.py --source-kind canonical_web` and `--source-kind regulator_web`.
   The earlier versions (tags `v1` to `v3`) still contain the online terms in their
-  history. Every document has its source URL, filing
+  history, by the maintainer's choice; a pre-push hook (`scripts/hooks/pre-push`)
+  refuses to send any history that holds a non-SEC text, tested by a push to a
+  scratch folder, which was stopped with nothing sent. Every document has its source
+  URL, filing
   metadata and SHA-256 hashes recorded in the manifest. Manifest validation passes:
   every document's recorded hash matches its verified raw download where one is cached.
 - The SEC search found 1,523 candidate exhibits across 13 agreement types

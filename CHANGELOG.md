@@ -37,7 +37,11 @@ because an SEC download needs the maintainer's own contact email.
   recorded in `docs/DATA_ACCESS.md`. The SEC says filed content is free to reuse, so
   those 927 texts stay, each linked to its filing. The 31 online terms (each company's
   own copyrighted page) and the SEBI texts are now listed by link and kept on the
-  local computer only. The online terms are still in the history of `v1` to `v3`.
+  local computer only. The online terms are still in the history of `v1` to `v3`,
+  which is kept as it is; a guard refuses any push that would publish them.
+- **Slow SEC responses are retried.** A search page that timed out ended the search
+  for that agreement type. Timeouts are now retried with a pause, and a search page
+  that still fails ends only that one query.
 
 ## v3 — 2026-12-10 — A larger, cleaner, labelled corpus
 
