@@ -19,11 +19,10 @@ REQUIRED = {
 }
 STATUSES = {"success", "failed", "robots_denied"}
 SOURCE_KINDS = {"canonical_web", "sec_edgar"}
-CATEGORIES = {
-    "technology_service_agreements", "ip_technology_licenses",
-    "sales_distribution_commercialization", "supply_procurement_manufacturing",
-    "corporate_transactions_alliances",
-}
+def known_categories(root: Path) -> set:
+    """Source categories are defined once, in corpus/categories.json."""
+    data = json.loads((root / "corpus/categories.json").read_text(encoding="utf-8"))
+    return {category["id"] for category in data["categories"]}
 
 
 def _frontmatter_company(text: str):
@@ -63,6 +62,7 @@ def validate(
             return [f"missing columns: {', '.join(sorted(missing))}"]
         rows = list(reader)
 
+    categories = known_categories(Path(__file__).resolve().parents[1])
     seen = set()
     for number, row in enumerate(rows, start=2):
         key = (row["company"].strip().casefold(), row["source_url"].strip())
@@ -73,7 +73,7 @@ def validate(
             errors.append(f"row {number}: invalid collection_status {row['collection_status']!r}")
         if row["source_kind"] not in SOURCE_KINDS:
             errors.append(f"row {number}: invalid source_kind {row['source_kind']!r}")
-        if row["contract_category"] not in CATEGORIES:
+        if row["contract_category"] not in categories:
             errors.append(f"row {number}: invalid contract_category {row['contract_category']!r}")
         if not row["source_url"].startswith("https://"):
             errors.append(f"row {number}: source_url must use HTTPS")

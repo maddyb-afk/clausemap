@@ -48,6 +48,24 @@ class ManifestTests(unittest.TestCase):
             }])
             self.assertEqual(validate(manifest, root), [])
 
+    def test_every_category_in_categories_json_is_accepted_and_others_are_not(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "sources.csv"
+
+            def row(category):
+                return {
+                    "company": category, "document_title": "Agreement", "agreement_type": "agreement",
+                    "contract_category": category, "source_kind": "canonical_web",
+                    "source_url": f"https://example.com/{category}", "retrieved_at": "2026-01-01T00:00:00Z",
+                    "local_path": "", "collection_status": "failed", "final_url": "",
+                    "content_sha256": "", "failure_reason": "not attempted in this test",
+                }
+            self.write_csv(manifest, [row("services_outsourcing"), row("confidentiality_nondisclosure")])
+            self.assertEqual(validate(manifest, root), [])
+            self.write_csv(manifest, [row("made_up_category")])
+            self.assertTrue(any("invalid contract_category" in item for item in validate(manifest, root)))
+
     def test_failure_requires_reason(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
