@@ -91,6 +91,22 @@ class CorpusManifestTests(unittest.TestCase):
         ):
             self.assertEqual(extract_governing_law(sentence), "unknown", sentence)
 
+    def test_governing_law_named_by_its_adjective_is_read(self):
+        cases = {
+            "This Agreement is governed by English law.": "England and Wales",
+            "This Agreement shall be governed by and construed in accordance with Indian law.": "India",
+            "This Deed is governed by, and shall be construed in accordance with, Hong Kong law.": "Hong Kong",
+            "This Agreement shall be governed by Singapore law and the parties submit to its courts.": "Singapore",
+        }
+        for text, expected in cases.items():
+            self.assertEqual(extract_governing_law(text), expected, text)
+        # An express "laws of X" clause still decides when both wordings appear.
+        self.assertEqual(
+            extract_governing_law("Any English law opinion is excluded. This Agreement shall be governed by the laws of India."),
+            "India",
+        )
+        self.assertEqual(extract_governing_law("The Supplier shall comply with English law on data protection."), "unknown")
+
     def test_the_first_title_in_an_exhibit_decides_its_type(self):
         source = {"source_kind": "sec_edgar", "document_title": "Collaboration Agreement"}
         body = (

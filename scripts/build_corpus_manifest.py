@@ -127,6 +127,16 @@ _GOVERNING_SENTENCE = re.compile(
     r"\b(?:internal\s+|substantive\s+|domestic\s+|local\s+)?laws?\s+(?:in force\s+)?(?:of|in)\s+(.{2,100})",
     re.IGNORECASE,
 )
+LAW_ADJECTIVES = {
+    "english": "England and Wales", "indian": "India", "singapore": "Singapore", "singaporean": "Singapore",
+    "hong kong": "Hong Kong", "australian": "Australia", "scots": "Scotland", "scottish": "Scotland",
+    "irish": "Ireland", "german": "Germany", "swiss": "Switzerland", "french": "France", "dutch": "Netherlands",
+    "japanese": "Japan", "israeli": "Israel", "canadian": "Canada", "new york": "New York", "delaware": "Delaware",
+}
+_ADJECTIVAL_LAW = re.compile(
+    r"\b(?:governed|construed|interpreted)\b[^.;]{0,120}?\b(" + "|".join(LAW_ADJECTIVES) + r")\s+law\b",
+    re.IGNORECASE,
+)
 _GOVERNING_HEADING = re.compile(r"\b(?:governing|applicable|choice of)\s+law\b", re.IGNORECASE)
 
 
@@ -221,6 +231,11 @@ def extract_governing_law(text: str) -> str:
         candidates.append((0 if under_heading else 1 if says_governed else 2, match.start(), value))
     if candidates:
         return min(candidates)[2]
+    # "governed by English law": the law named by its adjective, the usual wording
+    # in agreements drafted in England and much of the Commonwealth.
+    adjectival = _ADJECTIVAL_LAW.search(normalized)
+    if adjectival:
+        return LAW_ADJECTIVES[adjectival.group(1).casefold()]
     return "unknown"
 
 

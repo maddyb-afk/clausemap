@@ -35,12 +35,27 @@ case "$CLAUSEMAP_SEC_USER_AGENT" in
 esac
 
 PYTHON=${PYTHON:-.venv/bin/python}
-TARGET=${TARGET:-150}        # agreements wanted per category (a category may set a lower one)
-PAGES=${PAGES:-12}           # search-result pages (100 hits each) read per query
+TARGET=${TARGET:-400}        # agreements wanted per category (a category may set a lower one)
+PAGES=${PAGES:-30}           # search-result pages (100 hits each) read per query
+START=${START:-2010-01-01}   # earliest filing date searched
 DELAY=${DELAY:-0.4}          # seconds between requests in each discovery process
+# Governing laws looked for specifically, and how many agreements per category and law.
+# Set LAWS="" to skip this part.
+LAWS=${LAWS-india england singapore hong_kong australia}
+LAW_TARGET=${LAW_TARGET:-12}
 SHARDS=corpus/cache/discovery
 LOGS=corpus/logs
 mkdir -p "$SHARDS" "$LOGS"
+
+# A long run must not be cut short by the computer going to sleep (macOS). Started in
+# a subshell so it is not one of this script's jobs, which the progress loop waits on.
+if command -v caffeinate >/dev/null 2>&1; then
+  (caffeinate -i -w $$ >/dev/null 2>&1 &)
+fi
+law_flags=()
+for law in $LAWS; do
+  law_flags+=(--governing-law "$law")
+done
 
 count_candidates() {
   "$PYTHON" - "$SHARDS" <<'PY'
@@ -63,9 +78,18 @@ run_worker() {
   for category in "$@"; do
     "$PYTHON" scripts/discover_sec_contracts.py --category "$category" \
       --output "$SHARDS/$category.csv" --resume --target "$TARGET" \
-      --pages-per-query "$PAGES" --delay "$DELAY" \
+      --pages-per-query "$PAGES" --start-date "$START" --delay "$DELAY" \
       >> "$LOGS/discovery-worker-$number.log" 2>&1 \
       || echo "   worker $number: $category stopped early; see $LOGS/discovery-worker-$number.log"
+    # Then the same agreement type under each target governing law. It writes to
+    # the same shard, so it runs after the general search, never beside it.
+    if [[ ${#law_flags[@]} -gt 0 ]]; then
+      "$PYTHON" scripts/discover_sec_contracts.py --category "$category" \
+        --output "$SHARDS/$category.csv" --resume "${law_flags[@]}" --law-target "$LAW_TARGET" \
+        --pages-per-query "$PAGES" --start-date "$START" --delay "$DELAY" \
+        >> "$LOGS/discovery-worker-$number.log" 2>&1 \
+        || echo "   worker $number: $category (governing-law search) stopped early; see $LOGS/discovery-worker-$number.log"
+    fi
   done
 }
 
@@ -94,7 +118,7 @@ echo "== 3/6 Merging, screening and registering candidates"
 "$PYTHON" scripts/audit_sec_candidates.py
 # The audit may re-file an agreement under the type it names itself as, so a
 # category can hold a few more than the per-category search target.
-"$PYTHON" scripts/build_registry.py --per-category "$((TARGET + 50))"
+"$PYTHON" scripts/build_registry.py --per-category "$((TARGET + 150))"
 
 echo "== 4/6 Writing agreement text (served from the verified download cache)"
 "$PYTHON" scripts/collect.py --source-kind sec_edgar --delay 0.12 | tail -n 3

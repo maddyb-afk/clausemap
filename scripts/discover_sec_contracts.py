@@ -10,11 +10,13 @@ import re
 import sys
 import urllib.parse
 import warnings
+from collections import Counter
 from datetime import date
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+from build_corpus_manifest import extract_governing_law
 from http_cache import RateLimitedClient, VerifiedDownloadCache
 
 
@@ -317,11 +319,12 @@ def infer_title(description: str, text: str, exhibit_type: str, category: Option
     return f"Material Contract ({exhibit_type})"
 
 
-def search_hits(query: str, start_date: str, end_date: str, client: SecClient, pages: int) -> Iterable[Dict]:
+def search_hits(query: str, start_date: str, end_date: str, client: SecClient, pages: int,
+                forms: str = SEARCH_FORMS) -> Iterable[Dict]:
     for page in range(pages):
         params = urllib.parse.urlencode({
             "q": query,
-            "forms": SEARCH_FORMS,
+            "forms": forms,
             "from": page * 100,
             "size": 100,
             "startdt": start_date,
@@ -365,6 +368,55 @@ def read_candidates(path: Path) -> List[Dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def law_targets(config: Dict, wanted_ids) -> List[Dict]:
+    """The governing-law targets named on the command line, from the configuration."""
+    known = {item["id"]: item for item in config.get("governing_law_targets", [])}
+    unknown = [law_id for law_id in wanted_ids if law_id not in known]
+    if unknown:
+        raise ValueError(f"unknown governing-law target(s): {', '.join(unknown)}; known: {', '.join(sorted(known))}")
+    return [known[law_id] for law_id in wanted_ids]
+
+
+def law_queries(category: Dict, law: Dict, queries_per_category: int) -> List[str]:
+    """Each agreement-type query paired with each way the law is usually named."""
+    return [
+        f"{query} {phrase}"
+        for query in category["queries"][:queries_per_category]
+        for phrase in law["search_phrases"]
+    ]
+
+
+def found_by_law_search(row: Dict[str, str], law: Dict) -> bool:
+    return any(row.get("discovery_query", "").endswith(phrase) for phrase in law["search_phrases"])
+
+
+def governing_law_matches(text: str, law: Dict) -> bool:
+    """True when the agreement's own governing-law clause names the target law.
+
+    The search phrase alone is not enough: "a company incorporated under the laws
+    of India" appears in agreements governed by New York law.
+    """
+    found = extract_governing_law(text)
+    # Whole words only: "India" must not accept "Indiana".
+    return any(re.search(rf"\b{re.escape(name)}\b", found, re.IGNORECASE) for name in law["accept"])
+
+
+def search_passes(categories: List[Dict], laws: List[Dict], args: argparse.Namespace):
+    """`(category, law, queries, target)` for every search to run.
+
+    Without a governing-law target, one pass per category over its own queries.
+    With targets, one pass per category and law, each with its own quota, so that
+    agreements under a less common law are looked for specifically.
+    """
+    for category in categories:
+        if laws:
+            for law in laws:
+                yield category, law, law_queries(category, law, args.law_queries), args.law_target
+        else:
+            target = min(args.target, int(category["target"])) if category.get("target") else args.target
+            yield category, None, category["queries"], target
+
+
 def discover(args: argparse.Namespace) -> int:
     if not valid_user_agent(args.user_agent):
         print("SEC collection requires --user-agent with an identifying name/organization and contact email.", file=sys.stderr)
@@ -385,24 +437,29 @@ def discover(args: argparse.Namespace) -> int:
     write_candidates(args.output, candidates)
     client = SecClient(args.user_agent, args.delay, args.timeout, args.cache_dir, args.refresh_cache)
 
-    for category in categories:
+    laws = law_targets(config, args.governing_law or [])
+    for category, law, queries, target in search_passes(categories, laws, args):
         existing_category = [row for row in candidates if row.get("contract_category") == category["id"]]
-        accepted = len(existing_category)
-        target = min(args.target, int(category["target"])) if category.get("target") else args.target
-        allowed_prefixes = tuple(category.get("exhibit_types", ["EX-10"]))
+        accepted = sum(1 for row in existing_category if law is None or found_by_law_search(row, law))
+        # A company reporting as a foreign issuer files its material contracts as
+        # exhibit 4 of its annual report, not exhibit 10.
+        allowed_prefixes = tuple(category.get("exhibit_types", ["EX-10"])) + (("EX-4",) if law else ())
+        forms = category.get("forms", SEARCH_FORMS)
+        per_company = args.per_company or (3 if law else 1)
         visited_filings = {row.get("sec_accession") for row in existing_category}
-        accepted_companies = {row.get("company", "").casefold() for row in existing_category}
-        for query in category["queries"]:
+        company_counts = Counter(row.get("company", "").casefold() for row in existing_category)
+        label = f"{category['id']} [{law['id']} law]" if law else category["id"]
+        for query in queries:
             if accepted >= target:
                 break
-            for hit in search_hits(query, args.start_date, args.end_date, client, args.pages_per_query):
+            for hit in search_hits(query, args.start_date, args.end_date, client, args.pages_per_query, forms):
                 if not hit_exhibit_type_allowed(hit, allowed_prefixes):
                     continue
                 metadata = filing_metadata(hit)
                 if not metadata["sec_accession"] or metadata["sec_accession"] in visited_filings:
                     continue
                 company_key = metadata["company"].casefold()
-                if company_key in accepted_companies:
+                if company_counts[company_key] >= per_company:
                     continue
                 visited_filings.add(metadata["sec_accession"])
                 try:
@@ -426,6 +483,8 @@ def discover(args: argparse.Namespace) -> int:
                         if len(text) < 5_000 or not classify_text(category, exhibit["description"], text):
                             continue
                         if opening_exclusion_reason(text, category):
+                            continue
+                        if law and not governing_law_matches(text, law):
                             continue
                         title = infer_title(exhibit["description"], text, exhibit["type"], category)
                         if not title_matches(category, title):
@@ -457,15 +516,15 @@ def discover(args: argparse.Namespace) -> int:
                         }
                         candidates.append(row)
                         accepted += 1
-                        accepted_companies.add(company_key)
+                        company_counts[company_key] += 1
                         write_candidates(args.output, candidates)
-                        print(f"{category['id']}: {accepted}/{target} {metadata['company']} — {row['document_title']}", flush=True)
+                        print(f"{label}: {accepted}/{target} {metadata['company']} — {row['document_title']}", flush=True)
                         break  # one agreement per filing and company for a more diverse corpus
                 except Exception as exc:
                     print(f"skip {metadata['sec_accession']}: {type(exc).__name__}: {exc}", file=sys.stderr)
                 if accepted >= target:
                     break
-        print(f"{category['id']}: discovered {accepted} high-confidence candidates", flush=True)
+        print(f"{label}: discovered {accepted} high-confidence candidates", flush=True)
 
     write_candidates(args.output, candidates)
     print(f"Wrote {len(candidates)} candidates to {args.output}")
@@ -486,6 +545,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--start-date", default="2018-01-01")
     parser.add_argument("--end-date", default=date.today().isoformat())
     parser.add_argument("--pages-per-query", type=int, default=3)
+    parser.add_argument("--governing-law", action="append", metavar="TARGET",
+                        help="look specifically for agreements under this law (an id from governing_law_targets "
+                             "in the categories file; repeatable)")
+    parser.add_argument("--law-target", type=int, default=12, help="agreements wanted per category and governing law")
+    parser.add_argument("--law-queries", type=int, default=3, help="agreement-type queries tried per category and law")
+    parser.add_argument("--per-company", type=int, default=0,
+                        help="agreements kept per company and category (default 1, or 3 in a governing-law search)")
     parser.add_argument("--delay", type=float, default=0.25)
     parser.add_argument("--timeout", type=int, default=30)
     parser.add_argument("--cache-dir", type=Path, default=root / "corpus/cache/downloads")

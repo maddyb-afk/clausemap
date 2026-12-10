@@ -310,6 +310,96 @@ class SecDiscoveryTests(unittest.TestCase):
                 self.assertEqual(requested, [])  # already at target: nothing is requested again
                 self.assertEqual(len(discover_sec_contracts.read_candidates(output)), 2)
 
+    def test_a_target_law_is_matched_as_a_whole_word(self):
+        india = {"id": "india", "search_phrases": ['"laws of India"'], "accept": ["india"]}
+        governed = "This Agreement shall be governed by and construed in accordance with the laws of the State of {}."
+        self.assertFalse(discover_sec_contracts.governing_law_matches(governed.format("Indiana"), india))
+        self.assertTrue(discover_sec_contracts.governing_law_matches(
+            "This Agreement shall be governed by and construed in accordance with the laws of India.", india))
+        self.assertFalse(discover_sec_contracts.governing_law_matches("No governing law is stated here.", india))
+
+    def test_governing_law_search_keeps_only_agreements_under_that_law(self):
+        def agreement(law_clause, filler):
+            return ("DISTRIBUTION AGREEMENT This Distribution Agreement is made between the Supplier and the Distributor. "
+                    + f"The Distributor shall promote the products in the territory {filler}. " * 80
+                    + law_clause)
+
+        indian = agreement("This Agreement shall be governed by and construed in accordance with the laws of India.", "diligently")
+        new_york = agreement(
+            "The Distributor is a company incorporated under the laws of India. "
+            "This Agreement shall be governed by the laws of the State of New York.", "actively")
+
+        def hit(accession, document, company, file_type):
+            return {"_id": f"{accession}:{document}", "_source": {
+                "ciks": ["0000000077"], "display_names": [f"{company}  (CIK 0000000077)"],
+                "form": "20-F", "file_date": "2024-07-01", "file_type": file_type, "adsh": accession,
+            }}
+
+        def index(document, exhibit_type):
+            return (f'<table class="tableFile"><tr><td>2</td><td>Distribution Agreement</td>'
+                    f'<td><a href="{document}">{document}</a></td><td>{exhibit_type}</td><td>90 KB</td></tr></table>').encode()
+
+        hits = [
+            hit("0000000077-24-000001", "in1.htm", "Bharat Pharma Ltd", "EX-4.12"),   # annual-report exhibit 4
+            hit("0000000077-24-000002", "ny.htm", "Bharat Pharma Ltd", "EX-10.1"),    # mentions India, New York law
+            hit("0000000077-24-000003", "in2.htm", "Bharat Pharma Ltd", "EX-10.2"),   # same company: allowed here
+        ]
+        searches = []
+
+        class StubClient:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def get(self, url):
+                if "efts.sec.gov" in url:
+                    searches.append(url)
+                    first = len(searches) == 1 and "from=0" in url
+                    return json.dumps({"hits": {"hits": hits if first else []}}).encode(), url
+                if url.endswith("000001-index.html"):
+                    return index("in1.htm", "EX-4.12"), url
+                if url.endswith("000002-index.html"):
+                    return index("ny.htm", "EX-10.1"), url
+                if url.endswith("000003-index.html"):
+                    return index("in2.htm", "EX-10.2"), url
+                if url.endswith("in1.htm"):
+                    return indian.encode(), url
+                if url.endswith("ny.htm"):
+                    return new_york.encode(), url
+                if url.endswith("in2.htm"):
+                    return (indian + " Courts at Mumbai have jurisdiction.").encode(), url
+                raise AssertionError(f"unexpected request: {url}")
+
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            categories = folder / "categories.json"
+            categories.write_text(json.dumps({
+                "categories": [{
+                    "id": "sales_distribution_commercialization", "label": "Distribution", "source": "sec_edgar",
+                    "queries": ['"distribution agreement"'],
+                    "match_phrases": ["distribution agreement"], "title_phrases": ["distribution agreement"],
+                    "exhibit_types": ["EX-10"],
+                }],
+                "governing_law_targets": [{
+                    "id": "india", "label": "India", "search_phrases": ['"laws of India"'], "accept": ["india"],
+                }],
+            }), encoding="utf-8")
+            output = folder / "candidates.csv"
+            arguments = [
+                "--user-agent", "ClauseMap tester@example.invalid", "--categories", str(categories),
+                "--output", str(output), "--pages-per-query", "1", "--delay", "0.2",
+                "--cache-dir", str(folder / "cache"), "--governing-law", "india", "--law-target", "5",
+            ]
+            with mock.patch.object(discover_sec_contracts, "SecClient", StubClient), \
+                    mock.patch("builtins.print"):
+                self.assertEqual(discover_sec_contracts.discover(discover_sec_contracts.parse_args(arguments)), 0)
+            rows = discover_sec_contracts.read_candidates(output)
+            self.assertEqual([row["sec_exhibit"] for row in rows], ["EX-4.12", "EX-10.2"])
+            self.assertTrue(all(row["discovery_query"] == '"distribution agreement" "laws of India"' for row in rows))
+            self.assertIn("laws+of+India", searches[0])
+
+            with self.assertRaisesRegex(ValueError, "unknown governing-law target"):
+                discover_sec_contracts.discover(discover_sec_contracts.parse_args(arguments + ["--governing-law", "atlantis"]))
+
 
 if __name__ == "__main__":
     unittest.main()

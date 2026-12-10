@@ -150,7 +150,7 @@
         "EX-2",
         "EX-10"
       ],
-      "target": 80
+      "target": 200
     },
     {
       "id": "services_outsourcing",
@@ -431,13 +431,18 @@
       "queries": [
         "\"non-disclosure agreement\"",
         "\"confidentiality agreement\"",
-        "\"nondisclosure agreement\""
+        "\"nondisclosure agreement\"",
+        "\"mutual non-disclosure agreement\"",
+        "\"mutual confidentiality agreement\"",
+        "\"confidential disclosure agreement\""
       ],
       "match_phrases": [
         "non-disclosure agreement",
         "nondisclosure agreement",
         "confidentiality agreement",
-        "confidential disclosure agreement"
+        "confidential disclosure agreement",
+        "mutual non-disclosure agreement",
+        "mutual confidentiality agreement"
       ],
       "title_phrases": [
         "non-disclosure agreement",
@@ -448,7 +453,8 @@
       "exhibit_types": [
         "EX-10",
         "EX-99"
-      ]
+      ],
+      "forms": "8-K,10-K,10-Q,S-1,S-4,F-1,20-F,6-K,SC TO-T,SC 14D9,SC TO-I,SC 13E3"
     },
     {
       "id": "brand_content_franchise",
@@ -537,5 +543,72 @@
     "commercial": "Commercial contracts between businesses, and published online terms",
     "corporate": "Corporate transactions: mergers, share and asset purchases, joint ventures",
     "capital_markets": "Securities-market agreements prescribed by a regulator: listing, share-transfer, broker and client terms"
-  }
+  },
+  "governing_law_targets": [
+    {
+      "id": "india",
+      "label": "India",
+      "search_phrases": [
+        "\"laws of India\"",
+        "\"laws of the Republic of India\""
+      ],
+      "accept": [
+        "india"
+      ]
+    },
+    {
+      "id": "england",
+      "label": "England and Wales",
+      "search_phrases": [
+        "\"laws of England\"",
+        "\"English law\""
+      ],
+      "accept": [
+        "england",
+        "english"
+      ]
+    },
+    {
+      "id": "singapore",
+      "label": "Singapore",
+      "search_phrases": [
+        "\"laws of Singapore\"",
+        "\"laws of the Republic of Singapore\""
+      ],
+      "accept": [
+        "singapore"
+      ]
+    },
+    {
+      "id": "hong_kong",
+      "label": "Hong Kong",
+      "search_phrases": [
+        "\"laws of Hong Kong\"",
+        "\"laws of the Hong Kong Special Administrative Region\""
+      ],
+      "accept": [
+        "hong kong"
+      ]
+    },
+    {
+      "id": "australia",
+      "label": "Australia",
+      "search_phrases": [
+        "\"laws of New South Wales\"",
+        "\"laws of Victoria\"",
+        "\"laws of Queensland\"",
+        "\"laws of Western Australia\"",
+        "\"laws of Australia\""
+      ],
+      "accept": [
+        "new south wales",
+        "victoria",
+        "queensland",
+        "western australia",
+        "south australia",
+        "tasmania",
+        "australia"
+      ]
+    }
+  ]
 }
