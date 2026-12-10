@@ -1,6 +1,6 @@
 # ClauseMap verified claims
 
-Last verified: 2026-12-10
+Last verified: 2026-12-11
 
 Each statement below can be checked against the repository. ClauseMap grew out of an
 earlier project, DealBrief; its archived material is in `docs/archive/`.
@@ -9,8 +9,8 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 
 - A versioned, extensible taxonomy of 18 baseline commercial clause categories, with
   neutral definitions and boundary guidance (`taxonomy/clause-categories.v1.json`).
-- A source registry of 978 public-source records (`corpus/manifest.csv`): 967 documents
-  collected (927 SEC EDGAR exhibits, 31 standard online terms and 9 SEBI standard
+- A source registry of 976 public-source records (`corpus/manifest.csv`): 965 documents
+  collected (925 SEC EDGAR exhibits, 31 standard online terms and 9 SEBI standard
   agreements), 11 collection failures recorded, and no records left unattempted.
 - SEBI's website was searched for agreements the regulator publishes itself
   (`scripts/discover_sebi_agreements.py`). Of 87 circulars whose titles matched, 9 set
@@ -23,24 +23,26 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   mis-decoded letterheads are removed, wrapped lines are rejoined into paragraphs,
   and a regulator's covering circular is dropped so the document starts at the
   agreement. A scanned PDF with no text layer is refused; there is no OCR.
-- The 927 SEC exhibits ship in `corpus/documents/`. The 31 online terms (each a
+- The 925 SEC exhibits ship in `corpus/documents/`. The 31 online terms (each a
   company's own copyrighted page) and the 9 SEBI texts (SEBI's website policy asks
   for permission before reproduction) are kept locally only and are re-fetched with
   `scripts/collect.py --source-kind canonical_web` and `--source-kind regulator_web`.
-  The earlier versions (tags `v1` to `v3`) still contain the online terms in their
-  history, by the maintainer's choice; a pre-push hook (`scripts/hooks/pre-push`)
-  refuses to send any history that holds a non-SEC text, tested by a push to a
-  scratch folder, which was stopped with nothing sent. Every document has its source
+  The published history has the online terms removed from every version
+  (`scripts/make_public_copy.sh`). The maintainer's working copy keeps them in `v1` to
+  `v3`, and a pre-push hook (`scripts/hooks/pre-push`) refuses to push any history
+  that holds a non-SEC text, tested by a push to a scratch folder, which was stopped
+  with nothing sent. Every document has its source
   URL, filing
   metadata and SHA-256 hashes recorded in the manifest. Manifest validation passes:
   every document's recorded hash matches its verified raw download where one is cached.
 - The SEC search found 1,523 candidate exhibits across 13 agreement types
-  (`corpus/categories.json`). An automatic audit rejected 596 of them and records the
+  (`corpus/categories.json`). An automatic audit rejected 598 of them and records the
   reason for each in `corpus/sec_candidates.csv`: 409 whose opening lines do not name
   the document as the agreement type searched for (loan agreements, offer letters,
   press releases and the like), 65 terminations or settlements, 62 amendments, 38
   letter agreements, 7 orders under another agreement, 6 term sheets or announcements,
-  5 assignments and 4 employment or securities documents. It re-filed 79 exhibits
+  5 assignments, 4 employment or securities documents, and 2 investor presentations
+  found in the pre-publication review. It re-filed 79 exhibits
   under the agreement type they name themselves as.
 - The text extractor reads paragraphs set in bare `<div>` blocks as well as `<p>`
   tags. Measured on every cached SEC download, the extracted text covers at least 90%
@@ -48,10 +50,10 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   no text and 133 stored documents were missing more than 10% of theirs).
 - `scripts/collect.py --offline` rebuilds documents from the verified download cache
   without contacting the network.
-- Every collected document carries a practice area (903 commercial, 55 corporate, 9
+- Every collected document carries a practice area (901 commercial, 55 corporate, 9
   capital markets) and a machine-assigned agreement type taken from the first title
   the document states.
-- A governing law is recorded for 764 of the 967 documents (79%): machine-extracted
+- A governing law is recorded for 764 of the 965 documents (79%): machine-extracted
   from the text for 755, and for the 9 SEBI forms, which have no governing-law clause,
   taken as India from the source and flagged as implied. Among SEC exhibits, 22 name
   England or the United Kingdom, 15 Canada, 13 Hong Kong, 10 Singapore, 1 Australia
@@ -63,10 +65,10 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   agreements: 74 under English law, 46 Hong Kong, 35 Singapore, 17 Australian and 6
   Indian, as read by machine from each agreement's own clause. They are not yet in
   the corpus.
-- `clausemap build` produces a deterministic local index of 50,667 heading-aware source
+- `clausemap build` produces a deterministic local index of 50,623 heading-aware source
   spans. Each span carries canonical offsets, document and text hashes, and an
   extraction-pipeline version.
-- The corpus audit identifies 39 duplicate relationships and assigns 919 provisional
+- The corpus audit identifies 39 duplicate relationships and assigns 926 provisional
   provenance clusters without deleting source files.
 - Automated screening flags 508 potential executed, non-template, non-duplicate
   agreements across 508 provisional clusters. This is a review queue, not a legal
@@ -81,7 +83,9 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   rejects unknown spans or invalid offsets, and exports a Markdown recommendation, a
   structured recommendation, sources, a review log and a mechanical diff.
 - One canonical `SKILL.md` workflow installs through thin Codex and Claude adapters.
-- A reproducible, non-confidential demo using clearly identified standard online terms.
+- Two non-confidential demos. The limitation-of-liability demo uses SEC filings and
+  reproduces from a fresh copy. The assignment demo uses published online terms,
+  which must be fetched first (`scripts/collect.py --source-kind canonical_web`).
 - `clausemap run` takes a clause and confirmed position to an exported, verified
   recommendation in one command; `clausemap candidates` shows the ranked candidate
   passages without calling a model.
@@ -103,7 +107,7 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   the terminal and the workbench): three precedents proposed, all three quotations
   matched the stored source exactly, and every exported file validated against its
   schema.
-- 117 automated tests pass (`python -m unittest discover -s tests`), including JSON
+- 156 automated tests pass (`python -m unittest discover -s tests`), including JSON
   Schema validation of the demo, the taxonomy, all 18 development cases and their
   draft labels, and tests of the search, quotation matching, pipeline and workbench
   server against a small fictional corpus, and tests of the text extractor, the
@@ -123,6 +127,41 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   so the reason is unknown. Rejected replies are now saved in the run folder with
   the reason.
 
+## Pre-publication review (2026-12-11)
+
+Before the first public release, eight independent automated reviewers (AI agents,
+each on its own copy) checked the code, security and privacy, the collection scripts,
+the README as a newcomer would use it, the workbench through its API, the documents,
+a sample of the corpus, and the quotation guarantee. What they found, and what changed:
+
+- Model-written text in the downloadable Markdown report was not escaped, so a reply
+  could plant a block that looked like an extra verified quotation. It is now escaped.
+  The workbench page was never affected.
+- A copy that changed a word (for example "limited" for "unlimited") could still be
+  matched to a passage: the stored text was shown, with a warning, but the analysis
+  could rest on the changed word. A copy may now leave words out but not change or
+  add any. Quotations under 30 characters are refused, a number is never cut short
+  ("$1,000" for "$1,000,000"), and a proposed revision based on a precedent that failed
+  verification is withheld instead of being credited to another one.
+- About one passage in eight, cut from a long section, was labelled with a sentence
+  fragment instead of its section heading. Every passage now carries its heading.
+- In about 30 hostile model replies, every quotation shown was a word-for-word part of
+  the passage it was credited to.
+- Of 40 randomly sampled agreements, 38 were complete agreements of the labelled
+  type, 35 had complete and readable text, and 30 had every label (agreement type,
+  governing law, execution status) right. The two wrong documents were investor
+  presentations filed as confidentiality agreements; the screen now catches such
+  presentations and both left the corpus.
+- The publishing guard could be bypassed by a push to a remote that already held the
+  public copy. That is fixed and was tested with real pushes. The public copy no
+  longer carries the review sheet's excerpts of the online terms, and can carry a
+  GitHub no-reply address instead of this computer's login.
+- A crafted Word file could exhaust memory through XML entity expansion. Such files
+  are now refused, as are oversized and malformed ones.
+
+Known issues the review found that are not yet fixed are listed in
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
 ## Not yet claimable
 
 - The Claude API backend has not been run against a live model: it needs Python
@@ -139,7 +178,7 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   agreements are wrongly rejected (for example where the title follows a long
   confidentiality legend), and some wrong-type documents may remain.
 - Agreement types, practice areas and governing-law values are machine-assigned and
-  unvalidated; governing law is unknown for 203 documents.
+  unvalidated; governing law is unknown for 201 documents.
 - The deeper SEC search (filings from 2010, up to 400 agreements per type, the
   governing-law search, and tender-offer filings for confidentiality agreements) was
   run on 2026-12-10 and 11. It found 3,724 candidate exhibits, 2,201 of them new, that

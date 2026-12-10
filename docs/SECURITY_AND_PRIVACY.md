@@ -74,8 +74,8 @@ organization-approved malware controls.
 
 - No credentials or contact information are committed.
 - SEC identity is provided at runtime through user configuration.
-- Further SEC collection remains paused until the caching, retry, rate-control, and
-  hash-verification controls in `docs/DATA_ACCESS.md` are implemented and tested.
+- SEC collection runs only with the caching, retry, rate-control and
+  hash-verification controls described in `docs/DATA_ACCESS.md`.
 - Do not place client names, matter numbers, privileged instructions, or credentials in
   committed fixtures, ordinary logs, or bug reports.
 

@@ -5,7 +5,7 @@ to your client's position, with every quotation traceable to its source.**
 
 When negotiating a clause, a lawyer usually wants to know how other parties have
 actually drafted it. General-purpose AI answers from memory and can invent
-precedent. ClauseMap answers only from a local corpus of 967 public agreements: 927
+precedent. ClauseMap answers only from a local corpus of 965 public agreements: 925
 exhibits filed with the US Securities and Exchange Commission (SEC) through its EDGAR
 filing system, covering 13 kinds of commercial and corporate agreement, 31
 published technology-company terms of service, and 9 standard agreements prescribed
@@ -17,21 +17,26 @@ legal-engineering project.
 
 ## What it looks like
 
-**Input:** a one-sided assignment clause plus the client's confirmed position (the
-customer wants free assignment to affiliates and successors; fallback: consent not to
-be unreasonably withheld).
+**Input:** a supplier-friendly limitation of liability clause from a technology
+services agreement (a cap of three months' fees, loss of data excluded, no
+carve-outs), and the client's confirmed position: the customer wants a cap of at
+least 12 months' fees with a fixed floor, and confidentiality, data protection, IP
+indemnity and gross negligence outside the cap.
 
-**Output** (excerpt from [`demo/output/recommendation.md`](demo/output/recommendation.md)):
+**Output** (excerpt from
+[`demo/limitation-of-liability/output/recommendation.md`](demo/limitation-of-liability/output/recommendation.md)):
 
-> **Precedent 1: Twilio Terms of Service, section 9 (General)**
+> **Precedent 1: Software License Agreement, filed with the SEC**
 >
-> Exact source quotation: "either party may assign this Agreement or any applicable
-> Order Form(s), in whole or in part, without consent"
+> Exact source quotation, inserted by code from the stored filing:
 >
-> Affiliate and successor exception: `mutual`, aligns with the requested position.
+> "except for liability arising from (i) AGEYE’s indemnification obligations, (ii) breach of confidentiality obligations, or (iii) willful misconduct or fraud, the total aggregate liability of AGEYE and AGEYE’s officers, directors, partners, employees, and subcontractors, to YQAI and any person or entity claiming by or through YQAI, for any and all claims, losses, costs, or damages of any nature whatsoever, including reasonable attorneys’ fees and costs and expert witness fees and costs (collectively, “Losses”), shall not exceed the greater of: 10.2. | the aggregate cash amounts actually paid by YQAI to AGEYE under this Agreement during the twelve (12) months preceding the event giving rise to the claim; or $100,000 USD."
 >
-> Material differences: a provider's standard online terms, not evidence of a
-> negotiated deal.
+> Why comparable (model analysis, provisional): Software licence filed with the SEC in which the provider (AGEYE) licenses software to the customer (YQAI). It contains the exact cap formula the Customer is seeking: the greater of 12 months' fees actually paid and a fixed US$100,000 floor, plus carve-outs from the cap for the provider's indemnification obligations, breach of confidentiality, and wilful misconduct or fraud.
+>
+> Material difference: However, section 10.3 of the same span brings the provider's IP-infringement liability for third-party claims back under the general cap, so the indemnification carve-out in 10.1 does not in practice uncap the IP indemnity.
+>
+> Cap amount and floor: `favours_represented_party`. Matches the preferred position: 12-month lookback with a fixed monetary floor.
 
 Each run also exports the sources (URLs and hashes), a review log, and a mechanical
 redline (`redline.diff`).
@@ -46,7 +51,7 @@ redline (`redline.diff`).
    `corpus/sec_candidates.csv`. Every agreement is labelled with its type, practice
    area (commercial, corporate or capital markets) and, where stated, governing law.
    Agreements published as PDF (the SEBI ones) are read from the PDF's text.
-2. **Evidence index.** Documents are normalized and split into 50,667 heading-aware
+2. **Evidence index.** Documents are normalized and split into 50,623 heading-aware
    clause spans with fixed character offsets, searchable with SQLite full-text search
    across 18 clause categories (termination, limitation of liability,
    indemnification, confidentiality, data privacy, governing law and 12 more).
@@ -61,15 +66,21 @@ redline (`redline.diff`).
    up to three precedents. It names each by span ID and copies the words it relies
    on; it also drafts three alternatives and a proposed revision.
 6. **Deterministic verification.** Code, not the model, finds each copied passage in
-   the stored span, replaces it with the stored characters, and discards any
-   precedent it cannot find. The finalizer then re-checks every offset and exports
+   the stored span, replaces it with the stored characters, and discards any precedent whose copy it cannot find, whose copy changes or adds
+   words, or whose quotation is too short to prove anything. The finalizer then re-checks every offset and exports
    the report, sources, review log and a mechanical redline.
 
 The model can be wrong about relevance. It cannot fabricate a quotation.
 
 ## Quick start
 
-Requires Python 3.9 or later.
+Requires Python 3.9 or later. Run the commands from the repository folder; without
+installing, `python -m clausemap.cli` does the same as `clausemap`.
+
+A fresh copy indexes the 925 SEC agreements (48,725 passages). The 31 published
+online terms and 9 SEBI agreements are not in the repository; fetch them with
+`python scripts/collect.py --source-kind canonical_web` and
+`--source-kind regulator_web`, then run `clausemap build` again.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -99,7 +110,7 @@ printed. **Load the worked example** fills the form with a fictional matter.
 **From the terminal.** One command from clause to exported report:
 
 ```bash
-clausemap run --file agreement.docx --category limitation_of_liability \
+clausemap run --file demo/limitation-of-liability/sample-agreement.txt --category limitation_of_liability \
   --agreement-type "services agreement" --represented-party Customer \
   --commercial-role customer --governing-law "New York" \
   --preferred-outcome "cap of 12 months' fees; data breach uncapped" \
@@ -108,8 +119,9 @@ clausemap run --file agreement.docx --category limitation_of_liability \
 ```
 
 Use `--stdin` in place of `--file` to pipe the clause in; clause text is never passed
-as a command-line argument. `clausemap candidates --prepared FILE` shows the ranked
-candidates without calling a model.
+as a command-line argument. `clausemap candidates --prepared FILE` shows the ranked candidates without calling a model
+(prepare a single clause for this; for a whole agreement, use the workbench, which lets
+you choose the clause).
 
 **Connecting a model.** The analysis step needs a language model. ClauseMap uses the
 first of these it finds, or the one you select:
@@ -138,7 +150,8 @@ surrounding context), `clausemap verify-quote SPAN_ID "exact words"`, and
 ## Demos
 
 - [Limitation of liability, customer-side technology services agreement](demo/limitation-of-liability/README.md)
-- [Assignment clause](demo/README.md)
+- [Assignment clause](demo/README.md): its precedents are published online terms, which are not in the
+  repository; fetch them first (see the demo's README)
 
 Both use fictional, non-confidential input clauses.
 
@@ -189,6 +202,9 @@ No performance figure is claimed until the review is finished. See
   SEC exhibit, not by negotiated Indian contracts. The screens that keep out amendments and unrelated filings are
   automatic and were checked by sampling, not by reading every document.
 - Clause-category tags are machine candidates, not lawyer-confirmed labels.
+- Finding the clause inside an uploaded PDF, or a Word file with automatic numbering,
+  is unreliable because the extracted text loses its headings. Check the clause
+  ClauseMap shows, or paste the clause itself.
 - Not legal advice and not a production system. All output needs lawyer review.
 
 Details: [limitations](docs/LIMITATIONS.md) · [methodology](docs/methodology.md) ·

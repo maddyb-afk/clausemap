@@ -56,7 +56,7 @@ The collector and discovery script now provide:
 - bounded retries with exponential backoff for transient failures;
 - clear, provenance-rich error logs;
 - a verified local download cache that prevents unnecessary repeat requests;
-- SHA-256 verification before a cached response is reused; and
+- SHA-256 verification before a cached response is reused;
 - manifest verification linking each downloaded response to its recorded hash; and
 - reuse of an existing successful local document unless an explicit refresh is requested.
 
@@ -110,26 +110,27 @@ The maintainer decided this on 2026-12-10. It is enforced by `.gitignore`, which
 admits only files named as SEC exhibits into `corpus/documents/`, and recorded for
 each document in the `rights_redistribution_status` column of `corpus/manifest.csv`.
 
-### The earlier versions must not be published as they are
+### Publishing
 
-The online terms were part of the repository up to `v3`, so they remain in the
-history behind the `v1`, `v2` and `v3` tags. The maintainer decided on 2026-12-10 to
-leave that history as it is on this computer and never to publish those texts.
-Nothing has been published: the repository has no remote.
+The maintainer's working repository is not published as it stands. The online terms
+were part of it up to `v3`, so they remain in its history behind the `v1`, `v2` and
+`v3` tags. On 2026-12-10 the maintainer decided to keep that history intact and never
+to publish those texts.
 
-Publishing the history as it stands would publish them, so a guard stops it. Git
-runs `scripts/hooks/pre-push` before every push and refuses if any commit being sent
-adds or changes a text in `corpus/documents/` that is not named as an SEC exhibit.
-It is installed in this copy; a new copy of the repository needs it installed again:
+The public repository is made by `scripts/make_public_copy.sh DESTINATION`. It
+copies main and the tags, removes every agreement text that is not an SEC exhibit
+from every version of the copy, checks that none is left, and installs the guard
+below. The copy is what is pushed, so its commits have different identifiers from
+the working repository's. Running the script again gives the same commits, so a
+later version can be pushed on top. On 2026-12-11 every version of the copy was
+compared with the original: identical apart from the 31 texts and the review sheet's excerpts of
+them, with authors, dates and messages unchanged.
+
+A guard stops the working repository's history being pushed by mistake. Git runs
+`scripts/hooks/pre-push` before every push and refuses if any commit being sent adds
+or changes a text in `corpus/documents/` that is not named as an SEC exhibit. A new
+clone needs it installed:
 
 ```
 cp scripts/hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 ```
-
-To publish, run `scripts/make_public_copy.sh DESTINATION` and push from the copy it
-makes. It copies main and the tags, removes every agreement text that is not an SEC
-exhibit from every version of the copy, checks that none is left, and installs the
-guard there. This was rehearsed on 2026-12-10 on
-a scratch copy: all three versions and both branches came out identical apart from
-the 31 texts, with authors, dates and messages unchanged. The original is never
-rewritten.

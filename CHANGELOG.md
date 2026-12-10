@@ -6,7 +6,8 @@ when the work was finished. What is and is not verified at each point is recorde
 
 ## v4 — 2026-12-11 — Indian sources, a foreign-law search and a live model run
 
-The corpus is the v3 corpus plus nine SEBI agreements: 967 documents. The deeper SEC
+The corpus is the v3 corpus, less two investor presentations found in review, plus
+nine SEBI agreements: 965 documents. The deeper SEC
 search below was run on 2026-12-10 and 11 and found 2,201 new candidate agreements,
 178 of them through the governing-law search. They are kept on the maintainer's
 computer and are not in this version, because they have not been checked yet.
@@ -35,12 +36,13 @@ computer and are not in this version, because they have not been checked yet.
   confidentiality agreements from tender-offer filings.
 - **Governing law named by adjective.** "Governed by English law" is now read, which
   gave six existing agreements a governing law.
-- **Only SEC agreement texts are in the repository.** Each source's reuse terms are
-  recorded in `docs/DATA_ACCESS.md`. The SEC says filed content is free to reuse, so
-  those 927 texts stay, each linked to its filing. The 31 online terms (each company's
-  own copyrighted page) and the SEBI texts are now listed by link and kept on the
-  local computer only. The online terms are still in the history of `v1` to `v3`,
-  which is kept as it is; a guard refuses any push that would publish them.
+- **Only SEC agreement texts are published.** Each source's reuse terms are recorded
+  in `docs/DATA_ACCESS.md`. The SEC says filed content is free to reuse, so those
+  texts are in the repository, each linked to its filing. The 31 online terms (each
+  company's own copyrighted page) and the SEBI texts are listed by link and kept on
+  the maintainer's computer. The published history has the online terms removed from
+  every version; the maintainer's working copy keeps them, and a guard refuses any
+  push of it.
 - **Slow SEC responses are retried.** A search page that timed out ended the search
   for that agreement type. Timeouts are now retried with a pause, and a search page
   that still fails ends only that one query. When the SEC stops answering, each
@@ -55,6 +57,11 @@ computer and are not in this version, because they have not been checked yet.
   three, each taking the next agreement type nobody has started, and still stays
   under the SEC's limit of ten requests a second in total.
 
+- **Checked before publication.** Eight independent automated reviews looked at the
+  code, security, collection scripts, README, workbench, documents, corpus and the
+  quotation guarantee. The fixes, from escaping model text in the Markdown report to
+  refusing copies that change a word, are listed in CLAIMS.md under "Pre-publication
+  review".
 - **Earlier rejections are kept.** Merging the search results again let back in 19
   documents that v3 had rejected, because their text had since been deleted. A
   rejection now stays recorded. None of the 19 reached this version's corpus.

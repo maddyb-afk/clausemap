@@ -1,5 +1,12 @@
 # ClauseMap demonstration
 
+> **Needs the online terms first.** This demo's precedents are published online terms,
+> which are not kept in the repository (see `corpus/README.md`). Fetch them with
+> `python scripts/collect.py --source-kind canonical_web` and rebuild the index; until
+> then `finalize` stops with "Unknown precedent span". The
+> [limitation-of-liability demo](limitation-of-liability/README.md) runs from a fresh
+> copy as it is.
+
 This demonstration uses a project-authored, non-confidential sample clause and three
 public standard online terms. The fictional customer position permits affiliate and
 successor assignment. Standard terms are expressly allowed for the demo.

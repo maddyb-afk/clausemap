@@ -33,19 +33,20 @@ available. They do not bypass authentication, anti-bot controls, paywalls, CAPTC
 robots restrictions, or explicit access controls. Failures are recorded instead of
 silently skipped.
 
-SEC access requirements and the policy-check date are documented in
-`docs/DATA_ACCESS.md`. Further SEC collection is paused until runtime identity,
-conservative rate control, caching, retries/backoff, error logs, and post-download hash
-verification are implemented and tested. Personal contact information is runtime
+SEC access requirements and the policy-check dates are documented in
+`docs/DATA_ACCESS.md`. Collection uses a runtime contact identity, a shared rate limit
+below the SEC's ceiling, a verified download cache, retries with backoff, error logs
+and post-download hash verification. Personal contact information is runtime
 configuration and is never committed.
 
 ## Rights and redistribution
 
 Public availability does not itself grant a licence to redistribute complete source
-documents. Full third-party agreement text, canonical text, span stores, and the local
-search database are therefore Git-ignored working data. The intended public repository
-contains source links, official filing metadata, hashes, derived metadata, code, and
-limited quotations needed for an inspectable demonstration.
+documents, so each source is treated on its own terms (see "Reuse terms by source" in
+`docs/DATA_ACCESS.md`). The repository carries the full text of SEC exhibits, which
+the SEC states are free to reuse, each with its filing link. Published online terms
+and SEBI texts are listed by link and kept as local working data. Canonical text, span
+stores and the search database are rebuilt locally and are not kept in Git.
 
 This is a conservative product decision, not a legal opinion. The quotation and public
 repository policy requires owner/legal review before publication.

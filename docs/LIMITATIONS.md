@@ -26,10 +26,21 @@ Last updated: 2026-12-10
   collected on fair terms. SEBI does not hold them; companies going public post them
   on their own websites behind a disclaimer that forbids copying (see
   `docs/DATA_ACCESS.md`).
-- A fresh copy of the repository holds the 927 SEC exhibits only. The 31 online
+- A fresh copy of the repository holds the 925 SEC exhibits only. The 31 online
   terms and 9 SEBI agreements must be fetched again, and online terms change, so the
   few evaluation passages drawn from them (9 of 108 in the review sheet) may not
   match what was reviewed.
+- Finding the clause inside an uploaded PDF, or a Word file with automatic
+  numbering, is unreliable: the extracted text loses its headings, so ClauseMap can
+  take the whole document, or the wrong passage, as the clause. Check the clause it
+  shows, or paste the clause itself.
+- From the command line, `prepare` and `candidates` work on a single clause; for a
+  whole agreement they cannot yet be told which clause to use. The workbench can.
+- Labels are machine-read and imperfect. In a sample of 40 agreements, 10 had at
+  least one wrong label. Governing law is missed for some wordings ("the Hong Kong
+  laws", "State of Maryland law"), some signed agreements are marked as of unknown
+  execution status, and the confidentiality category includes employee and
+  consultant non-disclosure agreements.
 - Agreements published as PDF are read from the PDF's text layer. Words the PDF
   itself splits ("agre ement") stay split, tables and signature blocks become loose
   lines, and a scanned PDF cannot be read at all, since there is no OCR.
