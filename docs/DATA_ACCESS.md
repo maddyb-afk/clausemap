@@ -124,7 +124,12 @@ below. The copy is what is pushed, so its commits have different identifiers fro
 the working repository's. Running the script again gives the same commits, so a
 later version can be pushed on top. On 2026-12-11 every version of the copy was
 compared with the original: identical apart from the 31 texts and the review sheet's excerpts of
-them, with authors, dates and messages unchanged.
+them, with author names, dates and messages unchanged. The copy's commits can carry
+a GitHub no-reply address in place of the working computer's own (`PUBLIC_EMAIL`).
+
+Short quotations from online terms do remain in the public copy, each with its
+source: the three passages the assignment demo quotes, and the two-sentence clause
+that one evaluation case (`dev-renewal-001`) is built on.
 
 A guard stops the working repository's history being pushed by mistake. Git runs
 `scripts/hooks/pre-push` before every push and refuses if any commit being sent adds

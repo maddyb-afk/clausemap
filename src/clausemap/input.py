@@ -2,10 +2,10 @@
 
 import hashlib
 import io
-import re
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
+from xml.parsers import expat
 
 from .canonical import PIPELINE_VERSION, canonicalize, chunk_canonical_text
 from .index import candidate_categories, load_cues, load_taxonomy
@@ -31,6 +31,27 @@ def _walk(node):
         yield from _walk(child)
 
 
+def _refuse_declarations(xml: bytes) -> None:
+    """Refuse a document that declares a DOCTYPE or entities, whatever its encoding.
+
+    Word never writes these. A crafted file can use them to expand a few hundred
+    bytes into gigabytes, and this Python's XML reader does not limit that. The
+    parser is stopped at the declaration itself, before anything can expand, so a
+    file written in UTF-16 or any other encoding is caught the same way.
+    """
+    parser = expat.ParserCreate()
+
+    def refuse(*_):
+        raise InputError("The .docx file contains XML declarations that ClauseMap does not accept")
+
+    parser.StartDoctypeDeclHandler = refuse
+    parser.EntityDeclHandler = refuse
+    try:
+        parser.Parse(xml, True)
+    except expat.ExpatError as exc:
+        raise InputError(f"The .docx file's text could not be read ({exc})") from exc
+
+
 def _extract_docx(data: bytes) -> str:
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -40,10 +61,7 @@ def _extract_docx(data: bytes) -> str:
             xml = archive.read(info)
     except (zipfile.BadZipFile, KeyError) as exc:
         raise InputError("The .docx file is invalid or lacks word/document.xml") from exc
-    # Word never writes these. Refusing them stops a crafted file from expanding
-    # entities until the computer runs out of memory.
-    if re.search(rb"<!(?:DOCTYPE|ENTITY)", xml):
-        raise InputError("The .docx file contains XML declarations that ClauseMap does not accept")
+    _refuse_declarations(xml)
     try:
         root = ElementTree.fromstring(xml)
     except ElementTree.ParseError as exc:

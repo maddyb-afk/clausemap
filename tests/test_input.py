@@ -28,6 +28,11 @@ class DocxSafetyTests(unittest.TestCase):
                 '<w:p><w:r><w:t>&a;</w:t></w:r></w:p></w:body></w:document>')
         with self.assertRaises(InputError):
             _extract_docx(docx(bomb))
+        # The same declarations in UTF-16 contain no ASCII "<!DOCTYPE" bytes to search for.
+        wide = bomb.replace('<?xml version="1.0"?>', '<?xml version="1.0" encoding="UTF-16"?>').encode("utf-16")
+        self.assertNotIn(b"<!DOCTYPE", wide)
+        with self.assertRaises(InputError):
+            _extract_docx(docx(wide))
         with self.assertRaises(InputError):
             _extract_docx(docx(f"<w:document {w}><w:body><w:p>"))
         boxed = (f"<w:document {w}><w:body><w:p><w:r><w:t>12. LIMITATION</w:t></w:r><w:r><w:pict><w:txbxContent>"
