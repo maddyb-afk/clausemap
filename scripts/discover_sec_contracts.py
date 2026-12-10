@@ -39,6 +39,27 @@ AGREEMENT_TITLE = re.compile(
     re.IGNORECASE,
 )
 AMENDMENT_TITLE = re.compile(r"\b(amendment|amending agreement|addendum|waiver|supplement)\b", re.IGNORECASE)
+# Titles that share a phrase with a commercial category but are a different kind of
+# document: securities offerings, financing, fund administration, and employment.
+# These are document-type screens, not legal judgments about any agreement.
+OTHER_DOCUMENT_TYPES = [
+    (re.compile(r"\b(?:equity distribution|at[- ]the[- ]market|open market sale|underwriting|placement agen(?:cy|t)|"
+                r"securities purchase|registration rights|subscription agreement for|warrant agen(?:cy|t))\b"),
+     "securities offering agreement, not a commercial contract"),
+    (re.compile(r"\b(?:credit|loan|security|pledge|guarant[ye]e?|intercreditor|indenture|note purchase|"
+                r"receivables purchase)\s+(?:and\s+\w+\s+)?agreement\b|\bindenture\b"),
+     "financing agreement, not a commercial contract"),
+    (re.compile(r"\b(?:investment advisory|investment management|sub-?advisory|custod(?:y|ian)|transfer agen(?:cy|t)|"
+                r"fund administration|paying agen(?:cy|t)|fiscal agen(?:cy|t)|escrow agen(?:cy|t)|collateral agen(?:cy|t)|"
+                r"trust agreement)\b"),
+     "fund or trust administration agreement, not a commercial contract"),
+    (re.compile(r"\b(?:employment|severance|separation|change in control|retention|non-?competition|"
+                r"non-?solicitation|invention assignment|proprietary information and inventions|"
+                r"stock option|restricted stock|indemnification agreement)\b"),
+     "employment or officer agreement, not a commercial contract"),
+    (re.compile(r"\b(?:real estate|economic development|redevelopment|tax increment)\b"),
+     "real estate or public development agreement, not a commercial contract"),
+]
 
 
 def valid_user_agent(value: str) -> bool:
@@ -170,6 +191,9 @@ def title_exclusion_reason(category: Dict, title: str) -> Optional[str]:
     normalized = re.sub(r"\s+", " ", title).strip().casefold()
     if category["id"] == "sales_distribution_commercialization" and "equity distribution agreement" in normalized:
         return "securities offering agreement, not commercial distribution"
+    for pattern, reason in OTHER_DOCUMENT_TYPES:
+        if pattern.search(normalized):
+            return reason
     if re.match(r"^\d+\s+to\s+(?:the\s+)?amended", normalized) or re.match(
         r"^(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th)?)\s+amendment\s+to\b",
         normalized,
@@ -180,7 +204,7 @@ def title_exclusion_reason(category: Dict, title: str) -> Optional[str]:
     return None
 
 
-def infer_title(description: str, text: str, exhibit_type: str) -> str:
+def infer_title(description: str, text: str, exhibit_type: str, category: Optional[Dict] = None) -> str:
     cleaned_description = re.sub(r"\s+", " ", description).strip()
     if "agreement" in cleaned_description.casefold() and 5 <= len(cleaned_description) <= 200:
         return cleaned_description
@@ -188,6 +212,11 @@ def infer_title(description: str, text: str, exhibit_type: str) -> str:
         return cleaned_description
     opening = text[:8_000]
     match = AGREEMENT_TITLE.search(opening)
+    if not match and category:
+        # Categories added after the original four name their own agreement titles.
+        phrases = sorted(category.get("title_phrases", []), key=len, reverse=True)
+        if phrases:
+            match = re.search("|".join(re.escape(phrase) for phrase in phrases), opening, re.IGNORECASE)
     if match:
         start = max(0, opening.rfind(".", 0, match.start()) + 1)
         end_candidates = [position for position in (opening.find(".", match.end()), opening.find("\n", match.end())) if position >= 0]
@@ -217,6 +246,19 @@ def search_hits(query: str, start_date: str, end_date: str, client: SecClient, p
         yield from hits
         if len(hits) < 100:
             break
+
+
+def hit_exhibit_type_allowed(hit: Dict, allowed_prefixes) -> bool:
+    """False when the search hit is plainly not one of the wanted exhibit types.
+
+    EDGAR full-text search reports the type of the matching file. A hit in the body of
+    a 10-K or a press release is skipped before its filing index is downloaded, which
+    avoids a request that could not yield an accepted exhibit. Unknown types pass.
+    """
+    file_type = str(hit.get("_source", {}).get("file_type") or "").upper()
+    if not file_type:
+        return True
+    return any(file_type.startswith(prefix.upper()) for prefix in allowed_prefixes)
 
 
 def write_candidates(path: Path, rows: List[Dict[str, str]]) -> None:
@@ -257,12 +299,16 @@ def discover(args: argparse.Namespace) -> int:
     for category in categories:
         existing_category = [row for row in candidates if row.get("contract_category") == category["id"]]
         accepted = len(existing_category)
+        target = min(args.target, int(category["target"])) if category.get("target") else args.target
+        allowed_prefixes = tuple(category.get("exhibit_types", ["EX-10"]))
         visited_filings = {row.get("sec_accession") for row in existing_category}
         accepted_companies = {row.get("company", "").casefold() for row in existing_category}
         for query in category["queries"]:
-            if accepted >= args.target:
+            if accepted >= target:
                 break
             for hit in search_hits(query, args.start_date, args.end_date, client, args.pages_per_query):
+                if not hit_exhibit_type_allowed(hit, allowed_prefixes):
+                    continue
                 metadata = filing_metadata(hit)
                 if not metadata["sec_accession"] or metadata["sec_accession"] in visited_filings:
                     continue
@@ -272,11 +318,7 @@ def discover(args: argparse.Namespace) -> int:
                 visited_filings.add(metadata["sec_accession"])
                 try:
                     index_body, filing_url = client.get(metadata["sec_filing_url"])
-                    exhibits = parse_filing_index(
-                        index_body,
-                        filing_url,
-                        tuple(category.get("exhibit_types", ["EX-10"])),
-                    )
+                    exhibits = parse_filing_index(index_body, filing_url, allowed_prefixes)
                     hit_document = extract_hit_document(hit)
                     if hit_document:
                         exact_exhibits = [
@@ -294,7 +336,7 @@ def discover(args: argparse.Namespace) -> int:
                         text = visible_text(body)
                         if len(text) < 5_000 or not classify_text(category, exhibit["description"], text):
                             continue
-                        title = infer_title(exhibit["description"], text, exhibit["type"])
+                        title = infer_title(exhibit["description"], text, exhibit["type"], category)
                         if not title_matches(category, title):
                             continue
                         if title_exclusion_reason(category, title):
@@ -326,13 +368,13 @@ def discover(args: argparse.Namespace) -> int:
                         accepted += 1
                         accepted_companies.add(company_key)
                         write_candidates(args.output, candidates)
-                        print(f"{category['id']}: {accepted}/{args.target} {metadata['company']} — {row['document_title']}")
+                        print(f"{category['id']}: {accepted}/{target} {metadata['company']} — {row['document_title']}", flush=True)
                         break  # one agreement per filing and company for a more diverse corpus
                 except Exception as exc:
                     print(f"skip {metadata['sec_accession']}: {type(exc).__name__}: {exc}", file=sys.stderr)
-                if accepted >= args.target:
+                if accepted >= target:
                     break
-        print(f"{category['id']}: discovered {accepted} high-confidence candidates")
+        print(f"{category['id']}: discovered {accepted} high-confidence candidates", flush=True)
 
     write_candidates(args.output, candidates)
     print(f"Wrote {len(candidates)} candidates to {args.output}")

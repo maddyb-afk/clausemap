@@ -6,8 +6,9 @@
     "novation": 1,
     "online_service_terms": 31,
     "preliminary_agreement": 3,
+    "saas_cloud_data": 1,
     "sales_distribution": 10,
-    "services": 6,
+    "services": 5,
     "supply_manufacturing": 20,
     "technology_license": 41,
     "termination_agreement": 2,
@@ -107,7 +108,7 @@
     "unknown": 45
   },
   "failed_or_unattempted_records": 31,
-  "generated_on": "2026-09-21",
+  "generated_on": "2026-12-10",
   "integrity": {
     "all_local_ids_unique": true,
     "unique_collected_document_ids": 156

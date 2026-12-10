@@ -1,22 +1,29 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import discover_sec_contracts  # noqa: E402
 from discover_sec_contracts import (  # noqa: E402
     classify_text,
     company_name,
     extract_accession,
     extract_cik,
     extract_hit_document,
+    hit_exhibit_type_allowed,
+    infer_title,
     parse_filing_index,
     title_exclusion_reason,
     title_matches,
     valid_user_agent,
 )
+from shard_sec_candidates import merge, split  # noqa: E402
 
 
 class SecDiscoveryTests(unittest.TestCase):
@@ -99,6 +106,130 @@ class SecDiscoveryTests(unittest.TestCase):
         self.assertIn("standalone amendment", title_exclusion_reason(supply, "3 TO AMENDED AND RESTATED SUPPLY AGREEMENT"))
         self.assertIn("standalone amendment", title_exclusion_reason(supply, "Second Amendment to Supply Agreement"))
         self.assertIsNone(title_exclusion_reason(supply, "Amended and Restated Supply Agreement"))
+
+    def test_other_document_types_are_screened_from_commercial_categories(self):
+        services = {"id": "services_outsourcing"}
+        for title, reason in (
+            ("Placement Agency Agreement", "securities"),
+            ("At-The-Market Sales Agreement", "securities"),
+            ("Loan and Security Agreement", "financing"),
+            ("Executive Employment Agreement", "employment"),
+            ("Confidentiality and Non-Competition Agreement", "employment"),
+            ("Investment Advisory Services Agreement", "fund or trust"),
+            ("Real Estate Development Agreement", "real estate"),
+        ):
+            self.assertIn(reason, title_exclusion_reason(services, title), title)
+        for title in (
+            "Master Services Agreement", "Transition Services Agreement", "Mutual Non-Disclosure Agreement",
+            "Collaboration and License Agreement", "Power Purchase Agreement", "Asset Purchase Agreement",
+            "Stock Purchase Agreement", "Data Processing Agreement", "Amended and Restated Supply Agreement",
+        ):
+            self.assertIsNone(title_exclusion_reason(services, title), title)
+
+    def test_search_hits_outside_the_wanted_exhibit_types_are_skipped_early(self):
+        self.assertTrue(hit_exhibit_type_allowed({"_source": {"file_type": "EX-10.25"}}, ("EX-10",)))
+        self.assertTrue(hit_exhibit_type_allowed({"_source": {"file_type": "ex-2.1"}}, ("EX-2", "EX-10")))
+        self.assertFalse(hit_exhibit_type_allowed({"_source": {"file_type": "8-K"}}, ("EX-10",)))
+        self.assertFalse(hit_exhibit_type_allowed({"_source": {"file_type": "EX-99.1"}}, ("EX-10",)))
+        self.assertTrue(hit_exhibit_type_allowed({"_source": {}}, ("EX-10",)))
+
+    def test_title_can_be_inferred_from_a_newer_category(self):
+        category = {"title_phrases": ["services agreement", "master services agreement"]}
+        opening = "Exhibit 10.4. MASTER SERVICES AGREEMENT. This agreement is made between the parties."
+        self.assertIn("MASTER SERVICES AGREEMENT", infer_title("EX-10.4", opening, "EX-10.4", category))
+        self.assertEqual(infer_title("EX-10.4", "No title here. " * 20, "EX-10.4", category), "Material Contract (EX-10.4)")
+        self.assertEqual(infer_title("Hosting Agreement", opening, "EX-10.4", category), "Hosting Agreement")
+
+    def test_shards_round_trip_without_losing_or_repeating_candidates(self):
+        rows = [
+            {"contract_category": "a", "source_url": "u1", "discovery_content_sha256": "h1", "company": "One"},
+            {"contract_category": "b", "source_url": "u2", "discovery_content_sha256": "h2", "company": "Two"},
+        ]
+        shards = split(rows, ["a", "b", "c"])
+        self.assertEqual({key: len(value) for key, value in shards.items()}, {"a": 1, "b": 1, "c": 0})
+        shards["c"].append({"contract_category": "c", "source_url": "u3", "discovery_content_sha256": "h3"})
+        shards["c"].append({"contract_category": "c", "source_url": "u1", "discovery_content_sha256": "h1"})
+        shards["b"].append({"contract_category": "b", "source_url": "u4", "discovery_content_sha256": "h3"})
+        merged = merge(shards, ["a", "b", "c"])
+        self.assertEqual([row["source_url"] for row in merged], ["u1", "u2", "u4"])
+        self.assertEqual(merged[0]["company"], "One")
+        self.assertEqual(merged[2]["contract_category"], "b")
+
+    def test_discovery_loop_accepts_screens_and_resumes_without_real_requests(self):
+        body = ("MASTER SERVICES AGREEMENT This Master Services Agreement is made between the parties. "
+                + "The provider shall perform the services described in each statement of work. " * 90)
+
+        def hit(accession, document, company, file_type):
+            return {"_id": f"{accession}:{document}", "_source": {
+                "ciks": ["0000000042"], "display_names": [f"{company}  (CIK 0000000042)"],
+                "form": "8-K", "file_date": "2025-03-01", "file_type": file_type, "adsh": accession,
+            }}
+
+        def index(description, document, exhibit_type="EX-10.1"):
+            return (f'<table class="tableFile"><tr><td>2</td><td>{description}</td>'
+                    f'<td><a href="{document}">{document}</a></td><td>{exhibit_type}</td><td>90 KB</td></tr></table>').encode()
+
+        hits = [
+            hit("0000000042-25-000001", "msa.htm", "Alpha Corp", "EX-10.1"),
+            hit("0000000042-25-000002", "body.htm", "Beta Corp", "8-K"),            # not an exhibit: skipped early
+            hit("0000000042-25-000003", "employ.htm", "Gamma Corp", "EX-10.2"),      # employment title: screened
+            hit("0000000042-25-000004", "msa2.htm", "Alpha Corp", "EX-10.1"),       # same company: skipped
+            hit("0000000042-25-000005", "msa3.htm", "Delta Corp", "EX-10.3"),
+        ]
+        requested = []
+
+        class StubClient:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def get(self, url):
+                requested.append(url)
+                if "efts.sec.gov" in url:
+                    return json.dumps({"hits": {"hits": hits if "from=0" in url else []}}).encode(), url
+                if url.endswith("000001-index.html"):
+                    return index("Master Services Agreement", "msa.htm"), url
+                if url.endswith("000003-index.html"):
+                    return index("Employment Services Agreement", "employ.htm", "EX-10.2"), url
+                if url.endswith("000005-index.html"):
+                    return index("EX-10.3", "msa3.htm", "EX-10.3"), url
+                if url.endswith(("msa.htm", "employ.htm")):
+                    return body.encode(), url
+                if url.endswith("msa3.htm"):
+                    return (body + " Different closing words.").encode(), url
+                raise AssertionError(f"unexpected request: {url}")
+
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            categories = folder / "categories.json"
+            categories.write_text(json.dumps({"categories": [{
+                "id": "services_outsourcing", "label": "Services", "source": "sec_edgar",
+                "queries": ['"master services agreement"'],
+                "match_phrases": ["master services agreement", "services agreement"],
+                "title_phrases": ["master services agreement", "services agreement"],
+                "exhibit_types": ["EX-10"], "target": 2,
+            }]}), encoding="utf-8")
+            output = folder / "candidates.csv"
+            arguments = [
+                "--user-agent", "ClauseMap tester@example.invalid", "--categories", str(categories),
+                "--output", str(output), "--target", "50", "--pages-per-query", "2", "--delay", "0.2",
+                "--cache-dir", str(folder / "cache"),
+            ]
+            with mock.patch.object(discover_sec_contracts, "SecClient", StubClient), \
+                    mock.patch("builtins.print"):
+                self.assertEqual(discover_sec_contracts.discover(discover_sec_contracts.parse_args(arguments)), 0)
+                rows = discover_sec_contracts.read_candidates(output)
+                self.assertEqual([row["company"] for row in rows], ["Alpha Corp", "Delta Corp"])
+                self.assertEqual(rows[0]["document_title"], "Master Services Agreement")
+                self.assertIn("MASTER SERVICES AGREEMENT", rows[1]["document_title"].upper())
+                self.assertFalse(any("000002-index" in url or "000004-index" in url for url in requested))
+                self.assertEqual(sum("efts.sec.gov" in url for url in requested), 1)  # category target of 2 stops the search
+
+                requested.clear()
+                self.assertEqual(
+                    discover_sec_contracts.discover(discover_sec_contracts.parse_args(arguments + ["--resume"])), 0,
+                )
+                self.assertEqual(requested, [])  # already at target: nothing is requested again
+                self.assertEqual(len(discover_sec_contracts.read_candidates(output)), 2)
 
 
 if __name__ == "__main__":

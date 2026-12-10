@@ -4,6 +4,7 @@
 import csv
 import hashlib
 import re
+import zlib
 from collections import defaultdict
 from pathlib import Path
 
@@ -177,6 +178,18 @@ def classify_document(source, body: str):
         (r"\b(?:PATENT\s*(?:&|AND)\s*)?TECHNOLOGY LICEN[CS]E AGREEMENT\b", "technology_license", "technology_or_patent_license"),
         (r"\bMASTER FULFILLMENT SYSTEM ACQUISITION.{0,30}SOFTWARE LICEN[CS]E AGREEMENT\b", "technology_license", "software_and_system_acquisition"),
         (r"\bLICEN[CS]E,? DEVELOPMENT AND COMMERCIALIZATION AGREEMENT\b", "commercialization", "license_development_commercialization"),
+        # Specific service and technology agreement names come before the generic
+        # "services agreement" rule so that, for example, a hosting services agreement
+        # is not recorded as a general services agreement.
+        (r"\bSOFTWARE[- ]AS[- ]A[- ]SERVICE\b|\bSAAS\b.{0,20}AGREEMENT\b|\bMASTER SUBSCRIPTION AGREEMENT\b", "saas_cloud_data", "software_as_a_service"),
+        (r"\bCLOUD (?:SERVICES )?AGREEMENT\b|\bHOSTING (?:SERVICES )?AGREEMENT\b|\bPLATFORM (?:SERVICES )?AGREEMENT\b", "saas_cloud_data", "cloud_hosting_platform"),
+        (r"\bDATA (?:LICEN[CS]E|PROCESSING) AGREEMENT\b", "saas_cloud_data", "data_license_or_processing"),
+        (r"\bSOFTWARE DEVELOPMENT AGREEMENT\b", "development_collaboration", "software_development"),
+        (r"\bTRANSITION SERVICES AGREEMENT\b", "services", "transition_services"),
+        (r"\bMASTER SERVICES? AGREEMENT\b", "services", "master_services"),
+        (r"\b(?:PROFESSIONAL|MANAGED|SUPPORT|CONSULTING) SERVICES AGREEMENT\b|\bOUTSOURCING AGREEMENT\b", "services", "professional_or_outsourced_services"),
+        (r"\b(?:LOGISTICS|TRANSPORTATION|WAREHOUS(?:E|ING)|TERMINAL|MAINTENANCE) (?:SERVICES )?AGREEMENT\b|\bFULFILLMENT AGREEMENT\b|\bOPERATIONS? AND MAINTENANCE AGREEMENT\b|\bTHROUGHPUT AGREEMENT\b", "logistics_operations", "logistics_operations_maintenance"),
+        (r"\b(?:CO-?PROMOTION|CO-?MARKETING|MARKETING(?: SERVICES)?|SPONSORSHIP|REFERRAL|ADVERTISING|PROMOTION|ENDORSEMENT|SALES AGENCY|COMMERCIAL AGENCY) AGREEMENT\b", "marketing_promotion", "marketing_agency_promotion"),
         (r"\bSERVICES AGREEMENT\b", "services", "services"),
         (r"\bSOFTWARE LICEN[CS](?:E|ING) AGREEMENT\b", "technology_license", "software_license"),
         (r"\bJOINT VENTURE.{0,30}SOFTWARE LICEN[CS]E AGREEMENT\b", "technology_license", "joint_venture_software_license"),
@@ -188,6 +201,20 @@ def classify_document(source, body: str):
         (r"\bAGREEMENT AND PLAN OF MERGER\b|\bMERGER AGREEMENT\b", "corporate_transaction", "merger"),
         (r"\bSTOCK PURCHASE AGREEMENT\b", "corporate_transaction", "stock_purchase"),
         (r"\bASSET PURCHASE AGREEMENT\b", "corporate_transaction", "asset_purchase"),
+        # Agreement types added with the 2026-12 expansion. They sit after the original
+        # rules so no previously classified document changes type.
+        (r"\b(?:SHARE|MEMBERSHIP INTEREST) PURCHASE AGREEMENT\b", "corporate_transaction", "share_or_interest_purchase"),
+        (r"\bJOINT VENTURE AGREEMENT\b|\bSTRATEGIC ALLIANCE AGREEMENT\b", "corporate_transaction", "joint_venture_or_alliance"),
+        (r"\b(?:COLLABORATION|JOINT DEVELOPMENT|CO-?DEVELOPMENT|RESEARCH AND DEVELOPMENT|SPONSORED RESEARCH|RESEARCH|CLINICAL TRIAL)(?: AND LICEN[CS]E)? AGREEMENT\b", "development_collaboration", "research_development_collaboration"),
+        (r"\bPOWER PURCHASE AGREEMENT\b|\bOFF-?TAKE AGREEMENT\b|\bTOLLING AGREEMENT\b|\bENERGY SERVICES AGREEMENT\b|\bINTERCONNECTION AGREEMENT\b", "energy_construction", "energy_offtake_tolling"),
+        (r"\bENGINEERING, PROCUREMENT,? AND CONSTRUCTION\b|\bEPC (?:AGREEMENT|CONTRACT)\b|\bCONSTRUCTION (?:AGREEMENT|CONTRACT)\b|\bDESIGN-BUILD AGREEMENT\b", "energy_construction", "construction"),
+        (r"\b(?:MUTUAL )?(?:NON-?DISCLOSURE|CONFIDENTIALITY|CONFIDENTIAL DISCLOSURE) AGREEMENT\b", "confidentiality_agreement", "non_disclosure"),
+        (r"\b(?:TRADEMARK|BRAND|CONTENT) LICEN[CS]E AGREEMENT\b|\bPUBLISHING AGREEMENT\b", "brand_content_license", "trademark_brand_content_license"),
+        (r"\b(?:MASTER )?FRANCHISE AGREEMENT\b", "brand_content_license", "franchise"),
+        (r"\bEQUIPMENT (?:PURCHASE|LEASE|RENTAL|SUPPLY) AGREEMENT\b|\bMASTER EQUIPMENT LEASE\b|\bMASTER PURCHASE AGREEMENT\b", "equipment_purchase_lease", "equipment_purchase_or_lease"),
+        (r"\b(?:CONTRACT )?MANUFACTURING AGREEMENT\b|\bPROCUREMENT AGREEMENT\b", "supply_manufacturing", "manufacturing_or_procurement"),
+        (r"\bDEVELOPMENT AGREEMENT\b", "development_collaboration", "development"),
+        (r"\bLICEN[CS]E AGREEMENT\b", "technology_license", "license"),
     ]
     for zone in (title_zone, fallback_zone):
         for pattern, candidate_type, candidate_subtype in rules:
@@ -225,9 +252,27 @@ def document_nature(classification, source_kind: str) -> str:
     return "sec_filing_exhibit_unclassified"
 
 
-def shingle_set(text: str, size: int = 8):
+SHINGLE_SAMPLE = 8
+
+
+def shingle_set(text: str, size: int = 8, sample: int = SHINGLE_SAMPLE):
+    """A deterministic one-in-`sample` subset of the text's hashed word shingles.
+
+    Keeping every shingle of every document as word tuples needs gigabytes once the
+    corpus holds a few thousand long agreements. Hashing each shingle and keeping
+    those whose hash is divisible by `sample` gives an unbiased estimate of the same
+    Jaccard similarity in a fraction of the memory. Short texts keep every shingle.
+    """
     words = re.findall(r"[a-z0-9]+", text.casefold())
-    return {tuple(words[index:index + size]) for index in range(max(0, len(words) - size + 1))}
+    count = max(0, len(words) - size + 1)
+    if count < 400:
+        sample = 1
+    hashes = set()
+    for index in range(count):
+        value = zlib.crc32(" ".join(words[index:index + size]).encode("utf-8"))
+        if value % sample == 0:
+            hashes.add(value)
+    return hashes
 
 
 def find_duplicates(records, bodies):

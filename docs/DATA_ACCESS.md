@@ -2,7 +2,7 @@
 
 ## SEC EDGAR policy check
 
-- **Policy checked:** 2026-09-20
+- **Policy checked:** 2026-12-10 (previously 2026-09-20; the fair-access wording was unchanged)
 - **Official developer page:** https://www.sec.gov/about/developer-resources
 - **Official rate-control announcement:** https://www.sec.gov/filergroup/announcements-old/new-rate-control-limits
 - **Official developer/user-agent FAQ:** https://www.sec.gov/about/webmaster-frequently-asked-questions
@@ -14,8 +14,13 @@ total of 10 requests per second. ClauseMap's existing scripts use a single-proce
 default delay of 0.25 seconds between SEC requests (a maximum configured pace of four
 requests per second, excluding network time).
 
+`scripts/run_sec_expansion.sh` runs discovery in three processes. Each waits at
+least 0.4 seconds between its own requests, a combined ceiling of 7.5 requests per
+second, and skips search hits that are not exhibits of the wanted type before
+requesting their filing index.
+
 The SEC policy can change. The official SEC pages above were rechecked immediately
-before the 2026-09-20 expansion run. Recheck them before each later material collection
+before the 2026-09-20 and 2026-12-10 expansion runs. Recheck them before each later material collection
 run and update the date and implementation if required.
 
 ## Identity and contact
