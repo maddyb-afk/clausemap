@@ -300,6 +300,7 @@ def build_prompt(prepared, clause, pool, category):
                 candidate["agreement_type"], candidate.get("agreement_subtype", ""),
             ]))))
             + _meta_line("Source", "published online terms" if candidate["source_kind"] != "sec_edgar" else "SEC EDGAR exhibit")
+            + _meta_line("Practice area", (candidate.get("practice_area") or "").replace("_", " "))
             + f"Execution status: {candidate['execution_status'].replace('_', ' ') or 'unknown'}\n"
             + _meta_line("Governing law", candidate["governing_law"])
             + _meta_line("Effective date", candidate.get("effective_date", ""))

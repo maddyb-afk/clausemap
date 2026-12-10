@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_corpus_manifest import classify_document, document_id, shingle_set  # noqa: E402
+from build_corpus_manifest import classify_document, document_id, practice_areas, shingle_set  # noqa: E402
 
 
 class CorpusManifestTests(unittest.TestCase):
@@ -51,6 +51,13 @@ class CorpusManifestTests(unittest.TestCase):
         self.assertEqual(kind("SOFTWARE LICENSE AGREEMENT"), ("technology_license", "software_license"))
         self.assertEqual(kind("SUPPLY AGREEMENT"), ("supply_manufacturing", "supply"))
         self.assertEqual(kind("ADMINISTRATIVE SERVICES AGREEMENT"), ("services", "services"))
+
+    def test_every_source_category_declares_a_known_practice_area(self):
+        areas = practice_areas(ROOT)
+        self.assertEqual(areas["corporate_transactions_alliances"], "corporate")
+        self.assertEqual(areas["services_outsourcing"], "commercial")
+        self.assertEqual(areas["technology_service_agreements"], "commercial")
+        self.assertLessEqual(set(areas.values()), {"commercial", "corporate"})
 
     def test_sampled_shingles_still_separate_duplicates_from_different_texts(self):
         base = " ".join(f"clause {n} the supplier shall deliver goods number {n} on time" for n in range(900))

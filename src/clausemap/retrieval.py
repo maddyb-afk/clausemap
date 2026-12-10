@@ -115,7 +115,7 @@ def load_document_metadata(manifest_path: Path):
         "source_company", "parties", "agreement_subtype", "effective_date", "document_nature",
         "amendment_or_version", "completeness_status", "human_review_status", "audit_flags",
         "sec_filing_form", "sec_filing_date", "sec_exhibit", "sec_accession", "retrieval_date",
-        "duplicate_of_document_id",
+        "duplicate_of_document_id", "practice_area",
     )
     metadata = {}
     manifest_path = Path(manifest_path)
@@ -466,6 +466,7 @@ def build_candidate_pool(
             "filing_date": extra.get("sec_filing_date", ""),
             "filing_exhibit": extra.get("sec_exhibit", ""),
             "completeness_status": extra.get("completeness_status", ""),
+            "practice_area": extra.get("practice_area", ""),
             "retrieval_basis": row["retrieval_basis"],
             "focus_offset": focus_offset,
             "retrieval": {

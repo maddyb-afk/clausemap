@@ -5,6 +5,7 @@
     {
       "id": "technology_service_agreements",
       "label": "Technology and online service agreements",
+      "practice_area": "commercial",
       "source": "canonical_company_pages",
       "description": "Public clickwrap, browsewrap, subscription, cloud, platform, and related technology-service agreements.",
       "queries": []
@@ -12,6 +13,7 @@
     {
       "id": "ip_technology_licenses",
       "label": "IP and technology licence agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements licensing software, patents, technology, trademarks, content, or other intellectual property.",
       "queries": [
@@ -42,6 +44,7 @@
     {
       "id": "sales_distribution_commercialization",
       "label": "Sales, distribution, reseller, and commercialization agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Commercial agreements appointing distributors, resellers, dealers, sales representatives, channel partners, or commercialization partners.",
       "queries": [
@@ -77,6 +80,7 @@
     {
       "id": "supply_procurement_manufacturing",
       "label": "Supply, procurement, and manufacturing agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements for procurement, supply, purchase, contract manufacturing, fabrication, or production of goods and components.",
       "queries": [
@@ -110,6 +114,7 @@
     {
       "id": "corporate_transactions_alliances",
       "label": "Corporate transactions and strategic alliances",
+      "practice_area": "corporate",
       "source": "sec_edgar",
       "description": "Merger, stock purchase, asset purchase, joint venture, and strategic alliance agreements documenting business combinations or shared ventures.",
       "queries": [
@@ -150,6 +155,7 @@
     {
       "id": "services_outsourcing",
       "label": "Services, outsourcing, and transition services agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements under which one business provides professional, managed, outsourced, support, or transition services to another.",
       "queries": [
@@ -189,6 +195,7 @@
     {
       "id": "saas_cloud_data",
       "label": "Software-as-a-service, cloud, hosting, development, and data agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Negotiated agreements for hosted software, cloud or platform services, software development, and data licensing or processing.",
       "queries": [
@@ -241,6 +248,7 @@
     {
       "id": "research_development_collaboration",
       "label": "Research, development, and collaboration agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements to research, develop, or co-develop products or technology, including collaboration and sponsored research.",
       "queries": [
@@ -282,6 +290,7 @@
     {
       "id": "marketing_agency_promotion",
       "label": "Marketing, promotion, agency, and referral agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements to market, promote, sponsor, refer, or sell another party's products or services.",
       "queries": [
@@ -325,6 +334,7 @@
     {
       "id": "logistics_operations_maintenance",
       "label": "Logistics, operations, and maintenance agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements for transportation, warehousing, fulfilment, or the operation and maintenance of facilities and equipment.",
       "queries": [
@@ -372,6 +382,7 @@
     {
       "id": "energy_construction_offtake",
       "label": "Energy, offtake, tolling, and construction agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Power purchase, offtake, tolling, and engineering or construction agreements.",
       "queries": [
@@ -414,6 +425,7 @@
     {
       "id": "confidentiality_nondisclosure",
       "label": "Confidentiality and non-disclosure agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Stand-alone business confidentiality and non-disclosure agreements.",
       "queries": [
@@ -441,6 +453,7 @@
     {
       "id": "brand_content_franchise",
       "label": "Trademark, brand, content, and franchise agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements licensing trademarks, brands, or content, and franchise agreements.",
       "queries": [
@@ -474,6 +487,7 @@
     {
       "id": "equipment_purchase_lease",
       "label": "Equipment purchase, rental, and lease agreements",
+      "practice_area": "commercial",
       "source": "sec_edgar",
       "description": "Agreements for the purchase, rental, or lease of equipment and other goods.",
       "queries": [
@@ -502,5 +516,9 @@
         "EX-10"
       ]
     }
-  ]
+  ],
+  "practice_areas": {
+    "commercial": "Commercial contracts between businesses, and published online terms",
+    "corporate": "Corporate transactions: mergers, share and asset purchases, joint ventures"
+  }
 }

@@ -3,6 +3,7 @@
 
 import csv
 import hashlib
+import json
 import re
 import zlib
 from collections import defaultdict
@@ -18,7 +19,7 @@ FIELDS = [
     "extracted_text_hash_sha256", "extraction_status", "human_review_status",
     "provenance_cluster_id", "provenance_cluster_status", "extraction_pipeline_version",
     "canonical_text_status",
-    "source_kind", "source_category_label", "sec_cik", "sec_accession",
+    "source_kind", "source_category_label", "practice_area", "sec_cik", "sec_accession",
     "sec_filing_form", "sec_filing_date", "sec_exhibit", "sec_filing_url",
     "duplicate_of_document_id", "audit_flags", "rights_redistribution_status",
 ]
@@ -332,8 +333,22 @@ def assign_provenance_clusters(records, duplicate_of):
         )
 
 
+def practice_areas(root: Path):
+    """`{source category: practice area}` from the collection configuration.
+
+    Every document carries the area of the category it was collected under, so that
+    agreements from different areas of practice are never presented as one pool.
+    """
+    path = root / "corpus/categories.json"
+    if not path.is_file():
+        return {}
+    categories = json.loads(path.read_text(encoding="utf-8")).get("categories", [])
+    return {item["id"]: item.get("practice_area", "unknown") for item in categories}
+
+
 def build(root: Path):
     registry = read_csv(root / "corpus/source_registry.csv")
+    areas = practice_areas(root)
     collected = {
         (row["company"].casefold(), row["source_url"]): row
         for row in read_csv(root / "corpus/sources.csv")
@@ -413,6 +428,7 @@ def build(root: Path):
             "canonical_text_status": "not_established",
             "source_kind": source.get("source_kind") or "unknown",
             "source_category_label": source.get("contract_category") or "unknown",
+            "practice_area": areas.get(source.get("contract_category", ""), "unknown"),
             "sec_cik": source.get("sec_cik") or "unknown",
             "sec_accession": source.get("sec_accession") or "unknown",
             "sec_filing_form": source.get("sec_filing_form") or "unknown",

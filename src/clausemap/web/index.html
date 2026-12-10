@@ -341,6 +341,7 @@ function statusChip(status) {
 
 function metaChips(item) {
   const chips = [h("span", { class: "chip" }, sentence(item.agreement_subtype && known(item.agreement_subtype) ? item.agreement_subtype : item.agreement_type)), statusChip(item.execution_status)];
+  if (known(item.practice_area)) chips.unshift(h("span", { class: "chip", title: "The area of practice this agreement was collected under" }, sentence(item.practice_area) + " area"));
   if (known(item.governing_law)) chips.push(h("span", { class: "chip" }, item.governing_law));
   if (known(item.effective_date)) chips.push(h("span", { class: "chip" }, "Effective " + item.effective_date));
   else if (known(item.filing_date)) chips.push(h("span", { class: "chip" }, "Filed " + item.filing_date));
