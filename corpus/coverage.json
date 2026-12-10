@@ -1,84 +1,84 @@
 {
   "categories": {
     "assignment": {
-      "candidate_documents": 130,
-      "candidate_spans": 471
+      "candidate_documents": 843,
+      "candidate_spans": 3174
     },
     "confidentiality": {
-      "candidate_documents": 108,
-      "candidate_spans": 471
+      "candidate_documents": 721,
+      "candidate_spans": 4258
     },
     "data_privacy": {
-      "candidate_documents": 74,
-      "candidate_spans": 349
+      "candidate_documents": 291,
+      "candidate_spans": 1221
     },
     "disclaimers": {
-      "candidate_documents": 95,
-      "candidate_spans": 186
+      "candidate_documents": 519,
+      "candidate_spans": 1011
     },
     "dispute_resolution": {
-      "candidate_documents": 117,
-      "candidate_spans": 392
+      "candidate_documents": 718,
+      "candidate_spans": 2118
     },
     "fees_payment": {
-      "candidate_documents": 140,
-      "candidate_spans": 1240
+      "candidate_documents": 889,
+      "candidate_spans": 6430
     },
     "force_majeure": {
-      "candidate_documents": 76,
-      "candidate_spans": 125
+      "candidate_documents": 530,
+      "candidate_spans": 1093
     },
     "governing_law": {
-      "candidate_documents": 125,
-      "candidate_spans": 273
+      "candidate_documents": 825,
+      "candidate_spans": 1491
     },
     "indemnification": {
-      "candidate_documents": 115,
-      "candidate_spans": 536
+      "candidate_documents": 782,
+      "candidate_spans": 2938
     },
     "ip_ownership": {
-      "candidate_documents": 63,
-      "candidate_spans": 111
+      "candidate_documents": 264,
+      "candidate_spans": 605
     },
     "licenses": {
-      "candidate_documents": 113,
-      "candidate_spans": 989
+      "candidate_documents": 642,
+      "candidate_spans": 6571
     },
     "limitation_of_liability": {
-      "candidate_documents": 102,
-      "candidate_spans": 225
+      "candidate_documents": 595,
+      "candidate_spans": 1371
     },
     "modification_amendment": {
-      "candidate_documents": 121,
-      "candidate_spans": 703
+      "candidate_documents": 742,
+      "candidate_spans": 3111
     },
     "parties": {
-      "candidate_documents": 84,
-      "candidate_spans": 128
+      "candidate_documents": 576,
+      "candidate_spans": 1053
     },
     "renewal": {
-      "candidate_documents": 33,
-      "candidate_spans": 57
+      "candidate_documents": 202,
+      "candidate_spans": 318
     },
     "term": {
-      "candidate_documents": 122,
-      "candidate_spans": 590
+      "candidate_documents": 811,
+      "candidate_spans": 5311
     },
     "termination": {
-      "candidate_documents": 143,
-      "candidate_spans": 1405
+      "candidate_documents": 910,
+      "candidate_spans": 7768
     },
     "warranties": {
-      "candidate_documents": 120,
-      "candidate_spans": 553
+      "candidate_documents": 796,
+      "candidate_spans": 3025
     }
   },
   "classification_status": "machine_candidate_unvalidated",
-  "documents_indexed": 156,
+  "documents_indexed": 958,
   "documents_missing_locally": 0,
   "extraction_pipeline_version": "clausemap-canonical-v1",
   "search_cue_version": "1.0.0",
-  "spans_indexed": 7609,
+  "spans_indexed": 50129,
   "taxonomy_version": "1.0.0",
   "warning": "Counts are deterministic search candidates, not lawyer-validated clause classifications."
 }
