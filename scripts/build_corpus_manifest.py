@@ -258,6 +258,10 @@ def regulator_subtype(title: str) -> str:
     return "unknown"
 
 
+# A conformed signature: "/s/" followed by a name, as in "By: /s/ Jane Doe".
+CONFORMED_SIGNATURE = re.compile(r"(?<![\w/.])/[sS]/\s*[A-Z\[]")
+
+
 def classify_document(source, body: str):
     if source.get("source_kind") == "canonical_web":
         return {
@@ -363,9 +367,19 @@ def classify_document(source, body: str):
             _, _, agreement_type, subtype = min(found)
             break
 
+    # "/s/ Jane Doe" is how a filed copy shows that the original was signed. It is
+    # stronger evidence of execution than any wording, and outweighs "Form of" in
+    # the opening, which is often only the heading of an attached exhibit.
+    if CONFORMED_SIGNATURE.search(body):
+        flags.append("conformed_signature_present")
+        if "possible_template_or_model_form" in flags:
+            flags.remove("possible_template_or_model_form")
     if "possible_template_or_model_form" in flags:
         execution = "possible_template_or_model_form"
-    elif re.search(r"\bEXECUTION (?:COPY|VERSION)\b|\bIN WITNESS WHEREOF\b|\bSIGNATURES? ON (?:THE )?FOLLOWING PAGE\b", body, re.IGNORECASE):
+    elif "conformed_signature_present" in flags or re.search(
+        r"\bEXECUTION (?:COPY|VERSION)\b|\bIN WITNESS WHEREOF\b|\bSIGNATURES? ON (?:THE )?FOLLOWING PAGE\b",
+        body, re.IGNORECASE,
+    ):
         execution = "appears_executed_unverified"
     else:
         execution = "unknown"

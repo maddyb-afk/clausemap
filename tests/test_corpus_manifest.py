@@ -46,6 +46,22 @@ class CorpusManifestTests(unittest.TestCase):
         )
         self.assertEqual(result["agreement_type"], "termination_agreement")
 
+    def test_a_conformed_signature_marks_an_agreement_as_appearing_executed(self):
+        def status(body):
+            result = classify_document({"source_kind": "sec_edgar", "document_title": "Supply Agreement"}, body)
+            return result["execution_status"], document_nature(result, "sec_edgar")
+
+        unsigned = "SUPPLY AGREEMENT This Supply Agreement is made between A and B. Supplier shall supply."
+        self.assertEqual(status(unsigned), ("unknown", "sec_filing_exhibit_unclassified"))
+        signed = unsigned + " ACME INC. By: /s/ Jane Doe Name: Jane Doe Title: Chief Executive Officer"
+        self.assertEqual(status(signed), ("appears_executed_unverified", "executed_agreement_candidate"))
+        # "Form of" in the opening does not outweigh an actual signature block.
+        form = "SUPPLY AGREEMENT Exhibit A Form of Purchase Order. " + unsigned
+        self.assertEqual(status(form)[0], "possible_template_or_model_form")
+        self.assertEqual(status(form + " By: /s/ Jane Doe")[0], "appears_executed_unverified")
+        # A path or a fraction is not a signature.
+        self.assertEqual(status(unsigned + " See http://example.com/s/ and/or items/s/3.")[0], "unknown")
+
     def test_standalone_amendment_is_flagged(self):
         result = classify_document(
             {"source_kind": "sec_edgar", "document_title": "Commercialization Agreement"},
