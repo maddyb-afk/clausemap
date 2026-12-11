@@ -11,8 +11,7 @@ and corporate agreements.
 AI output is never brought forth. Every quoted passage is copied by code from the
 filed and executed listed-company agreements, so a clause cannot be made up.
 
-Built by Madhav Behl, a lawyer (Bar Council of India), as an open-source
-legal-engineering project.
+Built by Madhav Behl as an open-source legal-engineering project.
 
 ## New here?
 
