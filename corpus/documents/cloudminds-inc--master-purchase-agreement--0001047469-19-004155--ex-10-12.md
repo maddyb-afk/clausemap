@@ -1,8 +1,8 @@
 ---
 company: "CloudMinds Inc."
 document_title: "Master Purchase Agreement"
-agreement_type: "Equipment purchase, rental, and lease agreements"
-contract_category: "equipment_purchase_lease"
+agreement_type: "Supply, procurement, and manufacturing agreements"
+contract_category: "supply_procurement_manufacturing"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1770540/000104746919004155/a2239025zex-10_12.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1770540/000104746919004155/a2239025zex-10_12.htm"

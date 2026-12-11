@@ -1,8 +1,8 @@
 ---
 company: "Brookfield Asset Management Ltd."
 document_title: "License Agreement"
-agreement_type: "IP and technology licence agreements"
-contract_category: "ip_technology_licenses"
+agreement_type: "Trademark, brand, content, and franchise agreements"
+contract_category: "brand_content_franchise"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1937926/000119312522264603/d349441dex105.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1937926/000119312522264603/d349441dex105.htm"

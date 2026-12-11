@@ -1,8 +1,8 @@
 ---
 company: "LM FUNDING AMERICA, INC."
 document_title: "Software License Agreement"
-agreement_type: "IP and technology licence agreements"
-contract_category: "ip_technology_licenses"
+agreement_type: "Services, outsourcing, and transition services agreements"
+contract_category: "services_outsourcing"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1640384/000095017024038953/lmfa-ex10_15.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1640384/000095017024038953/lmfa-ex10_15.htm"

@@ -1,8 +1,8 @@
 ---
 company: "Glimpse Group, Inc."
 document_title: "Master Purchase Agreement"
-agreement_type: "Equipment purchase, rental, and lease agreements"
-contract_category: "equipment_purchase_lease"
+agreement_type: "Corporate transactions and strategic alliances"
+contract_category: "corporate_transactions_alliances"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1854445/000149315226032261/ex10-1.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1854445/000149315226032261/ex10-1.htm"

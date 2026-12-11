@@ -1,8 +1,8 @@
 ---
 company: "SEALSQ Corp"
 document_title: "Master Purchase Agreement"
-agreement_type: "Equipment purchase, rental, and lease agreements"
-contract_category: "equipment_purchase_lease"
+agreement_type: "Supply, procurement, and manufacturing agreements"
+contract_category: "supply_procurement_manufacturing"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1951222/000119380523000183/e618181_ex10-27.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1951222/000119380523000183/e618181_ex10-27.htm"

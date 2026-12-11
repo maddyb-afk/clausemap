@@ -1,8 +1,8 @@
 ---
 company: "Cell Source, Inc."
 document_title: "Sponsorship Agreement"
-agreement_type: "Marketing, promotion, agency, and referral agreements"
-contract_category: "marketing_agency_promotion"
+agreement_type: "Research, development, and collaboration agreements"
+contract_category: "research_development_collaboration"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1569340/000116552719000034/ex10-39.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1569340/000116552719000034/ex10-39.htm"

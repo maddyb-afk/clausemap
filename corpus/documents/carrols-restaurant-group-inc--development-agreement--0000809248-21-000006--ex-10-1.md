@@ -1,8 +1,8 @@
 ---
 company: "CARROLS RESTAURANT GROUP, INC."
 document_title: "Development Agreement"
-agreement_type: "Research, development, and collaboration agreements"
-contract_category: "research_development_collaboration"
+agreement_type: "Trademark, brand, content, and franchise agreements"
+contract_category: "brand_content_franchise"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/809248/000080924821000006/executedcarrolsada.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/809248/000080924821000006/executedcarrolsada.htm"

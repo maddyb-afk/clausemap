@@ -1,8 +1,8 @@
 ---
 company: "Cardlytics, Inc."
 document_title: "Maintenance Agreement"
-agreement_type: "Logistics, operations, and maintenance agreements"
-contract_category: "logistics_operations_maintenance"
+agreement_type: "IP and technology licence agreements"
+contract_category: "ip_technology_licenses"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1666071/000119312518010003/d338035dex1016.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1666071/000119312518010003/d338035dex1016.htm"

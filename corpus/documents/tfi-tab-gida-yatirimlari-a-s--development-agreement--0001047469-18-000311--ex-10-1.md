@@ -1,8 +1,8 @@
 ---
 company: "TFI TAB GIDA YATIRIMLARI A.S."
 document_title: "Development Agreement"
-agreement_type: "Research, development, and collaboration agreements"
-contract_category: "research_development_collaboration"
+agreement_type: "Trademark, brand, content, and franchise agreements"
+contract_category: "brand_content_franchise"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1714768/000104746918000311/a2234307zex-10_1.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1714768/000104746918000311/a2234307zex-10_1.htm"

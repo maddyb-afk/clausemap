@@ -1,8 +1,8 @@
 ---
 company: "Safe & Green Development Corp"
 document_title: "MASTER PURCHASE AGREEMENT, DATED DECEMBER 17, 2023, BY AND BETWEEN SG ECHO LLC A"
-agreement_type: "Equipment purchase, rental, and lease agreements"
-contract_category: "equipment_purchase_lease"
+agreement_type: "Supply, procurement, and manufacturing agreements"
+contract_category: "supply_procurement_manufacturing"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1959023/000121390023097706/ea190439ex10-1_safeandgreen.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1959023/000121390023097706/ea190439ex10-1_safeandgreen.htm"

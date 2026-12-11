@@ -1,8 +1,8 @@
 ---
 company: "Zomedica Corp."
 document_title: "Termination of Development and Supply Agreement 9 3"
-agreement_type: "Supply, procurement, and manufacturing agreements"
-contract_category: "supply_procurement_manufacturing"
+agreement_type: "IP and technology licence agreements"
+contract_category: "ip_technology_licenses"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1684144/000165495423000712/zom_ex103.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1684144/000165495423000712/zom_ex103.htm"

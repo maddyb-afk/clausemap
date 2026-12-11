@@ -1,8 +1,8 @@
 ---
 company: "SUPER HI INTERNATIONAL HOLDING LTD."
 document_title: "Master Purchase Agreement"
-agreement_type: "Equipment purchase, rental, and lease agreements"
-contract_category: "equipment_purchase_lease"
+agreement_type: "Supply, procurement, and manufacturing agreements"
+contract_category: "supply_procurement_manufacturing"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1995306/000110465924052326/tm2331649d14_ex10-10.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1995306/000110465924052326/tm2331649d14_ex10-10.htm"

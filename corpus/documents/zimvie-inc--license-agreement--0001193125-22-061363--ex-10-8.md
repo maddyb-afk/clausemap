@@ -1,8 +1,8 @@
 ---
 company: "ZimVie Inc."
 document_title: "License Agreement"
-agreement_type: "IP and technology licence agreements"
-contract_category: "ip_technology_licenses"
+agreement_type: "Trademark, brand, content, and franchise agreements"
+contract_category: "brand_content_franchise"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1876588/000119312522061363/d344280dex108.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1876588/000119312522061363/d344280dex108.htm"

@@ -1,8 +1,8 @@
 ---
 company: "RxSight, Inc."
 document_title: "Maintenance Agreement"
-agreement_type: "Logistics, operations, and maintenance agreements"
-contract_category: "logistics_operations_maintenance"
+agreement_type: "IP and technology licence agreements"
+contract_category: "ip_technology_licenses"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1111485/000119312521211793/d237930dex108.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1111485/000119312521211793/d237930dex108.htm"

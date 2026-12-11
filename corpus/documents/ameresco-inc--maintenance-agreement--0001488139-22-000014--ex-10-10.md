@@ -1,8 +1,8 @@
 ---
 company: "Ameresco, Inc."
 document_title: "Maintenance Agreement"
-agreement_type: "Logistics, operations, and maintenance agreements"
-contract_category: "logistics_operations_maintenance"
+agreement_type: "Energy, offtake, tolling, and construction agreements"
+contract_category: "energy_construction_offtake"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1488139/000148813922000014/ex-1010epcm_10x20x21xsce.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1488139/000148813922000014/ex-1010epcm_10x20x21xsce.htm"

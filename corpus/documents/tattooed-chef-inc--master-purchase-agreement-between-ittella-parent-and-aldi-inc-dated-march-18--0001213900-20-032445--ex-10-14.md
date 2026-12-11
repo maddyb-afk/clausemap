@@ -1,8 +1,8 @@
 ---
 company: "Tattooed Chef, Inc."
 document_title: "MASTER PURCHASE AGREEMENT BETWEEN ITTELLA PARENT AND ALDI INC., DATED MARCH 18,"
-agreement_type: "Equipment purchase, rental, and lease agreements"
-contract_category: "equipment_purchase_lease"
+agreement_type: "Supply, procurement, and manufacturing agreements"
+contract_category: "supply_procurement_manufacturing"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1741231/000121390020032445/ea127797ex10-14_tattooed.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1741231/000121390020032445/ea127797ex10-14_tattooed.htm"

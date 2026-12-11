@@ -1,8 +1,8 @@
 ---
 company: "BridgeBio Pharma, Inc."
 document_title: "2 BridgeBio Manufacturing and Supply Agreement 2 1"
-agreement_type: "Supply, procurement, and manufacturing agreements"
-contract_category: "supply_procurement_manufacturing"
+agreement_type: "Research, development, and collaboration agreements"
+contract_category: "research_development_collaboration"
 source_kind: "sec_edgar"
 source_url: "https://www.sec.gov/Archives/edgar/data/1743881/000156459020008260/bbio-ex1033_1343.htm"
 resolved_url: "https://www.sec.gov/Archives/edgar/data/1743881/000156459020008260/bbio-ex1033_1343.htm"
