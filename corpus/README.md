@@ -6,7 +6,13 @@ with its search phrases, the titles that count as that kind of agreement, and it
 practice area. It also lists the governing laws the SEC search can target.
 
 `sec_candidates.csv` lists every SEC exhibit the search found, whether it was
-selected or rejected, and the reason for each rejection. `sebi_candidates.csv` does
+selected or rejected, and the reason for each rejection. `reviewed_decisions.csv`
+holds the decisions taken after someone read an exhibit's opening: each row either
+excludes a document that is not a whole agreement of its type or re-files it under the
+right type, with the reason, the date and who read it. The screening script applies
+that file, so a reviewed exclusion shows in `sec_candidates.csv` as a rejection
+beginning "reviewed"; nothing leaves the corpus without a recorded reason. To
+overturn a decision, delete its row and run the rebuild below. `sebi_candidates.csv` does
 the same for SEBI circulars. `source_registry.csv` is the
 reproducible list of sources to collect. `sources.csv` records the latest collection
 attempt, including failures. `manifest.csv` is the richer ClauseMap inventory (type,
@@ -22,8 +28,10 @@ manifest, index and reports. It asks for a contact email for the SEC and keeps i
 memory only (see `docs/DATA_ACCESS.md`; recheck the SEC policy before a new run). It
 can be stopped and re-run; finished work is reused.
 
-Raw downloads are kept, with their hashes, in the Git-ignored `cache/` folder. The
-stages after the search can therefore be repeated without contacting the SEC:
+Raw downloads are kept, with their hashes, in the Git-ignored `cache/` folder, on the
+computer that ran the search. There, the stages after the search can be repeated
+without contacting the SEC. A fresh copy of the repository does not have that folder
+and does not need these steps: it only needs `clausemap build`.
 
 ```
 python scripts/audit_sec_candidates.py

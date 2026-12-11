@@ -48,8 +48,20 @@ AMENDMENT_TITLE = re.compile(r"\b(amendment|amending agreement|addendum|waiver|s
 # These are document-type screens, not legal judgments about any agreement.
 OTHER_DOCUMENT_TYPES = [
     (re.compile(r"\b(?:equity distribution|at[- ]the[- ]market|open market sale|underwriting|placement agen(?:cy|t)|"
-                r"securities purchase|registration rights|subscription agreement for|warrant agen(?:cy|t))\b"),
+                r"securities purchase|registration rights|subscription agreement for|warrant agen(?:cy|t)|"
+                # "Dealer" and "distribution" also name the selling of securities: a
+                # commercial paper programme, or the brokers who sell a fund's shares.
+                r"commercial paper|managing (?:broker[- ]?)?dealer|selected dealer|participating (?:broker[- ]?)?dealer|"
+                r"soliciting dealer|dealer[- ]manager|broker[- ]dealer agreement|mutual fund dealer|"
+                # A share offering's cover names the stock and its par value above the title
+                # of the "sales agency agreement" under which a broker sells it.
+                r"par value)\b"),
      "securities offering agreement, not a commercial contract"),
+    (re.compile(r"\btax (?:distribution|sharing|matters|receivable)\b"),
+     "tax agreement between affiliates, not a commercial contract"),
+    # A parent's promise to keep a subsidiary's capital topped up, not upkeep of anything.
+    (re.compile(r"\b(?:capital|net worth|liquidity|surplus)\b[\w ,&-]{0,40}?\bmaintenance agreement\b"),
+     "capital maintenance (financial support) agreement, not a commercial contract"),
     (re.compile(r"\b(?:credit|loan|security|pledge|guarant[ye]e?|intercreditor|indenture|note purchase|"
                 r"receivables purchase)\s+(?:and\s+\w+\s+)?agreement\b|\bindenture\b"),
      "financing agreement, not a commercial contract"),
@@ -234,6 +246,10 @@ OTHER_DOCUMENT_OPENINGS = [
      "letter rather than a complete agreement"),
     (re.compile(r"\binvestor day\b|\binvestor presentation\b|\bcleansing materials?\b|\bthis presentation\b"),
      "presentation rather than an agreement"),
+    # "Settlement and Patent License Agreement": the licence is the price of ending a
+    # lawsuit, with releases and covenants not to sue, not an ordinary commercial licence.
+    (re.compile(r"\bsettlement and\b|\bsettlement,"),
+     "settlement of a dispute rather than an ordinary commercial agreement"),
 ]
 
 

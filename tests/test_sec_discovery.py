@@ -24,7 +24,7 @@ from discover_sec_contracts import (  # noqa: E402
     title_matches,
     valid_user_agent,
 )
-from audit_sec_candidates import audit  # noqa: E402
+from audit_sec_candidates import audit, read_reviewed  # noqa: E402
 from shard_sec_candidates import carry_rejections, merge, split  # noqa: E402
 
 
@@ -204,6 +204,88 @@ class SecDiscoveryTests(unittest.TestCase):
         self.assertEqual(by_url["tsa.htm"]["selection_status"], "selected_auto_unvalidated")
         # An exhibit that cannot be read is left alone rather than guessed at.
         self.assertEqual(by_url["unseen.htm"]["selection_status"], "selected_auto_unvalidated")
+
+    def test_dealer_agreements_for_selling_securities_are_not_commercial_dealer_agreements(self):
+        category = {"id": "sales_distribution_commercialization", "label": "Sales and distribution",
+                    "title_phrases": ["dealer agreement", "distribution agreement"]}
+        for opening in (
+            "Commercial Paper Dealer Agreement 4(a)(2) Program Between: Acme Inc., as Issuer and",
+            "MANAGING BROKER-DEALER AGREEMENT This Managing Broker-Dealer Agreement is made",
+            "FORM OF SELECTED DEALER AGREEMENT WITH CAREY FINANCIAL, LLC To:",
+            "FORM OF PARTICIPATING DEALER AGREEMENT 6,000,000 Shares of Series B Preferred Stock",
+            "Broker-Dealer Agreement This agreement (together with exhibits and schedules)",
+            "TAX DISTRIBUTION AGREEMENT dated as of May 10, 2011",
+            "$10,000,000 PULASKI FINANCIAL CORP. COMMON STOCK PAR VALUE $0.01 PER SHARE DISTRIBUTION AGREEMENT",
+        ):
+            with self.subTest(opening=opening):
+                self.assertIn("not a commercial contract", opening_exclusion_reason(opening, category) or "")
+        for opening in (
+            "DEALER AGREEMENT Between XZERES WIND CORP. and [DEALER] Dated",
+            "AMENDED AND RESTATED SALES DEALER AGREEMENT This Amended and Restated Sales Dealer Agreement",
+        ):
+            with self.subTest(opening=opening):
+                self.assertIsNone(opening_exclusion_reason(opening, category))
+
+    def test_a_licence_granted_to_settle_a_lawsuit_is_screened_out(self):
+        category = {"id": "ip_technology_licenses", "label": "Licences",
+                    "title_phrases": ["patent license agreement", "license agreement"]}
+        opening = "SETTLEMENT AND PATENT LICENSE AGREEMENT This Settlement and Patent License Agreement is entered into"
+        self.assertIn("settlement of a dispute", opening_exclusion_reason(opening, category) or "")
+        self.assertIsNone(opening_exclusion_reason(
+            "PATENT LICENSE AGREEMENT This Patent License Agreement is entered into; settlement and payment terms follow",
+            category))
+
+    def test_capital_maintenance_is_not_maintenance(self):
+        category = {"id": "logistics_operations_maintenance", "label": "Logistics and maintenance",
+                    "title_phrases": ["maintenance agreement"]}
+        for opening in ("CAPITAL MAINTENANCE AGREEMENT This Capital Maintenance Agreement is made",
+                        "CAPITAL AND LIQUIDITY MAINTENANCE AGREEMENT This Agreement",
+                        "NET WORTH MAINTENANCE AGREEMENT This Net Worth Maintenance Agreement"):
+            self.assertIn("capital maintenance", opening_exclusion_reason(opening, category) or "", opening)
+        self.assertIsNone(opening_exclusion_reason("FLEET MAINTENANCE AGREEMENT This Fleet Maintenance Agreement", category))
+
+    def test_reviewed_decisions_exclude_and_refile_with_a_recorded_reason(self):
+        categories = [
+            {"id": "equipment_purchase_lease", "label": "Equipment agreements",
+             "title_phrases": ["master purchase agreement"]},
+            {"id": "logistics_operations_maintenance", "label": "Logistics agreements",
+             "title_phrases": ["maintenance agreement"]},
+            {"id": "services_outsourcing", "label": "Services agreements", "title_phrases": ["services agreement"]},
+        ]
+        header = "source_url,company,document_title,filed_as,decision,refile_category,reason,reviewed_on,review_basis\n"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reviewed.csv"
+            path.write_text(
+                header
+                + "https://sec.example/crypto.htm,Coin Co,Master Purchase Agreement,equipment_purchase_lease,exclude,,"
+                  "purchase of digital assets not equipment,2026-12-11,opening read\n"
+                + "https://sec.example/site.htm,Tower Co,Maintenance Agreement,logistics_operations_maintenance,refile,"
+                  "services_outsourcing,site services agreement,2026-12-11,opening read\n",
+                encoding="utf-8",
+            )
+            reviewed = read_reviewed(path, {category["id"] for category in categories})
+            for bad in ("https://sec.example/x.htm,,,,drop,,because,2026-12-11,\n",
+                        "https://sec.example/x.htm,,,,exclude,,,2026-12-11,\n",
+                        "https://sec.example/x.htm,,,,refile,no_such_category,because,2026-12-11,\n"):
+                path.write_text(header + bad, encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    read_reviewed(path, {category["id"] for category in categories})
+        rows = [
+            {"contract_category": "equipment_purchase_lease", "document_title": "Master Purchase Agreement",
+             "source_url": "https://sec.example/crypto.htm", "selection_status": "selected_auto_unvalidated",
+             "exclusion_reason": ""},
+            {"contract_category": "logistics_operations_maintenance", "document_title": "Maintenance Agreement",
+             "source_url": "https://sec.example/site.htm", "selection_status": "selected_auto_unvalidated",
+             "exclusion_reason": ""},
+        ]
+        self.assertEqual(audit(rows, categories, reviewed=reviewed), (1, 1))
+        self.assertEqual(rows[0]["selection_status"], "rejected")
+        self.assertEqual(rows[0]["exclusion_reason"], "reviewed 2026-12-11: purchase of digital assets not equipment")
+        self.assertEqual(rows[1]["contract_category"], "services_outsourcing")
+        self.assertEqual(rows[1]["agreement_type"], "Services agreements")
+        self.assertEqual(rows[1]["selection_status"], "selected_auto_unvalidated")
+        # Running it again changes nothing.
+        self.assertEqual(audit(rows, categories, reviewed=reviewed), (0, 0))
 
     def test_search_hits_outside_the_wanted_exhibit_types_are_skipped_early(self):
         self.assertTrue(hit_exhibit_type_allowed({"_source": {"file_type": "EX-10.25"}}, ("EX-10",)))
