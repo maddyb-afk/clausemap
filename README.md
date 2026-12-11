@@ -123,6 +123,7 @@ Requires Python 3.9 or later. Run the commands from the repository folder; witho
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m pip install --upgrade pip                  # the pip that ships with Python 3.9 is too old
 pip install -e ".[dev]"
 clausemap build                                     # builds the local index
 clausemap search --category limitation_of_liability \
