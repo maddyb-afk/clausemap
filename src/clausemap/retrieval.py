@@ -21,7 +21,7 @@ from collections import Counter
 from pathlib import Path
 
 from .index import IndexMissingError, _connect_existing, load_cues, load_taxonomy
-from .recommendation import EXECUTED_STATUSES
+from .recommendation import EXECUTED_STATUSES, report_title
 
 
 RETRIEVAL_VERSION = "clausemap-retrieval-v1"
@@ -132,11 +132,7 @@ def _known(value):
 
 
 def display_title(row, extra):
-    company = extra.get("source_company", "")
-    title = (row["title"] or "").strip()
-    if title.isupper():
-        title = title.title()
-    return f"{company} — {title}" if _known(company) else title
+    return report_title({"title": row["title"], "company": extra.get("source_company", "")})
 
 
 def _roman_to_int(value):

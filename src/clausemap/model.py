@@ -19,7 +19,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-from .quotes import LOOSE_METHODS, locate_quote
+from .quotes import LOOSE_METHODS, MIN_QUOTE_CHARS, locate_quote, widen_to_sentences
 from .recommendation import ORIENTATION_VALUES
 
 
@@ -28,9 +28,6 @@ DEFAULT_TIMEOUT_SECONDS = 900
 BACKENDS = ("anthropic-api", "claude-cli", "command")
 DRAFTING_OPTIONS = ("preferred_position", "moderate_fallback", "minimal_amendment")
 CONFIDENCE_VALUES = ("high", "medium", "low")
-# A quotation shorter than this ("the", "shall not exceed") can be found in almost any
-# passage, so it proves nothing about the precedent it is offered for.
-MIN_QUOTE_CHARS = 30
 
 
 class ModelError(RuntimeError):
@@ -377,7 +374,7 @@ def describe_backends():
     elif has_sdk:
         api_detail = "Anthropic SDK installed but no credentials found (set ANTHROPIC_API_KEY or run `ant auth login`)."
     else:
-        api_detail = 'Not installed. Run: pip install "clausemap[api]" (needs Python 3.10+) and set ANTHROPIC_API_KEY.'
+        api_detail = 'Not installed. Run: pip install -e ".[api]" (needs Python 3.10+) and set ANTHROPIC_API_KEY.'
     signed_in = _claude_cli_signed_in(cli_path) if cli_path else None
     cli_ready = bool(cli_path) and signed_in is not False
     if not cli_path:
@@ -416,7 +413,7 @@ def _run_anthropic_api(system, user, model, timeout):
     try:
         import anthropic
     except ImportError as exc:
-        raise ModelError('The Claude API backend needs the Anthropic SDK: pip install "clausemap[api]"') from exc
+        raise ModelError('The Claude API backend needs the Anthropic SDK: pip install -e ".[api]"') from exc
     model = model or DEFAULT_API_MODEL
     client = anthropic.Anthropic(timeout=timeout)
     try:
@@ -543,6 +540,8 @@ def _text(value):
 
 
 def _strings(value):
+    if isinstance(value, str):  # one caveat or flag sent as a bare string, not a list
+        value = [value]
     return [item.strip() for item in value if isinstance(item, str) and item.strip()] if isinstance(value, list) else []
 
 
@@ -636,10 +635,13 @@ def resolve_draft(draft, prepared, input_span_id, pool):
                 "alignment_with_confirmed_position": _text(component.get("alignment_with_confirmed_position")),
             })
         confidence = _text(item.get("confidence")).casefold()
+        # Show the whole sentence, not only the words the model copied: "be liable"
+        # may sit in "shall not be liable", and "$2" in "$2 million".
+        quote_start, quote_end, whole = widen_to_sentences(candidate["text"], located["start"], located["end"])
         precedents.append({
             "span_id": span_id,
-            "quote_start": located["start"],
-            "quote_end": located["end"],
+            "quote_start": quote_start,
+            "quote_end": quote_end,
             "comparability_explanation": _text(item.get("comparability_explanation")),
             "material_differences": _text(item.get("material_differences")),
             "confidence": confidence if confidence in CONFIDENCE_VALUES else "low",
@@ -648,7 +650,8 @@ def resolve_draft(draft, prepared, input_span_id, pool):
         })
         notes["quote_resolution"].append({
             "span_id": span_id, "method": located["method"],
-            "model_quote_chars": len(quote), "stored_quote_chars": located["end"] - located["start"],
+            "model_quote_chars": len(quote), "matched_chars": located["end"] - located["start"],
+            "stored_quote_chars": quote_end - quote_start, "whole_sentences": whole,
         })
     kept = [precedent["span_id"] for precedent in precedents]
 
@@ -665,25 +668,30 @@ def resolve_draft(draft, prepared, input_span_id, pool):
         alternatives[name] = {"text": text, "supporting_span_ids": [span_id for span_id in supporting if span_id in kept]}
 
     adaptation = draft.get("adaptation")
-    if isinstance(adaptation, dict) and _text(adaptation.get("proposed_revision")) and kept:
-        selected = _text(adaptation.get("selected_precedent_span_id"))
-        if selected in kept:
-            adaptation = {
-                "selected_precedent_span_id": selected,
-                "proposed_revision": _text(adaptation.get("proposed_revision")),
-                "drafting_rationale": _text(adaptation.get("drafting_rationale")),
-                "negotiation_notes": _text(adaptation.get("negotiation_notes")),
-            }
-        else:
-            flags.append(
-                "The proposed revision was withheld because it relied on a precedent whose quotation could not "
-                "be verified. The drafting alternatives are still shown."
-            )
-            notes["adjustments"].append("The proposed revision was withheld because its precedent was not verified.")
-            adaptation = None
+    revision = _text(adaptation.get("proposed_revision")) if isinstance(adaptation, dict) else ""
+    selected = _text(adaptation.get("selected_precedent_span_id")) if isinstance(adaptation, dict) else ""
+    if revision and selected in kept:
+        adaptation = {
+            "selected_precedent_span_id": selected,
+            "proposed_revision": revision,
+            "drafting_rationale": _text(adaptation.get("drafting_rationale")),
+            "negotiation_notes": _text(adaptation.get("negotiation_notes")),
+        }
     else:
-        if isinstance(adaptation, dict) and _text(adaptation.get("proposed_revision")) and not kept:
-            notes["adjustments"].append("The proposed revision was withheld because no precedent was verified.")
+        if revision:
+            # Say which of the four things went wrong, so the lawyer knows whether a
+            # quotation failed or the model simply did not tie its draft to a source.
+            if not kept:
+                why = ("none of the passages the model cited could be verified against the stored source text"
+                       if raw_precedents else "the model cited no precedent for it")
+            elif not selected:
+                why = "the model did not say which precedent it was adapted from"
+            elif any(dropped["span_id"] == selected for dropped in notes["dropped_precedents"]):
+                why = "it relied on a precedent that was discarded (see the flag for that precedent)"
+            else:
+                why = "it named a passage that the model did not cite as a precedent"
+            flags.append(f"The proposed revision was withheld because {why}. The drafting alternatives are still shown.")
+            notes["adjustments"].append(f"The proposed revision was withheld because {why}.")
         adaptation = None
 
     abstention = _text(draft.get("abstention_reason"))

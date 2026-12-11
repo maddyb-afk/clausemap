@@ -104,6 +104,38 @@ class RecommendationTests(unittest.TestCase):
             sources = json.loads((output / "sources.json").read_text())
             self.assertEqual(sources["sources"][0]["span_id"], match["span_id"])
 
+    def test_offsets_inside_a_sentence_are_widened_to_the_whole_sentence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            database, prepared, analysis, match = self.make_fixture(root)
+            start = match["text"].index("ay assign this Agreement without con")
+            analysis["precedents"][0].update(quote_start=start, quote_end=start + 36)
+            result = finalize_recommendation(prepared, analysis, database, root / "run")
+            precedent = result["precedents"][0]
+            self.assertTrue(precedent["exact_quote"].startswith("Neither party may assign"))
+            self.assertTrue(precedent["exact_quote"].endswith("reorganization."))
+            self.assertEqual(match["text"][precedent["quote_start"]:precedent["quote_end"]], precedent["exact_quote"])
+            self.assertEqual(precedent["source_end_offset"] - precedent["source_start_offset"], len(precedent["exact_quote"]))
+
+    def test_finalizer_rejects_a_quotation_too_short_to_mean_anything(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            database, prepared, analysis, match = self.make_fixture(root)
+            start = match["text"].index("assign")
+            analysis["precedents"][0].update(quote_start=start, quote_end=start + 6)
+            with self.assertRaisesRegex(RecommendationError, "too short"):
+                finalize_recommendation(prepared, analysis, database, root / "run")
+
+    def test_unknown_drafting_alternatives_are_not_printed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            database, prepared, analysis, _ = self.make_fixture(root)
+            analysis["drafting_alternatives"]["x\n\n## Planted heading"] = {"text": "planted", "supporting_span_ids": []}
+            result = finalize_recommendation(prepared, analysis, database, root / "run")
+            self.assertEqual(set(result["drafting_alternatives"]),
+                             {"preferred_position", "moderate_fallback", "minimal_amendment"})
+            self.assertNotIn("Planted", (root / "run/recommendation.md").read_text(encoding="utf-8"))
+
     def test_finalizer_rejects_invalid_quote_offsets(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

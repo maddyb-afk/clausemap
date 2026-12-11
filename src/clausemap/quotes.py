@@ -30,6 +30,9 @@ _CHAR_MAP = {
 }
 _DROP = {"​", "‌", "‍", "﻿", "­"}
 _ANCHOR_CHARS = 40
+# A quotation shorter than this ("the", "shall not exceed") can be found in almost any
+# passage, so it proves nothing about the precedent it is offered for.
+MIN_QUOTE_CHARS = 30
 _MIN_PARTIAL_CHARS = 60
 
 
@@ -177,3 +180,111 @@ def locate_quote(span_text, quote):
         start, end = _from_normalized(span_text, index_map, block.a, block.size)
         return {"start": start, "end": end, "method": PARTIAL}
     return None
+
+
+# --- Whole sentences -------------------------------------------------------------
+#
+# A model often copies only the operative words ("be liable", "$2"). Shown alone they
+# can mislead: the sentence may say "shall not be liable" or "$2 million". The
+# displayed quotation is therefore widened to the whole stored sentence or sentences
+# around the words the model copied.
+
+# How far one side of a quotation may be moved to reach a sentence boundary. Contract
+# sentences can run to a page; past this distance the nearest semicolon or colon is
+# used instead, and failing that the side is left where it was and reported.
+SENTENCE_WIDEN_LIMIT = 800
+
+_ABBREVIATIONS = {
+    "inc", "corp", "co", "ltd", "llc", "llp", "lp", "plc", "no", "nos", "sec", "secs", "art", "arts",
+    "para", "paras", "cl", "ex", "exh", "etc", "mr", "mrs", "ms", "messrs", "dr", "vs", "st", "jr", "sr",
+    "approx", "est", "u.s", "u.k", "e.g", "i.e", "n.a", "s.a", "l.p", "p.m", "a.m", "viz", "cf", "fig",
+}
+_CLOSERS = "\"'”’)]"
+_OPENERS = "\"'“‘(["
+
+
+def _sentence_end(text, index):
+    """Where the sentence ending with the mark at `index` stops, or None if it does not end there."""
+    stop = index + 1
+    while stop < len(text) and text[stop] in _CLOSERS:
+        stop += 1
+    if stop >= len(text):
+        return stop
+    if not text[stop].isspace():
+        return None  # "2.5", "www.example.com", "Section 9.1(a)"
+    following = stop
+    while following < len(text) and text[following].isspace():
+        following += 1
+    if following < len(text):
+        first = text[following]
+        if not (first.isupper() or first.isdigit() or first in _OPENERS or first in "$£€"):
+            return None  # the sentence carries on in lower case
+    if text[index] == ".":
+        word_start = index
+        while word_start > 0 and (text[word_start - 1].isalnum() or text[word_start - 1] == "."):
+            word_start -= 1
+        word = text[word_start:index].casefold()
+        if word in _ABBREVIATIONS or (len(word) == 1 and word.isalpha()):
+            return None  # "Acme Inc. shall", "John Q. Smith"
+    return stop
+
+
+def _boundaries(text):
+    """Sorted (sentence starts, sentence ends, clause starts, clause ends) for `text`."""
+    sentence_ends = {len(text.rstrip())}
+    clause_ends = set()
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char in ".!?":
+            stop = _sentence_end(text, index)
+            if stop is not None:
+                sentence_ends.add(stop)
+        elif char in ";:" and index + 1 < len(text) and text[index + 1].isspace():
+            clause_ends.add(index + 1)
+        elif char == "\n" and text.startswith("\n\n", index):
+            sentence_ends.add(len(text[:index].rstrip()))
+        index += 1
+
+    def starts(ends):
+        found = {len(text) - len(text.lstrip())}
+        for end in ends:
+            position = end
+            while position < len(text) and text[position].isspace():
+                position += 1
+            if position < len(text):
+                found.add(position)
+        return sorted(found)
+
+    clause_ends |= sentence_ends
+    return starts(sentence_ends), sorted(sentence_ends), starts(clause_ends), sorted(clause_ends)
+
+
+def widen_to_sentences(text, start, end, limit=SENTENCE_WIDEN_LIMIT):
+    """Widen `[start, end)` to whole sentences of `text`.
+
+    Returns `(start, end, whole)`. `whole` is False when a side could not reach a
+    sentence boundary within `limit` characters; that side then stops at the nearest
+    semicolon or colon within the limit, or stays where it was. Offsets are only ever
+    moved outwards, and never inside a word or a number.
+    """
+    start, end = _snap_to_words(text, start, end)
+    if end <= start:
+        return start, end, True
+    sentence_starts, sentence_ends, clause_starts, clause_ends = _boundaries(text)
+    whole = True
+
+    before = [position for position in sentence_starts if position <= start]
+    new_start = before[-1] if before else start
+    if start - new_start > limit:
+        whole = False
+        nearer = [position for position in clause_starts if position <= start and start - position <= limit]
+        new_start = nearer[0] if nearer else start
+
+    after = [position for position in sentence_ends if position >= end]
+    new_end = after[0] if after else end
+    if new_end - end > limit:
+        whole = False
+        nearer = [position for position in clause_ends if position >= end and position - end <= limit]
+        new_end = nearer[-1] if nearer else end
+    return new_start, new_end, whole

@@ -238,6 +238,55 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("withheld", json.dumps(result["recommendation"]["human_review_flags"]))
         self.assertFalse((output / "redline.diff").exists())
 
+    def _withheld_flag(self, name, change):
+        reply = json.loads(model_reply(self.pool, {"exec-msa": " ".join(self._msa_words()[:40])}))
+        change(reply)
+        result = complete(self.prepared, self.pool, json.dumps(reply), self.paths, self.output(name))
+        self.assertIsNone(result["recommendation"]["adaptation"])
+        flags = [flag for flag in result["recommendation"]["human_review_flags"] if "withheld" in flag]
+        self.assertEqual(len(flags), 1, flags)
+        return flags[0]
+
+    def test_the_withheld_revision_message_says_what_actually_went_wrong(self):
+        def blank(reply):
+            reply["adaptation"]["selected_precedent_span_id"] = ""
+        self.assertIn("did not say which precedent", self._withheld_flag("withheld-blank", blank))
+
+        def uncited(reply):
+            reply["adaptation"]["selected_precedent_span_id"] = "span-" + "0" * 20
+        self.assertIn("did not cite as a precedent", self._withheld_flag("withheld-uncited", uncited))
+
+        def discarded(reply):
+            other = next(c for c in self.pool["candidates"] if c["document_id"] != "exec-msa")
+            reply["precedents"].append({**reply["precedents"][0], "span_id": other["span_id"],
+                                        "quote": "Words that are nowhere in the stored passage at all."})
+            reply["adaptation"]["selected_precedent_span_id"] = other["span_id"]
+        self.assertIn("was discarded", self._withheld_flag("withheld-discarded", discarded))
+
+        def all_failed(reply):
+            reply["precedents"][0]["quote"] = "Supplier accepts unlimited liability for everything."
+        self.assertIn("none of the passages", self._withheld_flag("withheld-all", all_failed))
+
+    def test_a_caveat_or_flag_sent_as_one_string_is_kept(self):
+        reply = json.loads(model_reply(self.pool, {"exec-msa": " ".join(self._msa_words()[:40])}))
+        reply["precedents"][0]["caveats"] = "Check the fee definition."
+        reply["human_review_flags"] = "Confirm the governing law."
+        result = complete(self.prepared, self.pool, json.dumps(reply), self.paths, self.output("strings"))
+        self.assertIn("Check the fee definition.", result["recommendation"]["precedents"][0]["caveats"])
+        self.assertIn("Confirm the governing law.", result["recommendation"]["human_review_flags"])
+
+    def test_the_report_names_the_company_and_shows_whole_sentences(self):
+        words = self._msa_words()
+        output = self.output("titled")
+        result = complete(self.prepared, self.pool, model_reply(self.pool, {"exec-msa": " ".join(words[12:30])}),
+                          self.paths, output)
+        precedent = result["recommendation"]["precedents"][0]
+        self.assertIn(" — ", precedent["display_title"])
+        report = (output / "recommendation.md").read_text(encoding="utf-8")
+        self.assertIn(f"### 1. {precedent['display_title'].split(' — ')[0]}", report)
+        self.assertRegex(precedent["exact_quote"].rstrip()[-1], r"[.;:]")
+        self.assertTrue(result["notes"]["quote_resolution"][0]["whole_sentences"])
+
     def test_unusable_replies_raise_a_model_error(self):
         for reply in ("", "I cannot help with that.", '{"unrelated": true}'):
             with self.assertRaises(ModelError):

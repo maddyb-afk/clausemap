@@ -129,7 +129,9 @@ class WorkbenchServerTests(unittest.TestCase):
         view = self.json(f"/api/matter/{matter_id}/complete", {"reply": model_reply(matter["pool"], {"exec-msa": quote})})
         self.assertEqual(view["status"], "done")
         precedent = view["result"]["recommendation"]["precedents"][0]
-        self.assertIn(" ".join(precedent["exact_quote"].split()), " ".join(quote.split()))
+        # The stored sentence is shown whole, around the words the model copied.
+        self.assertIn(" ".join(quote.split()), " ".join(precedent["exact_quote"].split()))
+        self.assertTrue(precedent["exact_quote"].startswith("9.2 Each party"))
         self.assertIn(precedent["exact_quote"], precedent["span_text"])
         self.assertTrue(view["result"]["redline"])
         self.assertEqual(self.json(f"/api/matter/{matter_id}")["status"], "done")

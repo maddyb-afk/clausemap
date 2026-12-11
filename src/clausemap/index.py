@@ -61,9 +61,13 @@ def _connect_existing(path: Path):
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("SELECT 1 FROM spans LIMIT 1")
+        connection.execute("SELECT company FROM documents LIMIT 1")
     except sqlite3.DatabaseError as exc:
         connection.close()
-        raise IndexMissingError(f"ClauseMap index at {path} is incomplete or corrupt ({exc}). Run `clausemap build` again.") from exc
+        raise IndexMissingError(
+            f"ClauseMap index at {path} is incomplete, corrupt or was built by an earlier version ({exc}). "
+            "Run `clausemap build` again."
+        ) from exc
     return connection
 
 
@@ -82,7 +86,7 @@ def build_index(root: Path, manifest_path: Path, taxonomy_path: Path, cues_path:
         CREATE TABLE documents (
             document_id TEXT PRIMARY KEY, title TEXT, agreement_type TEXT, source_kind TEXT,
             execution_status TEXT, governing_law TEXT, source_url TEXT, source_file_hash TEXT,
-            canonical_text_hash TEXT, pipeline_version TEXT, provenance_cluster_id TEXT
+            canonical_text_hash TEXT, pipeline_version TEXT, provenance_cluster_id TEXT, company TEXT
         );
         CREATE TABLE spans (
             span_id TEXT PRIMARY KEY, document_id TEXT NOT NULL, start_offset INTEGER NOT NULL,
@@ -111,10 +115,10 @@ def build_index(root: Path, manifest_path: Path, taxonomy_path: Path, cues_path:
             canonical_path.write_text(canonical, encoding="utf-8")
             canonical_hash = text_sha256(canonical)
             connection.execute(
-                "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (row["document_id"], row["document_title"], row["agreement_type"], row["source_kind"],
                  row["execution_status"], row["governing_law"], row["source_url"], row["source_file_hash_sha256"],
-                 canonical_hash, PIPELINE_VERSION, row["provenance_cluster_id"]),
+                 canonical_hash, PIPELINE_VERSION, row["provenance_cluster_id"], row.get("source_company", "")),
             )
             document_count += 1
             for span in chunk_canonical_text(canonical):
@@ -171,8 +175,8 @@ def get_span(database_path: Path, span_id: str):
     connection = _connect_existing(database_path)
     row = connection.execute(
         "SELECT s.*, d.title, d.agreement_type, d.source_kind, d.execution_status, d.governing_law, "
-        "d.source_url, d.source_file_hash, d.canonical_text_hash, d.pipeline_version, d.provenance_cluster_id "
-        "FROM spans s JOIN documents d USING(document_id) WHERE span_id = ?",
+        "d.source_url, d.source_file_hash, d.canonical_text_hash, d.pipeline_version, d.provenance_cluster_id, "
+        "d.company FROM spans s JOIN documents d USING(document_id) WHERE span_id = ?",
         (span_id,),
     ).fetchone()
     connection.close()

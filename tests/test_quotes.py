@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from clausemap.recommendation import quote_section_ref  # noqa: E402
 from clausemap.quotes import (  # noqa: E402
-    ANCHORED, CASE_INSENSITIVE, EXACT, LOOSE_METHODS, NORMALIZED, PARTIAL, locate_quote,
+    ANCHORED, CASE_INSENSITIVE, EXACT, LOOSE_METHODS, NORMALIZED, PARTIAL, locate_quote, widen_to_sentences,
 )
 
 
@@ -35,6 +35,45 @@ class NumberTests(unittest.TestCase):
         located = locate_quote(span, "exclusive and non-transferable license within twenty")
         self.assertEqual(span[located["start"]:located["end"]],
                          "non-exclusive and non-transferable license within twenty-four")
+
+
+class WholeSentenceTests(unittest.TestCase):
+    TEXT = (
+        "The Supplier shall not be liable for any loss of profit. Each party's liability is capped at "
+        "$2 million in aggregate. Acme Inc. shall pay Beta Corp. the fees in Section 4.2 within 30 days.\n\n"
+        "9.2 This cap does not apply to fraud"
+    )
+
+    def widened(self, text, phrase, **options):
+        start = text.index(phrase)
+        new_start, new_end, whole = widen_to_sentences(text, start, start + len(phrase), **options)
+        # Widening what is already widened changes nothing.
+        self.assertEqual(widen_to_sentences(text, new_start, new_end, **options), (new_start, new_end, whole))
+        return text[new_start:new_end], whole
+
+    def test_operative_words_are_shown_in_their_whole_sentence(self):
+        self.assertEqual(self.widened(self.TEXT, "be liable for any loss"),
+                         ("The Supplier shall not be liable for any loss of profit.", True))
+        self.assertEqual(self.widened(self.TEXT, "capped at $2"),
+                         ("Each party's liability is capped at $2 million in aggregate.", True))
+
+    def test_abbreviations_and_section_numbers_do_not_end_a_sentence(self):
+        self.assertEqual(self.widened(self.TEXT, "pay Beta Corp. the fees"),
+                         ("Acme Inc. shall pay Beta Corp. the fees in Section 4.2 within 30 days.", True))
+
+    def test_a_paragraph_break_and_the_end_of_the_passage_are_boundaries(self):
+        self.assertEqual(self.widened(self.TEXT, "does not apply"), ("9.2 This cap does not apply to fraud", True))
+
+    def test_whole_sentences_already_selected_are_left_alone(self):
+        sentence = "Each party's liability is capped at $2 million in aggregate."
+        self.assertEqual(self.widened(self.TEXT, sentence), (sentence, True))
+
+    def test_a_very_long_sentence_is_cut_at_a_semicolon_and_reported(self):
+        text = "alpha " * 300 + "; provided that the cap shall not apply to fraud; and " + "omega " * 300
+        self.assertEqual(self.widened(text, "the cap shall not apply"),
+                         ("provided that the cap shall not apply to fraud;", False))
+        unbroken = "alpha " * 300 + "the cap shall not apply " + "omega " * 300
+        self.assertEqual(self.widened(unbroken, "the cap shall not apply"), ("the cap shall not apply", False))
 
 
 class LocateQuoteTests(unittest.TestCase):

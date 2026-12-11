@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .canonical import _looks_like_heading
 from .index import get_span
+from .quotes import MIN_QUOTE_CHARS, _snap_to_words, widen_to_sentences
 
 
 ORIENTATION_VALUES = {
@@ -74,6 +75,21 @@ def quote_section_ref(span, quote_start):
     if found:
         return found
     return "" if span["section_ref"].startswith("offset:") else span["section_ref"]
+
+
+def report_title(span):
+    """The agreement's title with the filing company in front: "Acme Corp — Supply Agreement".
+
+    Hundreds of agreements share a bare title such as "Supply Agreement", so the
+    title alone does not say which one a precedent comes from.
+    """
+    title = (span.get("title") or "").strip()
+    if title.isupper():
+        title = title.title()
+    company = (span.get("company") or "").strip()
+    if not company or company.casefold() in {"unknown", "none_identified", "n/a", "none"}:
+        return title
+    return f"{company} — {title}"
 
 
 def _validate_orientation(components):
@@ -144,7 +160,7 @@ def _render_markdown(result):
         for index, precedent in enumerate(result["precedents"], 1):
             caveats = "; ".join(_md(caveat) for caveat in precedent["caveats"]) or "None stated"
             lines.extend([
-                f"### {index}. {_md(precedent['title'])}", "",
+                f"### {index}. {_md(precedent.get('display_title') or precedent['title'])}", "",
                 f"- **Section:** {_md(precedent.get('quote_section_ref') or 'not identified in the stored passage')}",
                 f"- **Agreement type:** {_md(precedent['agreement_type'])}",
                 f"- **Execution status:** {_md(precedent['execution_status'])}",
@@ -166,7 +182,7 @@ def _render_markdown(result):
                 lines.append("")
     lines.extend(["## Drafting alternatives", ""])
     for label, value in result["drafting_alternatives"].items():
-        lines.extend([f"### {label.replace('_', ' ').title()}", "", _md(value["text"]), ""])
+        lines.extend([f"### {_md(label.replace('_', ' ').title())}", "", _md(value["text"]), ""])
     if result["adaptation"]:
         adaptation = result["adaptation"]
         lines.extend([
@@ -177,7 +193,7 @@ def _render_markdown(result):
         ])
     lines.extend(["## Human-review flags", ""])
     lines.extend([f"- {_md(flag)}" for flag in result["human_review_flags"]] or ["- None stated."])
-    lines.extend(["", "## Limitations", "", _md(result["limitations"]), ""])
+    lines.extend(["", "## Limitations (as stated by the model)", "", _md(result["limitations"]), ""])
     return "\n".join(lines)
 
 
@@ -218,9 +234,25 @@ def finalize_recommendation(prepared, analysis, database_path: Path, output_dir:
                 f"Precedent {span_id} has execution status {span['execution_status']!r}, "
                 "which the confirmed executed_only precedent policy excludes"
             )
-        exact_quote = _exact_quote(span, item.get("quote_start"), item.get("quote_end"))
+        _exact_quote(span, item.get("quote_start"), item.get("quote_end"))
+        # The same protections whichever route the offsets came by: never inside a
+        # word or number, never a fragment too short to mean anything, and shown as
+        # whole sentences.
+        snapped_start, snapped_end = _snap_to_words(span["text"], item["quote_start"], item["quote_end"])
+        if snapped_end - snapped_start < MIN_QUOTE_CHARS:
+            raise RecommendationError(
+                f"Quotation for {span_id} is too short to stand as a precedent (under {MIN_QUOTE_CHARS} characters)"
+            )
+        quote_start, quote_end, whole = widen_to_sentences(span["text"], snapped_start, snapped_end)
+        item = {**item, "quote_start": quote_start, "quote_end": quote_end}
+        exact_quote = _exact_quote(span, quote_start, quote_end)
         raw_caveats = item.get("caveats", [])
         caveats = [raw_caveats] if isinstance(raw_caveats, str) else list(raw_caveats or [])
+        if not whole:
+            caveats.append(
+                "This quotation begins or ends part-way through a very long sentence; read the whole "
+                "passage at the source before relying on it."
+            )
         if f"|{category_id}|" not in span.get("category_ids", ""):
             caveats.append(
                 f"Source span is not tagged as a {category_id} search candidate; confirm the clause category."
@@ -233,6 +265,7 @@ def finalize_recommendation(prepared, analysis, database_path: Path, output_dir:
             "caveats": caveats,
             "document_id": span["document_id"],
             "title": span["title"],
+            "display_title": report_title(span),
             "section_ref": span["section_ref"],
             "quote_section_ref": quote_section_ref(span, item["quote_start"]),
             "agreement_type": span["agreement_type"],
@@ -247,15 +280,18 @@ def finalize_recommendation(prepared, analysis, database_path: Path, output_dir:
         }
         enriched.append(record)
         sources.append({key: record[key] for key in (
-            "span_id", "document_id", "title", "section_ref", "quote_section_ref", "source_url",
+            "span_id", "document_id", "title", "display_title", "section_ref", "quote_section_ref", "source_url",
             "source_file_hash_sha256", "canonical_text_hash_sha256",
             "extraction_pipeline_version", "source_start_offset", "source_end_offset", "exact_quote"
         )})
         seen_span_ids.add(span_id)
 
-    alternatives = _require(analysis, "drafting_alternatives", dict)
+    supplied = _require(analysis, "drafting_alternatives", dict)
+    alternatives = {}
+    # Only the three named alternatives are carried into the report; any other key
+    # in the analysis is ignored, not printed.
     for name in ("preferred_position", "moderate_fallback", "minimal_amendment"):
-        option = _require(alternatives, name, dict)
+        option = alternatives[name] = _require(supplied, name, dict)
         _require(option, "text", str)
         for span_id in _require(option, "supporting_span_ids", list):
             if span_id not in seen_span_ids:
