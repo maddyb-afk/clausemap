@@ -9,6 +9,11 @@ from typing import Iterable, List
 
 PIPELINE_VERSION = "clausemap-canonical-v1"
 MAX_SPAN_CHARS = 3_500
+# A later piece of a long section keeps the section's heading only while it starts
+# this close to it. Further down, the heading found above is too often the wrong one
+# (a document whose own headings were not recognised runs on under the last one that
+# was), so the piece is labelled by its position and shown as "not identified".
+NEAR_HEADING_CHARS = 2 * MAX_SPAN_CHARS
 
 
 @dataclass(frozen=True)
@@ -98,8 +103,8 @@ def chunk_canonical_text(text: str, max_chars: int = MAX_SPAN_CHARS) -> List[Can
     spans: List[CanonicalSpan] = []
     for start, end in ranges:
         if end - start > max_chars:
-            # Every piece of a long section sits under that section's heading, not
-            # under whatever sentence fragment the piece happens to begin with.
+            # A piece of a long section is labelled with that section's heading, never
+            # with whatever sentence fragment the piece happens to begin with.
             heading = _section_reference(text, start)
             cursor = start
             while cursor < end:
@@ -111,7 +116,9 @@ def chunk_canonical_text(text: str, max_chars: int = MAX_SPAN_CHARS) -> List[Can
                 piece = text[cursor:cut].strip()
                 if piece:
                     piece_start = text.find(piece, cursor, cut + 1)
-                    spans.append(CanonicalSpan(piece_start, piece_start + len(piece), piece, heading))
+                    near = piece_start - start <= NEAR_HEADING_CHARS
+                    label = heading if near else f"offset:{piece_start}"
+                    spans.append(CanonicalSpan(piece_start, piece_start + len(piece), piece, label))
                 cursor = cut
             continue
         piece = text[start:end]

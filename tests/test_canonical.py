@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from clausemap.canonical import (  # noqa: E402
+    NEAR_HEADING_CHARS,
     PIPELINE_VERSION,
     canonicalize,
     chunk_canonical_text,
@@ -16,12 +17,26 @@ from clausemap.canonical import (  # noqa: E402
 
 
 class LongSectionTests(unittest.TestCase):
-    def test_every_piece_of_a_long_section_carries_the_section_heading(self):
-        body = " ".join(f"Sentence number {n} of the limitation clause continues here." for n in range(200))
+    def _pieces(self, sentences):
+        body = " ".join(f"Sentence number {n} of the limitation clause continues here." for n in range(sentences))
         text = canonicalize("10. LIMITATION OF LIABILITY\n\n" + body + "\n\n11. GOVERNING LAW\n\nNew York law applies.")
-        pieces = [span for span in chunk_canonical_text(text) if "Sentence number" in span.text]
+        return [span for span in chunk_canonical_text(text) if "Sentence number" in span.text]
+
+    def test_pieces_near_the_heading_carry_the_section_heading(self):
+        pieces = self._pieces(120)
         self.assertGreater(len(pieces), 1)
         self.assertEqual({span.section_ref for span in pieces}, {"10. LIMITATION OF LIABILITY"})
+
+    def test_pieces_far_below_the_heading_are_not_given_it(self):
+        pieces = self._pieces(600)
+        heading_start = pieces[0].start
+        for span in pieces:
+            if span.start - heading_start <= NEAR_HEADING_CHARS:
+                self.assertEqual(span.section_ref, "10. LIMITATION OF LIABILITY")
+            else:
+                self.assertEqual(span.section_ref, f"offset:{span.start}")
+        self.assertTrue(pieces[-1].section_ref.startswith("offset:"))
+        self.assertFalse(any("Sentence number" in span.section_ref for span in pieces))
 
 
 class CanonicalTextTests(unittest.TestCase):
