@@ -1,18 +1,17 @@
 # ClauseMap
 
-**Find how real public contracts handle a clause, quote them exactly, and adapt them
-to your client's position, with every quotation traceable to its source.**
+**Map a clause under review to public-ompany contract clauses,and adapt them
+to your client's position.**
 
-When negotiating a clause, a lawyer wants to know how other parties have actually
-drafted it. General-purpose AI answers from memory and can invent precedent.
-ClauseMap answers only from a library of 2,868 real agreements that companies filed
+When negotiating a clause, a lawyer wants to know what other parties actually landed on and executed. General-purpose AI answers from memory and can invent precedent.
+ClauseMap answers only from a library of 2,500+ real agreements that companies filed
 with the US Securities and Exchange Commission (SEC), covering 13 kinds of commercial
-and corporate agreement.
+and corporate agreements.
 
-The AI never types a quotation. Every quoted passage is copied by code from the
-filed agreement, so a quote cannot be made up.
+AI output is never brought forth. Every quoted passage is copied by code from the
+filed and executed listed-company agreements, so a clause cannot be made up.
 
-Built by Madhav Behl, a corporate lawyer (Bar Council of India), as an open-source
+Built by Madhav Behl, a lawyer (Bar Council of India), as an open-source
 legal-engineering project.
 
 ## New here?
@@ -119,7 +118,7 @@ quotation starts and stops.
 
 Requires Python 3.9 or later. Run the commands from the repository folder; without installing, `python scripts/clausemap.py` does the same as `clausemap`.
 
-`clausemap build` indexes the 2,868 agreements as 127,981 passages in about a minute.
+`clausemap build` indexes the 2,500+ agreements in about a minute.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
