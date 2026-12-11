@@ -11,7 +11,8 @@ and corporate agreements.
 AI output is never brought forth. Every quoted passage is copied by code from the
 filed and executed listed-company agreements, so a clause cannot be made up.
 
-Built by Madhav Behl as an open-source legal-engineering project.
+Built by Madhav Behl as an open-source legal-engineering project. Version 1 was built
+with OpenAI Codex; later versions were built with Claude Code.
 
 ## New here?
 

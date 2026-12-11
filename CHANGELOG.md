@@ -191,6 +191,7 @@ live model, and no lawyer had reviewed the search results.
 ## v1 — state of 2026-11-29 — The evidence layer
 
 The project as it stood before the end-to-end work, self-described as version 0.2.0.
+Version 1 was built with OpenAI Codex; later versions were built with Claude Code.
 
 - A corpus of 156 public agreements (125 SEC exhibits, 31 published online terms) with
   recorded sources and file hashes.
