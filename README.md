@@ -1,6 +1,6 @@
 # ClauseMap
 
-**Map a clause under review to public-ompany contract clauses,and adapt them
+**Map a clause under review to public-company contract clauses, and adapt them
 to your client's position.**
 
 When negotiating a clause, a lawyer wants to know what other parties actually landed on and executed. General-purpose AI answers from memory and can invent precedent.
