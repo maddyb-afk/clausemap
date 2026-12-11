@@ -48,8 +48,7 @@ the SEC states are free to reuse, each with its filing link. Published online te
 and SEBI texts are listed by link and kept as local working data. Canonical text, span
 stores and the search database are rebuilt locally and are not kept in Git.
 
-This is a conservative product decision, not a legal opinion. The quotation and public
-repository policy requires owner/legal review before publication.
+This is a conservative product decision by the maintainer, not a legal opinion.
 
 ## Canonical text and source spans
 
@@ -111,9 +110,10 @@ records, and mechanically compare supplied text.
 
 A host model may identify the current clause, profile attributes, explain
 comparability, assess issue-level orientation, and propose drafting. Those outputs are
-provisional and schema-constrained. For public quotations the model supplies a span ID
-and offsets; the finalizer inserts the actual stored substring and rejects unsupported
-references. Generated drafting remains clearly separate from extracted source text.
+provisional and schema-constrained. For public quotations the model names a span ID
+and copies the words it relies on; code finds that copy in the stored span, widens
+it to whole sentences, and the finalizer inserts the stored substring and rejects
+unsupported references. Generated drafting remains clearly separate from extracted source text.
 
 ## Evaluation
 

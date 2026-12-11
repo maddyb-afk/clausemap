@@ -4,6 +4,70 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
+## v5 — 2026-12-11 — A corpus three times the size, with every opening read
+
+The corpus is now 2,868 agreements filed with the SEC (925 before), and the opening
+of every one was read before it was let in. With the 31 online terms and 9 SEBI
+agreements kept on the maintainer's computer, the local corpus is 2,908 documents.
+
+- **The new agreements, checked.** The deeper SEC search of 2026-12-10 and 11 found
+  2,201 new candidates. The opening of each was read. 2,002 are now in the corpus;
+  119 were rejected on reading, 70 by the automatic screens, and 10 could not be
+  turned into text. The 21 documents that earlier versions had rejected, and which
+  that run had let back in, stay rejected.
+- **The existing agreements, re-read.** All 925 were read the same way. 59 were
+  removed as misfiled or not whole agreements: letters by which an investment bank
+  agrees its fee with a blank-cheque company (filed as "marketing agreements"),
+  agreements for marketing an investment trust's shares, crypto trading terms and a
+  receivables securitisation filed as equipment purchases, capital maintenance and
+  fund warehousing agreements filed as logistics, employee undertakings filed as
+  confidentiality agreements, and amendments, order forms, schedules and term
+  sheets. 23 more were moved to the agreement type they are.
+- **Nothing is removed silently.** Each decision taken on reading is a row in
+  `corpus/reviewed_decisions.csv` with its reason, date and who read it, and shows
+  in `corpus/sec_candidates.csv` as a rejection beginning "reviewed". Deleting a row
+  and rebuilding puts the document back. The reading was done by an AI assistant
+  for the maintainer; it is not a lawyer's review.
+- **Four new automatic screens**, for kinds of document the reading kept finding:
+  "dealer" and "sales agency" agreements that sell securities, capital maintenance
+  agreements, tax agreements between affiliates, and licences granted to settle a
+  lawsuit.
+- **More law outside the United States.** 130 agreements now name English, Welsh or
+  UK law (22 before), 66 Hong Kong (13), 54 Singapore (10), 22 Australian (1) and 11
+  Indian (1).
+- **Signed agreements are recognised.** A filed copy shows a signature as "/s/"
+  before the name. Execution status now reads it: 2,538 agreements are recorded as
+  appearing executed and 239 as unknown, where more than a third of the old corpus
+  was unknown.
+- **Quotations are whole sentences.** A model often copies only the operative words.
+  "be liable" is now shown as the sentence it sits in ("shall not be liable ..."),
+  and "$2" as "$2 million". A sentence too long to show whole is cut at a semicolon
+  and flagged.
+- **The offsets route is as protected as the workbench.** `clausemap finalize`, which
+  takes quotation positions directly, now applies the same rules: no cut words or
+  numbers, a minimum length, whole sentences, and nothing printed from fields it
+  does not recognise.
+- **Section labels are honest about what they know.** A later piece of a long
+  section is labelled "not identified" unless the section's heading is near; in v4
+  it was given a heading that was often far above and wrong.
+- **Clearer messages.** When a proposed revision is withheld the report says which
+  thing went wrong (no precedent named, a passage the model never cited, a discarded
+  precedent, or none verified). A file that is not text is refused instead of being
+  analysed as a clause. A missing or unreadable file gives an error, not a Python
+  traceback. Report headings name the filing company.
+- **The README's worked example is a real run.** It is the live model run of
+  2026-12-11, saved with the model's unedited reply, and rebuilt character for
+  character by the repository's automated check.
+- **Slower first search.** With three times the text, the first search in a clause
+  category takes 3 to 9 seconds on a laptop (0.5 to 2 before); repeats stay under a
+  second. Building the index takes about a minute.
+
+Not done in this version: about a quarter of the agreements have text that ran
+together into very long paragraphs when the filing was converted, which costs them
+their section labels; words a model quotes inside its own analysis are still not
+checked; and no lawyer has yet reviewed the corpus or the search results. See
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
 ## v4 — 2026-12-11 — Indian sources, a foreign-law search and a live model run
 
 The corpus is the v3 corpus, less two investor presentations found in review, plus

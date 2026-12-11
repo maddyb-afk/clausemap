@@ -77,7 +77,7 @@ python scripts/collect.py --source-kind regulator_web --delay 1
 ```
 
 Published terms change, so a fresh fetch gets today's wording, not the wording this
-corpus was built on. Nine of the 108 passages in the lawyer review sheet, and one of
+corpus was built on. Six of the 108 passages in the lawyer review sheet, and one of
 the 18 development cases, come from online terms and may not resolve in a fresh copy.
 The index (`clausemap.sqlite`), `canonical/` and `clause_spans.jsonl` are rebuilt
 from it by `clausemap build` and are not kept in Git.

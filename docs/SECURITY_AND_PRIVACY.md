@@ -1,6 +1,6 @@
 # Security and privacy
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ClauseMap V1 is a local workflow, not a hosted service. This document describes the
 repository code; the data practices of any host model or platform are separate and
