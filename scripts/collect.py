@@ -107,6 +107,29 @@ def render_document(row: Dict[str, str], result, retrieved_at: str, final_url: s
     return "\n".join(lines)
 
 
+def sync_header(path: Path, row: Dict[str, str]) -> bool:
+    """Bring a kept document's header into line with the registry; True if it changed.
+
+    A document that the screen has re-filed under another agreement type keeps its
+    text and its file, but its header must not go on naming the old type.
+    """
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---\n") or "\n---\n" not in text:
+        return False
+    head, body = text.split("\n---\n", 1)
+    lines = head.split("\n")
+    wanted = {"agreement_type": row.get("agreement_type", ""), "contract_category": row.get("contract_category", "")}
+    changed = False
+    for index, line in enumerate(lines):
+        field = line.split(":", 1)[0]
+        if field in wanted and line != f"{field}: {_yaml_string(wanted[field])}":
+            lines[index] = f"{field}: {_yaml_string(wanted[field])}"
+            changed = True
+    if changed:
+        path.write_text("\n".join(lines) + "\n---\n" + body, encoding="utf-8")
+    return changed
+
+
 def read_registry(path: Path) -> List[Dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
@@ -199,6 +222,7 @@ def collect(args: argparse.Namespace) -> int:
                 for field in REGISTRY_METADATA_FIELDS:
                     preserved[field] = row.get(field, "")
                 preserved["cache_status"] = preserved.get("cache_status") or "legacy_local_file_reused"
+                sync_header(prior_path, row)
                 results.append(preserved)
                 updates[key] = preserved
                 print(f"[{index}/{len(registry)}] reused {row['company']} (existing verified manifest file)")
