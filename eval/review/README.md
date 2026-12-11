@@ -23,7 +23,7 @@ each system returns at most one span per source document. Where a baseline row i
 the same span as a ClauseMap row it is marked in `same_as_clausemap_rank`, its text
 is blank, and you skip it, because your ClauseMap judgment is copied across. The
 script prints how many rows there are when it builds the sheets (108 rows, none
-shared, on the v4 corpus of 965 agreements as of 2026-12-11; the same 108 passages as on v3).
+shared, on the v5 corpus as of 2026-12-11; 37 of them are the same passages as on v4).
 
 `citation_exact_machine_check` is already filled in: the script checks that each
 span's text matches the source document character for character at its stored
