@@ -5,7 +5,7 @@ to your client's position, with every quotation traceable to its source.**
 
 When negotiating a clause, a lawyer wants to know how other parties have actually
 drafted it. General-purpose AI answers from memory and can invent precedent.
-ClauseMap answers only from a library of 925 real agreements that companies filed
+ClauseMap answers only from a library of 2,868 real agreements that companies filed
 with the US Securities and Exchange Commission (SEC), covering 13 kinds of commercial
 and corporate agreement.
 
@@ -35,20 +35,43 @@ carve-outs), and the client's confirmed position: the customer wants a cap of at
 least 12 months' fees with a fixed floor, and confidentiality, data protection, IP
 indemnity and gross negligence outside the cap.
 
-**Output** (excerpt from
-[`demo/limitation-of-liability/output/recommendation.md`](demo/limitation-of-liability/output/recommendation.md)):
+**Output:** a real run of 2026-12-11, with Claude as the model, started from the
+workbench's Analyse button. Excerpt from
+[`demo/limitation-of-liability/output/recommendation.md`](demo/limitation-of-liability/output/recommendation.md):
 
-> **Precedent 1: Software License Agreement, filed with the SEC**
+> **1. Inspirato Inc — Master Services Agreement** (Section 17, Limitation of Liability)
 >
 > Exact source quotation, inserted by code from the stored filing:
 >
-> "except for liability arising from (i) AGEYE’s indemnification obligations, (ii) breach of confidentiality obligations, or (iii) willful misconduct or fraud, the total aggregate liability of AGEYE and AGEYE’s officers, directors, partners, employees, and subcontractors, to YQAI and any person or entity claiming by or through YQAI, for any and all claims, losses, costs, or damages of any nature whatsoever, including reasonable attorneys’ fees and costs and expert witness fees and costs (collectively, “Losses”), shall not exceed the greater of: 10.2. | the aggregate cash amounts actually paid by YQAI to AGEYE under this Agreement during the twelve (12) months preceding the event giving rise to the claim; or $100,000 USD."
+> "17.3 The limitations set forth in Sections 17.1 and 17.2 shall not apply with respect to any of the following: (i) damages occasioned by the fraud or gross negligence of Service Provider and claims that are the subject of indemnification pursuant to Article 16, which damages are uncapped; (ii) damages occasioned by a Party's breach of its obligations with respect to “Confidential Information” (excluding indemnification for such damages/claims) and damages occasioned by a Party's breach of its respective obligation under the Agreement to comply with Applicable Laws as set forth in Article 13, for which each Party’s liability shall be limited to an amount equal to Ten Million Dollars U.S. ($10,000,000) in the aggregate; and (iii) damages occasioned by the negligence of Service Provider (excluding indemnification for such damages/claims), for which Service Provider’s liability shall be limited to Ten Million Dollars U.S. ($10,000,000)."
 >
-> Why comparable (model analysis, provisional): Software licence filed with the SEC in which the provider (AGEYE) licenses software to the customer (YQAI). It contains the exact cap formula the Customer is seeking: the greater of 12 months' fees actually paid and a fixed US$100,000 floor, plus carve-outs from the cap for the provider's indemnification obligations, breach of confidentiality, and wilful misconduct or fraud.
+> Why comparable (model analysis, provisional): This is a filed master services agreement with a tiered structure close to the Customer's fallback. Section 17.2 sets a general cap of twelve months' charges. Section 17.3 then puts confidentiality and compliance-with-laws breaches under a separate, higher fixed cap, and leaves Service Provider's fraud or gross negligence and indemnified claims uncapped. The same carve-outs also lift the indirect-loss exclusion in 17.1. It is the only candidate showing a separate super-cap sitting alongside uncapped categories.
 >
-> Material difference: However, section 10.3 of the same span brings the provider's IP-infringement liability for third-party claims back under the general cap, so the indemnification carve-out in 10.1 does not in practice uncap the IP indemnity.
+> Material differences: The super-cap is a fixed dollar figure ($10,000,000), not a multiple of annual fees. Section 17.2 limits the general cap to twelve months' charges "not to exceed" $2,000,000, which is a ceiling and the opposite of the fixed floor the Customer wants. Data protection is not named; the nearest hook is breach of the obligation to comply with Applicable Laws under Article 13, which is not visible. Wilful misconduct is not listed (fraud and gross negligence are). The uncapped fraud and gross negligence carve-out runs one way against Service Provider, as does a $10,000,000 super-cap for Service Provider's ordinary negligence, which the Customer has not asked for. Governing law is recorded as New York; the present matter's law is unknown.
 >
-> Cap amount and floor: `favours_represented_party`. Matches the preferred position: 12-month lookback with a fixed monetary floor.
+> Super-cap for confidentiality and compliance with laws: `mutual`. This supports the fallback structure of a separate, higher cap for confidentiality breaches. It is a fixed sum, not 2-3x annual fees, and covers data protection only if Article 13 reaches it. It binds the customer equally.
+
+The other two precedents are an agreement that leaves confidentiality, data
+protection, gross negligence and indemnities outside any limit, and one with a
+"greater of" cap. The report also says what the library does not support: no passage
+it was shown treats the cost of restoring data as direct loss, so that part of the
+proposed clause rests on the lawyer's judgment alone.
+
+How this example was made, so it can be checked:
+
+- The search that day ran on the earlier, smaller library and showed the model 12
+  passages. The model's first reply was refused by the checks and its second was
+  accepted: it chose three passages, ranked 12th, 7th and 4th, and all three
+  quotations matched the stored text exactly.
+- The accepted reply is saved unedited (`model-reply.txt`). The report in the
+  repository is produced from it by this version's code, which shows each quotation
+  as whole sentences and names the filing company. An automated check on GitHub
+  rebuilds the report on every change and fails if one character differs.
+- The library has since tripled. Today's search, over 3,325 eligible passages, still
+  ranks two of the three in its first twelve (6th and 7th) and the third 23rd.
+- Labels were corrected after the run: one precedent the model's notes call "of
+  unknown execution status" is now recorded as appearing executed, because its
+  signature block is now read.
 
 Each run also exports the sources (URLs and hashes), a review log, and a mechanical
 redline (`redline.diff`).
@@ -59,10 +82,13 @@ redline (`redline.diff`).
    SEC accession number, SHA-256 file hashes) and duplicate detection. Each SEC
    exhibit is screened by how it names itself in its opening lines, so amendments,
    terminations, side letters and unrelated filings (loans, offer letters, press
-   releases) are left out, and each rejection is recorded with its reason in
-   `corpus/sec_candidates.csv`. Every agreement is labelled with its type, practice
-   area (commercial or corporate) and, where stated, governing law.
-2. **Evidence index.** Documents are normalized and split into 48,725 heading-aware
+   releases) are left out. The opening of every agreement was then read (by an AI
+   assistant, not yet by a lawyer), and documents that were misfiled or not whole
+   agreements were removed. Each rejection is recorded with its reason in
+   `corpus/sec_candidates.csv` and `corpus/reviewed_decisions.csv`. Every agreement
+   is labelled with its type, practice area (commercial or corporate), whether it
+   appears to have been signed and, where stated, governing law.
+2. **Evidence index.** Documents are normalized and split into 127,981 heading-aware
    clause spans with fixed character offsets, searchable with SQLite full-text search
    across 18 clause categories (termination, limitation of liability,
    indemnification, confidentiality, data privacy, governing law and 12 more).
@@ -77,19 +103,23 @@ redline (`redline.diff`).
    up to three precedents. It names each by span ID and copies the words it relies
    on; it also drafts three alternatives and a proposed revision.
 6. **Deterministic verification.** Code, not the model, finds each copied passage in
-   the stored span, replaces it with the stored characters, and discards any precedent whose copy it cannot find, whose copy changes or adds
-   words, or whose quotation is too short to prove anything. The finalizer then re-checks every offset and exports
-   the report, sources, review log and a mechanical redline.
+   the stored span, replaces it with the stored characters, and discards any
+   precedent whose copy it cannot find, whose copy changes or adds words, or whose
+   quotation is too short to prove anything. The quotation is widened to the whole
+   stored sentence, so "be liable" is shown as "shall not be liable". The finalizer
+   then re-checks every offset and exports the report, sources, review log and a
+   mechanical redline.
 
 The model can be wrong about relevance. It cannot put words into a quotation: each
-one is a continuous run of the stored source text, placed there by code. Do check
-where a quotation starts and stops, since a cut can change its sense.
+one is a continuous run of the stored source text, placed there by code. A sentence
+too long to show whole is cut at a semicolon and flagged, so check where such a
+quotation starts and stops.
 
 ## Quick start
 
 Requires Python 3.9 or later. Run the commands from the repository folder; without installing, `python scripts/clausemap.py` does the same as `clausemap`.
 
-`clausemap build` indexes the 925 agreements as 48,725 passages in about 20 seconds.
+`clausemap build` indexes the 2,868 agreements as 127,981 passages in about a minute.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -121,11 +151,14 @@ printed. **Load the worked example** fills the form with a fictional matter.
 ```bash
 clausemap run --file demo/limitation-of-liability/sample-agreement.txt --category limitation_of_liability \
   --agreement-type "services agreement" --represented-party Customer \
-  --commercial-role customer --governing-law "New York" \
-  --preferred-outcome "cap of 12 months' fees; data breach uncapped" \
-  --acceptable-fallback "super-cap of 2x fees for data breach" \
-  --precedent-policy executed_only --output-dir runs/matter-001
+  --commercial-role customer --governing-law unknown \
+  --preferred-outcome "cap of at least 12 months' fees with a fixed monetary floor; uncapped or super-capped carve-outs for confidentiality and data protection breach, IP indemnity, and gross negligence or wilful misconduct; data restoration costs recoverable as direct loss" \
+  --acceptable-fallback "a separate super-cap of 2-3x annual fees for data protection and confidentiality breaches, with gross negligence, wilful misconduct and IP indemnity uncapped" \
+  --precedent-policy executed_and_standard_terms --output-dir runs/matter-001
 ```
+
+This is the matter shown above. A model's reply differs from run to run, so your
+report will not be word for word the one in the demo folder.
 
 Use `--stdin` in place of `--file` to pipe the clause in; clause text is never passed
 as a command-line argument. `clausemap candidates --prepared FILE` shows the ranked candidates without calling a model
@@ -160,8 +193,7 @@ surrounding context), `clausemap verify-quote SPAN_ID "exact words"`, and
 
 - [Limitation of liability, customer-side technology services agreement](demo/limitation-of-liability/README.md)
 
-
-Both use fictional, non-confidential input clauses.
+It uses a fictional, non-confidential clause.
 
 ## Use it from Claude or Codex
 

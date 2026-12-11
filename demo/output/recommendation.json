@@ -19,8 +19,8 @@
   "precedents": [
     {
       "span_id": "span-bbadf34308a8630cfc3b",
-      "quote_start": 2234,
-      "quote_end": 2342,
+      "quote_start": 2203,
+      "quote_end": 2423,
       "comparability_explanation": "The source is a technology-services customer agreement and addresses the same consent, affiliate-transfer, and transaction-successor issues.",
       "material_differences": "It is a provider's standard online agreement rather than evidence of an executed negotiated deal, and the stored governing-law metadata is unknown.",
       "confidence": "medium",
@@ -42,9 +42,10 @@
           "alignment_with_confirmed_position": "Aligns with the requested customer exception."
         }
       ],
-      "exact_quote": "either party may assign this Agreement or any applicable Order Form(s), in whole or in part, without consent",
+      "exact_quote": "Notwithstanding the foregoing, either party may assign this Agreement or any applicable Order Form(s), in whole or in part, without consent to (a) a successor to all or part of its assets or business or (b) an Affiliate.",
       "document_id": "cm-7d39bda25f20a025",
       "title": "Terms of Service",
+      "display_title": "Twilio — Terms of Service",
       "section_ref": "9. General",
       "quote_section_ref": "9. General",
       "agreement_type": "online_service_terms",
@@ -54,12 +55,12 @@
       "source_file_hash_sha256": "c3eeafcfe747e44a870080c5933b48e97953cdb430b45722ed7eecd0f1b7ea4a",
       "canonical_text_hash_sha256": "e5069034b645ad4333d1104cf2dc492612b77a80d0cec2cc30faf49f1fa90349",
       "extraction_pipeline_version": "clausemap-canonical-v1",
-      "source_start_offset": 52759,
-      "source_end_offset": 52867
+      "source_start_offset": 52728,
+      "source_end_offset": 52948
     },
     {
       "span_id": "span-f5441f6f5059ed0f3ee7",
-      "quote_start": 187,
+      "quote_start": 16,
       "quote_end": 261,
       "comparability_explanation": "The source is a technology-service user agreement containing an express consent standard and provider affiliate/successor exceptions.",
       "material_differences": "The provision remains asymmetric: the user needs consent while the provider receives broader exceptions. It is standard online terms rather than a negotiated instrument.",
@@ -82,9 +83,10 @@
           "alignment_with_confirmed_position": "Does not align with the requested customer exception."
         }
       ],
-      "exact_quote": "without the prior written consent of us (not to be unreasonably withheld).",
+      "exact_quote": "You may not assign any of your rights or delegate your obligations under these User Terms, including the acceptable use policy , whether by operation of law or otherwise, without the prior written consent of us (not to be unreasonably withheld).",
       "document_id": "cm-854d4b95d0b06d0d",
       "title": "User Terms of Service",
+      "display_title": "Slack — User Terms of Service",
       "section_ref": "Assignment",
       "quote_section_ref": "Assignment",
       "agreement_type": "online_service_terms",
@@ -94,7 +96,7 @@
       "source_file_hash_sha256": "099943f37223ba13af012f6ce654fd805aeebf49f55195e8a8b73093e09faef9",
       "canonical_text_hash_sha256": "96e4b5d7a3f4f73d89f5320812a5b1fc5c00ef0d5f0959a3b7ccdab1bcd84d38",
       "extraction_pipeline_version": "clausemap-canonical-v1",
-      "source_start_offset": 10847,
+      "source_start_offset": 10676,
       "source_end_offset": 10921
     },
     {
@@ -125,6 +127,7 @@
       "exact_quote": "You may not assign your rights or transfer any of your obligations under this Agreement without our prior express written consent.",
       "document_id": "cm-6d3016dae47c23f6",
       "title": "Terms of Service",
+      "display_title": "Zoom — Terms of Service",
       "section_ref": "33. MISCELLANEOUS",
       "quote_section_ref": "33. MISCELLANEOUS",
       "agreement_type": "online_service_terms",

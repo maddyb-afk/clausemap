@@ -28,7 +28,7 @@ Customer may not assign this Agreement without Supplier's prior written consent.
 
 ## Top precedents
 
-### 1. Terms of Service
+### 1. Twilio — Terms of Service
 
 - **Section:** 9\. General
 - **Agreement type:** online\_service\_terms
@@ -40,7 +40,7 @@ Customer may not assign this Agreement without Supplier's prior written consent.
 **Exact source quotation**
 
 ```text
-either party may assign this Agreement or any applicable Order Form(s), in whole or in part, without consent
+Notwithstanding the foregoing, either party may assign this Agreement or any applicable Order Form(s), in whole or in part, without consent to (a) a successor to all or part of its assets or business or (b) an Affiliate.
 ```
 
 **Why comparable:** The source is a technology-services customer agreement and addresses the same consent, affiliate-transfer, and transaction-successor issues.
@@ -54,7 +54,7 @@ either party may assign this Agreement or any applicable Order Form(s), in whole
 - consent rule: `mutual` — The source requires the other party's consent for either party's transfer. Alignment: Partly aligns because consent may not be unreasonably withheld or delayed.
 - affiliate and successor exception: `mutual` — Either party may transfer to an affiliate or qualifying business successor without consent. Alignment: Aligns with the requested customer exception.
 
-### 2. User Terms of Service
+### 2. Slack — User Terms of Service
 
 - **Section:** Assignment
 - **Agreement type:** online\_service\_terms
@@ -66,7 +66,7 @@ either party may assign this Agreement or any applicable Order Form(s), in whole
 **Exact source quotation**
 
 ```text
-without the prior written consent of us (not to be unreasonably withheld).
+You may not assign any of your rights or delegate your obligations under these User Terms, including the acceptable use policy , whether by operation of law or otherwise, without the prior written consent of us (not to be unreasonably withheld).
 ```
 
 **Why comparable:** The source is a technology-service user agreement containing an express consent standard and provider affiliate/successor exceptions.
@@ -80,7 +80,7 @@ without the prior written consent of us (not to be unreasonably withheld).
 - customer consent standard: `mixed` — Assignment still requires consent, but that consent may not be unreasonably withheld. Alignment: Matches the acceptable fallback but not the preferred no-consent exception.
 - affiliate and successor exception: `favours_counterparty` — Only the service provider receives express affiliate and transaction exceptions in the source span. Alignment: Does not align with the requested customer exception.
 
-### 3. Terms of Service
+### 3. Zoom — Terms of Service
 
 - **Section:** 33\. MISCELLANEOUS
 - **Agreement type:** online\_service\_terms
@@ -146,6 +146,6 @@ A mechanical comparison is provided in `redline.diff`.
 - Governing-law comparability was not assessed because the stored source metadata is unknown.
 - Orientation and drafting analysis are machine-generated and have not been lawyer-validated.
 
-## Limitations
+## Limitations (as stated by the model)
 
 This demonstration uses a fictional input and three public standard online terms. It is source-grounded negotiation support, not legal advice, an enforceability opinion, evidence of negotiated market practice, or a substitute for review of the full agreements and governing law.
