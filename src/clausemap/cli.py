@@ -39,6 +39,13 @@ def unified_diff(original: str, revised: str):
     ))
 
 
+def _read_text(path: Path) -> str:
+    """Read a text file a user named, in UTF-8 or (as Windows tools save it) UTF-16."""
+    from .input import decode_text_file
+    text, _ = decode_text_file(path.read_bytes())
+    return text
+
+
 def project_root():
     """Repository root holding corpus/ and taxonomy/ (override with CLAUSEMAP_ROOT)."""
     override = os.environ.get("CLAUSEMAP_ROOT")
@@ -189,15 +196,20 @@ def _run(args, parser, root, defaults):
             parser.error(str(exc))
     elif args.command == "finalize":
         try:
-            prepared = json.loads(args.prepared.read_text(encoding="utf-8"))
-            analysis = json.loads(args.analysis.read_text(encoding="utf-8"))
-            result = finalize_recommendation(prepared, analysis, args.database, args.output_dir)
+            prepared = json.loads(_read_text(args.prepared))
+            analysis = json.loads(_read_text(args.analysis))
+            if not isinstance(prepared, dict) or not isinstance(analysis, dict):
+                parser.error("the prepared matter and the analysis must each be a JSON object")
+            try:
+                result = finalize_recommendation(prepared, analysis, args.database, args.output_dir)
+            except (KeyError, TypeError, AttributeError) as exc:
+                parser.error(f"the prepared matter or the analysis is not in the expected form ({type(exc).__name__}: {exc})")
             result = {
                 "schema_version": result["schema_version"],
                 "output_dir": str(args.output_dir),
                 "files": sorted(path.name for path in args.output_dir.iterdir() if path.is_file()),
             }
-        except (RecommendationError, OSError, json.JSONDecodeError) as exc:
+        except (RecommendationError, InputError, OSError, json.JSONDecodeError) as exc:
             parser.error(str(exc))
     elif args.command == "serve":
         from .server import serve
@@ -209,9 +221,9 @@ def _run(args, parser, root, defaults):
         if args.limit < 1 or args.limit > MAX_POOL:
             parser.error(f"limit must be between 1 and {MAX_POOL}")
         try:
-            prepared = json.loads(args.prepared.read_text(encoding="utf-8"))
+            prepared = json.loads(_read_text(args.prepared))
             result = retrieve(prepared, _pipeline_paths(root, args), query=args.query, limit=args.limit)
-        except (PipelineError, ValueError, OSError) as exc:
+        except (PipelineError, InputError, ValueError, OSError) as exc:
             parser.error(str(exc))
     elif args.command == "run":
         result, exit_code = _run_end_to_end(args, parser, root)
@@ -221,7 +233,10 @@ def _run(args, parser, root, defaults):
         except (EvaluationError, OSError, json.JSONDecodeError) as exc:
             parser.error(str(exc))
     else:
-        result = {"diff": unified_diff(args.original.read_text(encoding="utf-8"), args.revised.read_text(encoding="utf-8"))}
+        try:
+            result = {"diff": unified_diff(_read_text(args.original), _read_text(args.revised))}
+        except (InputError, OSError) as exc:
+            parser.error(str(exc))
     if args.command == "prepare" and args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
@@ -253,7 +268,7 @@ def _run_end_to_end(args, parser, root):
         prepared = prepare_matter(extracted, args.category, intake, pipeline_paths, selection=selection)
         pool = retrieve(prepared, pipeline_paths, query=args.query, limit=args.pool)
         if args.model_reply:
-            outcome = complete(prepared, pool, args.model_reply.read_text(encoding="utf-8"), pipeline_paths, args.output_dir)
+            outcome = complete(prepared, pool, _read_text(args.model_reply), pipeline_paths, args.output_dir)
         elif args.backend == "manual":
             request = model_request(prepared, pool, pipeline_paths)
             args.output_dir.mkdir(parents=True, exist_ok=True)

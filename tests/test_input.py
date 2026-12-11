@@ -107,6 +107,25 @@ class ConfidentialInputTests(unittest.TestCase):
             self.assertIn("Delaware", extracted["canonical_text"])
             self.assertEqual(extracted["input_format"], "docx")
 
+    def test_a_binary_file_named_txt_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "clause.txt"
+            path.write_bytes(bytes(range(256)) * 40)
+            with self.assertRaisesRegex(InputError, "does not contain plain text"):
+                extract_input(path)
+            path.write_bytes(b"PK\x03\x04" + b"\x00\x14\x08" * 300 + b"word/document.xml")
+            with self.assertRaisesRegex(InputError, "does not contain plain text"):
+                extract_input(path)
+
+    def test_utf16_and_windows_text_are_read_as_text(self):
+        clause = "Supplier\u2019s liability shall not exceed the fees paid in the preceding twelve months."
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "clause.txt"
+            for encoding in ("utf-16", "utf-16-le", "utf-16-be", "cp1252", "utf-8"):
+                with self.subTest(encoding=encoding):
+                    path.write_bytes(clause.encode(encoding))
+                    self.assertEqual(extract_input(path)["canonical_text"].strip(), clause)
+
     def test_unsupported_input_fails_clearly(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "matter.rtf"

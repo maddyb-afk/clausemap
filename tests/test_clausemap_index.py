@@ -1,4 +1,6 @@
+import contextlib
 import csv
+import io
 import json
 import sqlite3
 import sys
@@ -106,6 +108,29 @@ class ClauseMapIndexTests(unittest.TestCase):
                     root / "canonical", root / "coverage.json",
                 )
             self.assertFalse(database.exists())
+
+    def test_cli_reports_unreadable_files_without_a_traceback(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stderr(io.StringIO()) as stderr:
+            missing = Path(directory) / "missing.txt"
+            present = Path(directory) / "present.txt"
+            present.write_text("some text", encoding="utf-8")
+            with self.assertRaises(SystemExit) as raised:
+                main(["diff", str(missing), str(present)])
+            self.assertEqual(raised.exception.code, 2)
+            binary = Path(directory) / "binary.txt"
+            binary.write_bytes(bytes(range(256)) * 10)
+            with self.assertRaises(SystemExit) as raised:
+                main(["diff", str(binary), str(present)])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertIn("does not contain plain text", stderr.getvalue())
+
+    def test_cli_diff_reads_utf16_files(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as stdout:
+            first, second = Path(directory) / "a.txt", Path(directory) / "b.txt"
+            first.write_bytes("six months".encode("utf-16"))
+            second.write_text("twelve months", encoding="utf-8")
+            self.assertEqual(main(["diff", str(first), str(second)]), 0)
+            self.assertIn("+twelve months", stdout.getvalue())
 
     def test_cli_search_before_build_exits_with_hint(self):
         with tempfile.TemporaryDirectory() as directory:

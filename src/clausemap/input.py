@@ -96,8 +96,48 @@ def _extract_pdf(data: bytes) -> str:
         raise InputError(f"The PDF could not be parsed: {exc}") from exc
     pages = [page for page in pages if page]
     if not pages:
-        raise InputError("No extractable text was found; scanned-document OCR is outside V1")
+        raise InputError("No extractable text was found; this looks like a scanned document, and ClauseMap does not read scans (no OCR)")
     return "\n\n".join(pages)
+
+
+def _control_share(text: str) -> float:
+    """Share of characters that plain text never contains (control codes, replacement marks)."""
+    if not text:
+        return 0.0
+    odd = sum(1 for char in text if char == "\ufffd" or (ord(char) < 32 and char not in "\t\n\r\f"))
+    return odd / len(text)
+
+
+def decode_text_file(data: bytes):
+    """Decode a .txt file, or refuse it when it is not text. Returns (text, warnings).
+
+    A program's own file renamed to .txt, or text saved in an encoding that cannot be
+    told apart from noise, would otherwise be analysed as a clause made of garbage.
+    """
+    not_text = InputError(
+        "This .txt file does not contain plain text (it looks like a binary file or an unsupported encoding). "
+        "Save the clause as UTF-8 text, or use .docx or a text-based .pdf."
+    )
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):  # saved as "Unicode" (UTF-16) by Notepad or PowerShell
+        text, warnings = data.decode("utf-16", errors="replace"), []
+    elif b"\x00" in data:
+        # No byte-order mark. English text in UTF-16 has a zero in every other byte;
+        # which half holds the zeros says which way round it is. Anything else is binary.
+        even, odd = data[0::2].count(0), data[1::2].count(0)
+        if max(even, odd) < len(data) * 0.3 or min(even, odd) > len(data) * 0.05:
+            raise not_text
+        text = data.decode("utf-16-le" if odd > even else "utf-16-be", errors="replace")
+        warnings = ["The file was read as UTF-16 text without a byte-order mark; check that it reads correctly."]
+    else:
+        try:
+            text, warnings = data.decode("utf-8-sig"), []
+        except UnicodeDecodeError:
+            # Older Windows files: curly quotes and dashes as single bytes.
+            text = data.decode("cp1252", errors="replace")
+            warnings = ["The file was not UTF-8 and was read as Windows-1252; check quotation marks and symbols."]
+    if _control_share(text) > 0.01:
+        raise not_text
+    return text, warnings
 
 
 def extract_input(path: Path):
@@ -106,15 +146,7 @@ def extract_input(path: Path):
         raise InputError(f"Unsupported input type {suffix or '(none)'}; use .txt, .docx, or text-based .pdf")
     data = path.read_bytes()
     if suffix == ".txt":
-        if data.startswith((b"\xff\xfe", b"\xfe\xff")):  # saved as "Unicode" (UTF-16) by Notepad or PowerShell
-            data = data.decode("utf-16", errors="replace").encode("utf-8")
-        try:
-            text = data.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            text = data.decode("utf-8-sig", errors="replace")
-            warnings = ["Invalid UTF-8 bytes were replaced during text extraction."]
-        else:
-            warnings = []
+        text, warnings = decode_text_file(data)
     elif suffix == ".docx":
         text = _extract_docx(data)
         warnings = []
