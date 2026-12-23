@@ -1,0 +1,168 @@
+{
+  "clausemap_version": "6.0.0",
+  "probe_version": "1.0.0",
+  "pool": 24,
+  "summary": {
+    "development": {
+      "matters": 1,
+      "issue_searches": 10,
+      "with_a_match": 10,
+      "with_two_or_more": 8,
+      "shared_between_wordings": 0.792
+    },
+    "other_clause_types": {
+      "matters": 6,
+      "issue_searches": 58,
+      "with_a_match": 58,
+      "with_two_or_more": 58,
+      "shared_between_wordings": 0.521
+    }
+  },
+  "matters": [
+    {
+      "id": "liability",
+      "split": "development",
+      "matching_candidates": [
+        {
+          "greater_of_floor": 4,
+          "confidentiality_carve_out": 7,
+          "ip_indemnity_carve_out": 4,
+          "gross_negligence_carve_out": 6,
+          "data_restoration_direct": 1
+        },
+        {
+          "greater_of_floor": 2,
+          "confidentiality_carve_out": 6,
+          "ip_indemnity_carve_out": 6,
+          "gross_negligence_carve_out": 7,
+          "data_restoration_direct": 1
+        }
+      ],
+      "shared_between_wordings": 0.792
+    },
+    {
+      "id": "termination",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "convenience": 8,
+          "cure_period": 16,
+          "insolvency": 15,
+          "transition": 9,
+          "refund": 7
+        },
+        {
+          "convenience": 9,
+          "cure_period": 18,
+          "insolvency": 15,
+          "transition": 8,
+          "refund": 6
+        }
+      ],
+      "shared_between_wordings": 0.708
+    },
+    {
+      "id": "confidentiality",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "compelled_disclosure": 3,
+          "return_destroy": 6,
+          "survival": 3,
+          "injunction": 5,
+          "independent_development": 7
+        },
+        {
+          "compelled_disclosure": 5,
+          "return_destroy": 9,
+          "survival": 2,
+          "injunction": 2,
+          "independent_development": 6
+        }
+      ],
+      "shared_between_wordings": 0.5
+    },
+    {
+      "id": "indemnification",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "ip_claims": 18,
+          "settlement_consent": 8,
+          "control_defence": 12,
+          "replace_modify": 10,
+          "prompt_notice": 15
+        },
+        {
+          "ip_claims": 12,
+          "settlement_consent": 4,
+          "control_defence": 7,
+          "replace_modify": 7,
+          "prompt_notice": 11
+        }
+      ],
+      "shared_between_wordings": 0.542
+    },
+    {
+      "id": "assignment",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "affiliates": 7,
+          "successor": 10,
+          "reasonable_consent": 10,
+          "change_of_control": 15
+        },
+        {
+          "affiliates": 4,
+          "successor": 9,
+          "reasonable_consent": 5,
+          "change_of_control": 10
+        }
+      ],
+      "shared_between_wordings": 0.583
+    },
+    {
+      "id": "data_privacy",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "breach_notice": 7,
+          "remediation_costs": 2,
+          "security_program": 4,
+          "audit": 3,
+          "deletion": 7
+        },
+        {
+          "breach_notice": 7,
+          "remediation_costs": 3,
+          "security_program": 4,
+          "audit": 3,
+          "deletion": 4
+        }
+      ],
+      "shared_between_wordings": 0.333
+    },
+    {
+      "id": "force_majeure",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "termination_long_stop": 9,
+          "mitigate": 15,
+          "notice": 19,
+          "epidemic": 11,
+          "allocation": 4
+        },
+        {
+          "termination_long_stop": 6,
+          "mitigate": 16,
+          "notice": 15,
+          "epidemic": 13,
+          "allocation": 2
+        }
+      ],
+      "shared_between_wordings": 0.458
+    }
+  ]
+}

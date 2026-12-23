@@ -1,0 +1,117 @@
+{
+  "probe_version": "1.0.0",
+  "notice": "Machine checks for the candidate search. Each issue has a text pattern that recognises clauses which address it. A pattern match is not a legal judgment and no lawyer has validated these patterns.",
+  "matters": [
+    {
+      "id": "liability", "split": "development", "category_id": "limitation_of_liability",
+      "agreement_type": "services agreement", "represented_party": "Customer", "commercial_role": "customer",
+      "clause": "Supplier's total aggregate liability shall not exceed the Fees paid in the three months before the event. Neither party is liable for indirect or consequential loss, or for loss of data or the cost of restoring data.",
+      "wordings": [
+        "cap of at least 12 months' fees with a fixed monetary floor; uncapped or super-capped carve-outs for confidentiality and data protection breach, IP indemnity, and gross negligence or wilful misconduct; data restoration costs recoverable as direct loss",
+        "liability ceiling not lower than one year of charges, with a minimum dollar amount; no ceiling for breach of confidence, privacy and security incidents, infringement indemnity, and grossly negligent or intentional acts; cost of recreating lost data treated as direct damages"
+      ],
+      "issues": [
+        {"id": "greater_of_floor", "pattern": "(greater|higher) of[^.;]{0,200}(fees|charges|amounts?|\\$)"},
+        {"id": "confidentiality_carve_out", "pattern": "(shall not apply|do(es)? not apply|except|other than|not (be )?limit)[^.]{0,400}confidential"},
+        {"id": "ip_indemnity_carve_out", "pattern": "(shall not apply|do(es)? not apply|except|other than|not (be )?limit)[^.]{0,400}(infring|intellectual property)"},
+        {"id": "gross_negligence_carve_out", "pattern": "(shall not apply|do(es)? not apply|except|other than|not (be )?limit)[^.]{0,400}(gross(ly)? negligen|wil+ful)"},
+        {"id": "data_restoration_direct", "pattern": "(direct (damages|loss(es)?))[^.]{0,900}(restor|recreat|reload|reconstruct|recover)\\w*[^.;]{0,80}(data|information|records)"}
+      ]
+    },
+    {
+      "id": "termination", "split": "other_clause_types", "category_id": "termination",
+      "agreement_type": "services agreement", "represented_party": "Customer", "commercial_role": "customer",
+      "clause": "Supplier may terminate this Agreement at any time on notice. Customer may terminate only for Supplier's material breach not remedied within ninety days. Fees paid are non-refundable.",
+      "wordings": [
+        "customer right to terminate for convenience on notice; short cure period for material breach; termination on insolvency; transition assistance after termination; refund of prepaid fees",
+        "client can end the contract without cause; brief time to remedy a serious default; exit if the supplier goes bankrupt; help moving to a replacement provider; money paid in advance returned"
+      ],
+      "issues": [
+        {"id": "convenience", "pattern": "(for (its |their )?convenience|without cause|for any reason or no reason)"},
+        {"id": "cure_period", "pattern": "(cure|remed(y|ied)|corrected)[^.;]{0,100}within[^.;]{0,40}days|within[^.;]{0,40}days[^.;]{0,100}(cure|remed)"},
+        {"id": "insolvency", "pattern": "(insolven|bankrupt|receiver)"},
+        {"id": "transition", "pattern": "(transition|disengagement|migration|termination assistance|wind.?down)[^.;]{0,60}(assist|service|support|cooperat|plan)"},
+        {"id": "refund", "pattern": "(refund|reimburse|return)[^.;]{0,120}(prepaid|pre-paid|paid in advance|advance payment|unearned|unused|fees paid)"}
+      ]
+    },
+    {
+      "id": "confidentiality", "split": "other_clause_types", "category_id": "confidentiality",
+      "agreement_type": "services agreement", "represented_party": "Customer", "commercial_role": "disclosing party",
+      "clause": "Each party shall keep the other's information confidential during the term.",
+      "wordings": [
+        "notice before compelled disclosure; return or destruction of confidential information; obligations survive for several years; injunctive relief; independent development exclusion",
+        "warning us before handing material over under a court order; giving back or deleting our information; duties that continue after the contract ends; right to an urgent court order stopping a leak; carve-out for information created without using ours"
+      ],
+      "issues": [
+        {"id": "compelled_disclosure", "pattern": "(subpoena|court order|required by law|legally compelled|judicial)[^.]{0,400}notice|notice[^.]{0,300}(subpoena|court order|legally compelled)"},
+        {"id": "return_destroy", "pattern": "(return|destroy|destruction|deliver)[^.;]{0,120}(confidential|information|copies)"},
+        {"id": "survival", "pattern": "(surviv|continue|remain in)[^.;]{0,160}(year|perpetu|indefinite)"},
+        {"id": "injunction", "pattern": "(injuncti|equitable relief|specific performance|irreparable)"},
+        {"id": "independent_development", "pattern": "independently (developed|conceived|created|discovered)|developed independently"}
+      ]
+    },
+    {
+      "id": "indemnification", "split": "other_clause_types", "category_id": "indemnification",
+      "agreement_type": "software license agreement", "represented_party": "Licensee", "commercial_role": "licensee",
+      "clause": "Licensee shall indemnify Licensor against all claims arising from use of the Software.",
+      "wordings": [
+        "licensor indemnity for third-party IP infringement claims; no settlement without consent; control of the defence; duty to replace or modify infringing software; prompt notice of claims",
+        "vendor protects us if someone alleges the product copies their patent; vendor cannot compromise a claim unless we approve; who runs the lawsuit; vendor must swap out or rework the product; telling the other side quickly about a claim"
+      ],
+      "issues": [
+        {"id": "ip_claims", "pattern": "(indemnif|defend|hold harmless)[^.]{0,500}(infring|misappropriat)"},
+        {"id": "settlement_consent", "pattern": "(settle|settlement|compromise)[^.;]{0,200}(consent|approval)|(consent|approval)[^.;]{0,160}(settle|settlement|compromise)"},
+        {"id": "control_defence", "pattern": "(control|conduct|assume)[^.;]{0,60}(defen[cs]e|settlement|litigation)"},
+        {"id": "replace_modify", "pattern": "(procure|obtain|secure)[^.]{0,200}(right|licen[cs]e)[^.]{0,300}(replace|modify|substitut)|(replace|modify)[^.;]{0,120}(non-?infring)"},
+        {"id": "prompt_notice", "pattern": "(prompt|immediate)(ly)?[^.;]{0,60}(notif|notice)|(notif|notice)[^.;]{0,60}prompt"}
+      ]
+    },
+    {
+      "id": "assignment", "split": "other_clause_types", "category_id": "assignment",
+      "agreement_type": "license agreement", "represented_party": "Licensee", "commercial_role": "licensee",
+      "clause": "Licensee may not assign this Agreement without Licensor's consent, which may be withheld in Licensor's sole discretion.",
+      "wordings": [
+        "assignment to affiliates without consent; assignment to a successor on merger or sale of the business; consent not to be unreasonably withheld; change of control not treated as assignment",
+        "free transfer within our group of companies; transfer to whoever acquires us; the other side cannot refuse without good reason; a takeover of our shares does not count as a transfer"
+      ],
+      "issues": [
+        {"id": "affiliates", "pattern": "(assign|transfer)[^.]{0,300}affiliate"},
+        {"id": "successor", "pattern": "(assign|transfer)[^.]{0,400}(merger|consolidation|all or substantially all|acqui)"},
+        {"id": "reasonable_consent", "pattern": "not (to )?(be )?unreasonably (withheld|withhold|delay|condition)|unreasonably withh"},
+        {"id": "change_of_control", "pattern": "change (of|in) control[^.]{0,300}(assign)|(assign)[^.]{0,300}change (of|in) control"}
+      ]
+    },
+    {
+      "id": "data_privacy", "split": "other_clause_types", "category_id": "data_privacy",
+      "agreement_type": "services agreement", "represented_party": "Customer", "commercial_role": "customer",
+      "clause": "Supplier shall comply with applicable privacy laws.",
+      "wordings": [
+        "prompt notification of a data breach; supplier pays breach remediation costs; written information security program; audit rights over security; deletion of personal data at the end",
+        "being told quickly about a security incident; vendor covers credit monitoring and customer letters; documented safeguards; our right to inspect their controls; wiping customer records when we leave"
+      ],
+      "issues": [
+        {"id": "breach_notice", "pattern": "(notif|notice|inform)[^.]{0,250}(security breach|data breach|unauthori[sz]ed (access|use|disclosure|acquisition)|security incident)"},
+        {"id": "remediation_costs", "pattern": "(credit monitoring|costs?[^.;]{0,120}(notif|remediat)|remediat[^.;]{0,120}(cost|expense))"},
+        {"id": "security_program", "pattern": "(information security (program|policy|plan)|administrative, (technical|physical)|safeguards)"},
+        {"id": "audit", "pattern": "(audit|inspect|assess)[^.;]{0,160}(security|safeguard|control|data)"},
+        {"id": "deletion", "pattern": "(delet|destroy|eras|purge|return)\\w*[^.;]{0,120}(personal|customer|client) (data|information)"}
+      ]
+    },
+    {
+      "id": "force_majeure", "split": "other_clause_types", "category_id": "force_majeure",
+      "agreement_type": "supply agreement", "represented_party": "Buyer", "commercial_role": "buyer",
+      "clause": "Supplier is excused from performance for any event beyond its control for as long as it continues.",
+      "wordings": [
+        "right to terminate if the event lasts too long; duty to mitigate; prompt notice of the event; epidemic covered; fair allocation of supply among customers",
+        "able to walk away after an extended interruption; supplier must work around the problem; being told straight away; pandemics included; our proportionate share of limited stock"
+      ],
+      "issues": [
+        {"id": "termination_long_stop", "pattern": "(continu|persist|exceed|last|more than|period of)[^.]{0,200}(days|months)[^.]{0,200}terminat|terminat[^.]{0,200}(continu|persist|exceed)[^.]{0,120}(days|months)"},
+        {"id": "mitigate", "pattern": "(mitigat|(commercially |all )?reasonable (efforts|endeavou?rs)[^.;]{0,120}(resume|overcome|remove|avoid|minimi)|diligen)"},
+        {"id": "notice", "pattern": "(prompt|immediate|as soon as)[^.;]{0,80}(notif|notice)|(notif|notice)[^.;]{0,80}(prompt|immediate|within)"},
+        {"id": "epidemic", "pattern": "(epidemic|pandemic|quarantine|covid)"},
+        {"id": "allocation", "pattern": "(allocat|pro.?rata|proportion)[^.]{0,200}(customer|suppl|product|quantit|purchaser|buyer)"}
+      ]
+    }
+  ]
+}

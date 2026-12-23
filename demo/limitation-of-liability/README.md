@@ -2,7 +2,8 @@
 
 This demo shows ClauseMap on the clause that customers of technology services most often
 have to fix: a supplier-favourable limitation of liability in a master services agreement (MSA).
-It is a real run: the search, one live model reply and the automatic checks, on 2026-12-11.
+It is a saved run of 2026-12-24: the search, one model reply and the automatic checks.
+To click through it, open [`example/index.html`](../../example/index.html) in a browser.
 
 ## The matter
 
@@ -19,18 +20,17 @@ It is a real run: the search, one live model reply and the automatic checks, on 
 
 ## What the model chose
 
-The search showed the model 12 passages. It chose three, all from agreements filed with the US
+The search showed the model 24 passages. It chose three, all from agreements filed with the US
 Securities and Exchange Commission (SEC):
 
 | Precedent | What it contributes |
 |---|---|
-| Inspirato Inc, master services agreement, §17.3 (New York) | A tiered structure: a general cap, a separate US$10 million super-cap for confidentiality and compliance-with-laws breaches, and fraud and gross negligence uncapped. Its general cap has a ceiling, not the floor the Customer wants. |
-| ArcherDX, Inc., master services agreement, §12.1 (Sweden) | A list of liabilities that nothing in the agreement limits: wilful misconduct, gross negligence, breach of confidentiality and data protection obligations, and indemnities. All of it is mutual. |
-| Kodiak AI, Inc., master services agreement, §24 (New York) | A "greater of" cap, the mechanism for a fixed floor. Both limbs are redacted, so it supports the structure and no figure. |
+| SEALSQ Corp, master purchase agreement, §22.2 (New York) | A cap at the greater of US$5,000,000 and twelve months' payments, with confidentiality, third-party IP and most supplier indemnities outside it. It is a goods agreement, with Cisco as the buyer. |
+| SOAR AI, Inc., master services agreement, §9 (New York) | One list that takes confidentiality, the provider's data obligations, data incidents, indemnities, and gross negligence or willful misconduct outside the limits. |
+| Aspen Insurance Holdings Ltd, master services agreement, §22.4 (England and Wales) | The cost of restoring lost or damaged data is agreed to be direct loss, within the cap. |
 
-The report also says plainly what the corpus does **not** support. No passage the model was
-shown treats data restoration costs as direct loss, shows a fixed floor with a visible figure,
-or names an IP indemnity, so those parts of the proposed clause rest on the lawyer's own judgment.
+The report also says what the passages shown do **not** support: none sets a 2–3x super-cap with
+a visible figure, so the multiple in the fallback rests on the client's instruction alone.
 
 ## Files
 
@@ -44,19 +44,15 @@ or names an IP indemnity, so those parts of the proposed clause rest on the lawy
 - [`output/redline.diff`](output/redline.diff): a mechanical comparison of current and proposed text.
 - `output/sources.json` and `output/review_log.json`: provenance and verification record.
 
-## What is and is not original to the run
+## How this run was made
 
-- The model was Claude, called through the workbench's Analyse button (the Claude Code
-  command-line backend). Its first reply was refused by the checks and was not kept; the second
-  was accepted, and all three of its quotations matched the stored text exactly.
-- The search ran on the corpus as it stood that day, which was a third of today's size. On
-  today's corpus the same search ranks two of the three passages 6th and 7th, and the third 23rd.
-- The report here was produced from the saved analysis by this version's code. Compared with
-  what was on screen that night, each quotation is shown as whole sentences (the first now
-  begins at its "17.3" paragraph number), and headings name the filing company.
-- Labels were corrected after the run. The model's notes describe ArcherDX as "of unknown
-  execution status"; the label line above its quotation now says it appears executed, because
-  signature blocks are now read. The model's words were left as it wrote them.
+- The model was Claude Opus 5.6, through the paste-in route: ClauseMap wrote the prompt, and the
+  reply was given back to it with `--model-reply`. The first reply was accepted, and all three
+  quotations matched the stored text exactly.
+- It is not an independent test. The same AI assistant built this version of the search, in the
+  same session, and already knew that the library held passages on data restoration.
+- The earlier run of 2026-12-11 (v5, 12 passages, a smaller library) found no passage treating data
+  restoration as direct loss and no visible figure for a floor. It is in the repository's history.
 
 ## Status of the analysis
 
@@ -78,7 +74,7 @@ This rebuilds the report from the stored agreements and should change nothing. T
 matter afresh with a model of your own, use the `clausemap run` command in the main README;
 a new reply will not be word for word the same.
 
-To inspect a precedent's full stored text: `clausemap evidence span-a87e4a94b546a628b735 --neighbors 1`.
+To inspect a precedent's full stored text: `clausemap evidence span-d3eaf1dd510d5f1cf7ce --neighbors 1`.
 
 Passage IDs depend on the corpus build. If source text or the text-preparation rules change,
 the IDs may change and the saved files should be updated openly, not bypassed.

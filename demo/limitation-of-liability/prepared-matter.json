@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "taxonomy_version": "1.0.0",
   "input": {
-    "filename": "pasted-text.txt",
+    "filename": "sample-agreement.txt",
     "input_format": "txt",
-    "input_sha256": "681c47bdf690aa93aa2911a61f626d2713573ca70de5501daedea14c19ed383c",
+    "input_sha256": "e8d9e4dc7549ae94bfcc1d4b13305d44beea499ff48f456811da5c084e37d81e",
     "extraction_pipeline_version": "clausemap-canonical-v1",
     "warnings": [],
     "persistence": "in_memory_not_added_to_public_corpus"

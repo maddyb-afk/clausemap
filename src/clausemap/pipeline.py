@@ -16,7 +16,9 @@ from . import __version__
 from .canonical import _looks_like_heading, chunk_canonical_text
 from .index import candidate_categories, load_cues, load_taxonomy
 from .input import prepare_input
-from .model import ModelError, build_prompt, manual_prompt, parse_reply, resolve_draft, run_model
+from .model import (
+    ModelError, build_prompt, manual_prompt, parse_reply, resolve_draft, run_model, suggest_wordings,
+)
 from .recommendation import RecommendationError, finalize_recommendation
 from .retrieval import DEFAULT_POOL, RETRIEVAL_VERSION, build_candidate_pool
 
@@ -49,6 +51,7 @@ def project_paths(root):
         "manifest": root / "corpus/manifest.csv",
         "taxonomy": root / "taxonomy/clause-categories.v1.json",
         "cues": root / "taxonomy/search-cues.v1.json",
+        "synonyms": root / "taxonomy/legal-synonyms.v1.json",
         "database": root / "corpus/clausemap.sqlite",
         "coverage": root / "corpus/coverage.json",
         "schemas": root / "schemas",
@@ -203,13 +206,36 @@ def current_clause(prepared):
     return candidates[0]
 
 
-def retrieve(prepared, paths, query="", limit=DEFAULT_POOL, exclude_span_ids=()):
+def retrieve(prepared, paths, query="", limit=DEFAULT_POOL, exclude_span_ids=(), wordings=None):
     clause = current_clause(prepared)
     return build_candidate_pool(
         paths["database"], paths["taxonomy"], paths["cues"], prepared["intake"]["category_id"],
         clause["text"], prepared["intake"], query=query, limit=limit,
         manifest_path=paths["manifest"], exclude_span_ids=exclude_span_ids,
+        synonyms_path=paths.get("synonyms"), wordings=wordings,
     )
+
+
+def retrieve_with_suggestions(prepared, paths, query="", limit=DEFAULT_POOL, backend="auto", model=None):
+    """Retrieval after asking a model for other ways of phrasing each issue.
+
+    Falls back to the local search, with a warning, if the model cannot help.
+    """
+    _, categories = load_taxonomy(paths["taxonomy"])
+    intake = prepared["intake"]
+    if not (intake["preferred_outcome"] or intake["acceptable_fallback"]):
+        return retrieve(prepared, paths, query=query, limit=limit)
+    try:
+        wordings, meta = suggest_wordings(intake, categories[intake["category_id"]], backend=backend, model=model)
+    except ModelError as exc:
+        pool = retrieve(prepared, paths, query=query, limit=limit)
+        pool["warnings"].append(f"The model could not suggest other wordings, so the built-in synonyms were used: {exc}")
+        return pool
+    pool = retrieve(prepared, paths, query=query, limit=limit, wordings=wordings)
+    if not pool["issues"]:  # nothing searchable came back
+        return retrieve(prepared, paths, query=query, limit=limit)
+    pool["wordings_model"] = meta
+    return pool
 
 
 def model_request(prepared, pool, paths):
@@ -290,7 +316,8 @@ def complete(prepared, pool, reply, paths, output_dir, model_meta=None):
         "category_id": prepared["intake"]["category_id"],
         "retrieval": {
             "version": RETRIEVAL_VERSION, "query": pool.get("query", ""), "stats": pool["stats"],
-            "warnings": pool["warnings"],
+            "warnings": pool["warnings"], "issues": pool.get("issues", []),
+            "wordings_model": pool.get("wordings_model"),
             "candidates": [
                 {"span_id": candidate["span_id"], "rank": candidate["rank"], "score": candidate["retrieval"]["score"],
                  "document_id": candidate["document_id"], "title": candidate["display_title"]}

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "input_sha256": "681c47bdf690aa93aa2911a61f626d2713573ca70de5501daedea14c19ed383c",
+  "input_sha256": "e8d9e4dc7549ae94bfcc1d4b13305d44beea499ff48f456811da5c084e37d81e",
   "confirmed_intake": {
     "agreement_type": "services agreement",
     "represented_party": "Customer",
@@ -12,23 +12,17 @@
     "precedent_policy": "executed_and_standard_terms"
   },
   "assumptions": [
-    "\"Supplier\", \"Customer\", \"Fees\" and \"Agreement\" are defined terms and the Section 9, 10 and 11 headings are as stated in current 12.3.",
-    "The IP indemnity is given by Supplier and sits within Section 11.",
-    "The Customer is content for the cap to remain a cap on Supplier's liability only, as in the current draft.",
-    "In each precedent, the party receiving services or the licence stands in the Customer's position; this could not be confirmed for Inspirato.",
-    "\"Annual fees\" in the fallback means Fees paid or payable in the twelve months preceding the event."
+    "Section 11 contains, or will contain, an indemnity from Supplier for third-party intellectual property claims.",
+    "Fees are invoiced regularly enough for a twelve-month look-back to be meaningful.",
+    "The current clause caps Supplier's liability alone, and Customer's instructions do not ask for a cap on Customer's own liability; the revision leaves that as it is."
   ],
   "unresolved_issues": [
-    "No retrieved passage supports treating data restoration costs as direct loss; several candidates expressly exclude data loss or recovery (including the Kodiak passage at 24.1(d)). Section 12.3 of the revision is unsupported drafting.",
-    "No retrieved passage shows a fixed monetary floor with a visible figure or a visible twelve-month period in the same formula. The Kodiak \"greater of\" limbs are redacted, and the second limb may not be a fixed sum.",
-    "No selected passage names an IP indemnity specifically. ArcherDX and Inspirato carve out indemnities generally, and the indemnity articles themselves are not visible. Settlement-control terms could not be assessed.",
-    "Section 11 (Indemnities) of the present agreement was not supplied. Confirm the sub-clause containing the IP indemnity, and whether Customer gives any indemnities that should stay outside 12.1(c).",
-    "Sections 9 and 10 were not supplied. Confirm that \"breach of Section 10\" captures the intended data protection exposure (including regulatory fines, notification costs and third-party claims) and whether a defined term for Customer data exists for 12.3.",
-    "Governing law is unknown. The meaning and effect of \"gross negligence\" and \"wilful misconduct\", the treatment of loss of profits as direct or indirect loss, and any statutory controls on limitation clauses vary by jurisdiction and must be checked once the law is confirmed. The precedents are recorded as New York and Swedish law, on unverified metadata.",
-    "Execution status, governing law and agreement type for all three precedents are machine-extracted and unverified. ArcherDX is of unknown execution status and contains a bracketed cross-reference. Kodiak is labelled a services agreement but reads as a technology licence. The Inspirato party roles are not visible.",
-    "Mutuality: confirm whether the client wants the 12.1 carve-outs to be mutual or Supplier-only, and its position if Supplier seeks a mutual cap.",
-    "Deleting the \"failure of essential purpose\" wording and switching to \"paid or payable\" are changes beyond the stated instructions; confirm they are wanted.",
-    "Check whether the Agreement contains other limiting provisions (exclusive remedies, service credit regimes, claim periods, warranty disclaimers) that would undercut the revised Section 12."
+    "No passage shown sets a super-cap for confidentiality and data protection at two to three times annual fees with an agreed figure. The separate limits seen are redacted or cover something narrower, so the multiple in the fallback rests on the client's instruction alone.",
+    "The Levi Strauss passage (section 27.2(a)) also lists the costs of reconstructing or reloading data as direct damages, under a master services agreement recorded as governed by California law. It was not selected because only three precedents are allowed; it is worth reading alongside the Aspen passage.",
+    "Several passages shown go the other way and exclude loss or recovery of data (for example Kodiak AI section 24.1(d) and Intelimax Media section 10.2). Expect Supplier to point to wording of that kind.",
+    "The governing law of the present agreement is unknown. The effect of an agreed list of direct losses, of \"gross negligence\" and of unlimited liability depends on it.",
+    "Sections 9, 10 and 11 of the present agreement were not supplied. Check that Section 11 contains an IP indemnity from Supplier, and whether \"Customer data\" is a defined term.",
+    "Carve-outs (a) and (d) in the proposed 12.1 are mutual, so Customer's own breach of confidence or gross negligence is also unlimited. Confirm the client accepts that."
   ],
   "model_output_status": "provisional_unvalidated"
 }

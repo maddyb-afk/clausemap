@@ -4,6 +4,36 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
+## v6 — 2026-12-24 — Search point by point, and an example anyone can open
+
+The corpus is unchanged. This version changes how candidates are found.
+
+- **Each point is searched separately.** A client's position usually makes several
+  points. One score for all of them favoured passages that touched a little of
+  everything. The position is now split into its points, each is searched on its own, and
+  places in the list are shared between them. Each candidate says which points it appears
+  to address, and the workbench shows how many passages were found for each.
+- **Legal synonyms.** `taxonomy/legal-synonyms.v1.json` lists different ways contracts
+  say the same thing, across the clause categories. Words for one concept count as one,
+  and score higher when they sit close together. The lack of this is why v5's worked
+  example reported no support for treating data restoration costs as direct loss when
+  the library held some.
+- **The model reads 24 passages, not 12**, and is told which points to cover.
+- **Optional wordings from a model.** `--suggest-wordings`, or the tick-box in the
+  workbench, asks the connected model how contracts phrase each point. It is sent what
+  the client wants, not the clause. If it fails, the local search runs as usual.
+- **An example that needs no installation.** `example/index.html` is the workbench with
+  one finished run saved inside it, built by `scripts/build_example_page.py`.
+- **A new worked example.** The limitation-of-liability demo was run again.
+- **A repeatable search check.** `scripts/check_retrieval.py` compares versions on seven
+  clause types, each instructed in two wordings. See `eval/retrieval/README.md`.
+- The command line's summary now names the section a quotation is from, not the one its
+  passage opens with.
+
+Not done in this version: no lawyer has reviewed the corpus, the synonym list or the
+search results. The review sheet in `eval/review/` still holds v5's search results, so
+completing it will measure v5; it should be regenerated to measure v6.
+
 ## v5 — 2026-12-11 — A corpus three times the size, with every opening read
 
 The corpus is now 2,868 agreements filed with the SEC (925 before), and the opening

@@ -110,6 +110,9 @@ summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .chip.blue { background: var(--blue-bg); color: var(--blue); } .chip.bad { background: var(--bad-bg); color: var(--bad-ink); }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
+@media (max-width: 1000px) { .saved .work { order: -1; } .saved .layout { display: flex; flex-direction: column; } .saved .matter, .saved .work { width: 100%; } }
+.issues { margin: 12px 0; } .issue { display: flex; gap: 10px; align-items: baseline; margin-top: 6px; font-size: 14px; }
+.issue .chip { flex: none; min-width: 92px; text-align: center; }
 .label { font: 600 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .evidence { font-family: var(--serif); font-size: 15px; line-height: 1.55; background: var(--evidence-bg);
   border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 10px 14px; white-space: pre-wrap;
@@ -277,8 +280,10 @@ table.verify td, table.verify th { text-align: left; padding: 4px 8px 4px 0; bor
         <input type="text" id="extraTerms" placeholder="e.g. gross negligence super-cap">
       </div>
 
+      <label class="radio" id="suggestRow" hidden style="margin-bottom:10px"><input type="checkbox" id="suggestWordings">
+        <div><b>Ask the AI for other wordings first</b><span>Finds clauses that make the same point in different language. Sends what the client wants, but not the clause, to the connected model.</span></div></label>
       <button class="btn primary wide" type="submit" id="findBtn">Find precedents</button>
-      <p class="hint" style="margin-top:8px">The search runs on this computer against the local corpus. Nothing leaves it at this step.</p>
+      <p class="hint" style="margin-top:8px" id="searchNote">The search runs on this computer against the local corpus. Nothing leaves it at this step.</p>
     </form>
   </aside>
 
@@ -289,6 +294,9 @@ table.verify td, table.verify th { text-align: left; padding: 4px 8px 4px 0; bor
 "use strict";
 const state = { meta: null, input: null, inputKey: "", file: null, matter: null, selection: null, timer: null, view: "redline" };
 const $ = (id) => document.getElementById(id);
+// Set only on the published example page (scripts/build_example_page.py), which shows a
+// finished run without a server: saved answers replace the calls, and nothing is editable.
+const SAVED = window.CLAUSEMAP_SAVED || null;
 
 function h(tag, attrs, ...kids) {
   const node = document.createElement(tag);
@@ -307,6 +315,11 @@ function h(tag, attrs, ...kids) {
 }
 
 async function api(path, body) {
+  if (SAVED) {
+    const key = path.startsWith("/api/evidence") ? new URLSearchParams(path.split("?")[1]).get("span_id") : path;
+    if (!(key in SAVED.answers)) throw new Error("This is a saved example, so that step is not available here.");
+    return structuredClone(SAVED.answers[key]);
+  }
   const options = body === undefined ? {} : {
     method: "POST", body: JSON.stringify(body),
     headers: { "Content-Type": "application/json", "X-ClauseMap-Request": "1" },
@@ -408,6 +421,12 @@ async function init() {
   for (const type of meta.corpus.agreement_types) types.add(words(type.id));
   for (const type of types) $("typeList").append(h("option", { value: type }));
   $("loadExample").hidden = !meta.example;
+  $("suggestRow").hidden = !meta.default_backend;
+  $("suggestWordings").addEventListener("change", (event) => {
+    $("searchNote").textContent = event.target.checked
+      ? "The model sees what the client wants. The search itself still runs on this computer."
+      : "The search runs on this computer against the local corpus. Nothing leaves it at this step.";
+  });
 
   const backend = meta.backends.find((item) => item.id === meta.default_backend);
   $("topMeta").replaceChildren(
@@ -415,7 +434,29 @@ async function init() {
     h("span", { class: "pill", title: backend ? backend.detail : "Use the paste-in route, or connect a model and restart the workbench." },
       h("span", { class: "dot " + (backend ? "ok" : "warn") }), backend ? "Model: " + backend.label : "No model connected"),
   );
-  renderWelcome();
+  if (SAVED) showSavedExample();
+  else renderWelcome();
+}
+
+function showSavedExample() {
+  document.title = "ClauseMap · worked example";
+  document.body.classList.add("saved");
+  $("loadExample").click();
+  for (const field of $("matterForm").elements) if (field.id !== "findBtn") field.disabled = true;
+  for (const id of ["loadExample", "suggestRow", "searchNote"]) $(id).hidden = true;
+  document.querySelector(".filebar").hidden = true;
+  $("extraTerms").closest(".field").hidden = true;
+  $("topMeta").replaceChildren(h("span", {}, `${plural(state.meta.corpus.documents, "public agreement")} · ${plural(state.meta.corpus.spans, "passage")}`),
+    h("a", { class: "btn small", href: SAVED.repository, target: "_blank", rel: "noopener noreferrer" }, "Code and method on GitHub ↗"));
+  setWork(h("div", { class: "card" },
+    h("h2", {}, "See ClauseMap work through one clause"),
+    h("p", { class: "sub" }, "A customer has been sent a one-sided limitation of liability clause. ClauseMap looks through agreements that public companies filed with the US Securities and Exchange Commission (SEC) for passages that support what the customer wants, quotes them exactly, and drafts a counter-proposal."),
+    h("div", { class: "steps" },
+      h("div", { class: "step" }, h("b", {}, "1 · The matter"), h("span", {}, "The clause and the client’s instructions are filled in. Both are fictional.")),
+      h("div", { class: "step" }, h("b", {}, "2 · The candidates"), h("span", {}, "The passages the search found, with a link to each SEC filing.")),
+      h("div", { class: "step" }, h("b", {}, "3 · The recommendation"), h("span", {}, "Three precedents, drafting options and a redline."))),
+    h("div", { class: "toolbar" }, h("button", { type: "button", class: "btn primary", onclick: () => findPrecedents() }, "Show the precedents it found")),
+    h("div", { style: "margin-top:12px" }, notice("info", SAVED.about))));
 }
 
 function showCategoryHint() {
@@ -523,8 +564,10 @@ async function findPrecedents(retried) {
     state.matter = await api("/api/matter", {
       input_id: input.input_id, category_id: categoryId, intake: intake(), selection: state.selection,
       query: $("extraTerms").value.trim(), limit: state.meta.default_pool,
+      suggest_wordings: Boolean(state.meta.default_backend && $("suggestWordings").checked),
     });
     renderMatter();
+    if (SAVED) $("work").scrollIntoView();
   } catch (error) {
     if (error.status === 404 && !retried) { state.input = null; return findPrecedents(true); }
     setWork(notice("bad", error.message));
@@ -583,7 +626,7 @@ function clauseCard(matter) {
   } }, "Show all");
   // A document with more than one section lets the lawyer correct the automatic choice.
   const categoryId = matter.intake.category_id;
-  const change = state.input && state.input.sections.length > 1
+  const change = !SAVED && state.input && state.input.sections.length > 1
     ? h("button", { type: "button", class: "btn small", onclick: () => renderPicker(
         state.input, categoryId, state.input.sections.filter((section) => section.categories.includes(categoryId))) },
       "Choose different text")
@@ -591,7 +634,7 @@ function clauseCard(matter) {
   return h("div", { class: "card" },
     h("div", { class: "label" }, "Your clause · as supplied"),
     h("h2", { style: "margin-top:4px" }, clause.section_ref.startsWith("offset:") ? "Selected text" : clause.section_ref.slice(0, 110)),
-    h("p", { class: "sub", style: "margin-bottom:10px" }, `${matter.input.filename} · ${plural(clause.text.length, "character")} · held in memory until you build a report, which is saved in runs/ on this computer`),
+    h("p", { class: "sub", style: "margin-bottom:10px" }, `${matter.input.filename} · ${plural(clause.text.length, "character")} ${SAVED ? "· fictional, written for this example" : "· held in memory until you build a report, which is saved in runs/ on this computer"}`),
     body, clause.text.length > 700 ? null : (body.classList.remove("clamp"), null),
     h("div", { class: "toolbar no-print", style: "margin-top:8px" }, clause.text.length > 700 ? toggle : null, change),
     (matter.input.warnings || []).map((warning) => notice("warn", warning)),
@@ -622,7 +665,7 @@ function candidateCard(candidate, stems, onToggle) {
       around.textContent = "Hide surrounding text";
     } catch (error) { context.replaceChildren(notice("bad", error.message)); }
   } }, "Surrounding text");
-  const box = h("input", { type: "checkbox", checked: true, "aria-label": "Include this passage in the analysis", value: candidate.span_id });
+  const box = h("input", { type: "checkbox", checked: true, disabled: Boolean(SAVED), "aria-label": "Include this passage in the analysis", value: candidate.span_id });
   const card = h("article", { class: "cand" },
     h("div", { class: "cand-head" },
       h("span", { class: "rank" }, candidate.rank), box,
@@ -638,6 +681,18 @@ function candidateCard(candidate, stems, onToggle) {
   return card;
 }
 
+// The client's position, point by point, with how many candidates seem to speak to each.
+function issueTable(pool) {
+  if (!(pool.issues || []).length) return null;
+  return h("div", { class: "issues" },
+    h("div", { class: "label" }, "What the client wants, point by point"),
+    pool.issues.map((issue) => h("div", { class: "issue" },
+      h("span", { class: "chip " + (issue.candidates ? "ok" : "warn") }, issue.candidates ? plural(issue.candidates, "passage") : "none clear"),
+      h("span", {}, sentence(issue.label),
+        issue.wordings.length > 1 ? h("span", { class: "hint" }, " · also searched: " + issue.wordings.slice(1).join("; ")) : null))),
+    h("p", { class: "hint" }, "Counted by matching words. A passage that mentions a point may still go against your client on it."));
+}
+
 function renderMatter() {
   const matter = state.matter;
   const pool = matter.pool;
@@ -647,7 +702,7 @@ function renderMatter() {
   const ticked = () => [...list.querySelectorAll("input[type=checkbox]:checked")].map((box) => box.value);
   const refresh = () => {
     const count = ticked().length;
-    analyseButton.textContent = `Analyse ${plural(count, "passage")}`;
+    analyseButton.textContent = SAVED ? "Show the recommendation" : `Analyse ${plural(count, "passage")}`;
     analyseButton.disabled = !count || matter.confirmation_required.length > 0 || !state.meta.default_backend;
   };
   for (const candidate of pool.candidates) list.append(candidateCard(candidate, pool.highlight_stems, refresh));
@@ -692,19 +747,20 @@ function renderMatter() {
       h("h2", {}, pool.candidates.length ? `${plural(pool.candidates.length, "candidate passage")} for ${pool.category_label.toLowerCase()}` : "No candidate passages"),
       h("p", { class: "sub" }, `Drawn from ${plural(stats.eligible_spans, "eligible passage")} in ${plural(stats.eligible_documents, "document")} across ${plural(stats.eligible_provenance_clusters, "independent source")}.`
         + (excluded ? ` ${plural(excluded, "passage")} excluded by your precedent policy.` : "")
-        + " Ranked by keyword overlap with your clause and position; the ranking is not a judgment of legal relevance."),
+        + " Each point in your position is searched separately, then the results are combined. The order is not a judgment of legal relevance."),
+      issueTable(pool),
       pool.warnings.map((warning) => notice("warn", warning)),
       matter.confirmation_required.length ? notice("warn", "Before analysis, fill in: " + matter.confirmation_required.map(words).join(", ") + ". Then choose Find precedents again. If you do not know the governing law, enter “unknown”.") : null,
       h("div", { class: "toolbar no-print" }, state.meta.default_backend ? analyseButton : null,
-        state.meta.default_backend ? h("span", { class: "sub" }, "with") : null, state.meta.default_backend ? backendSelect : null,
-        state.meta.default_backend
+        state.meta.default_backend && !SAVED ? h("span", { class: "sub" }, "with") : null, state.meta.default_backend && !SAVED ? backendSelect : null,
+        SAVED ? h("span", { class: "hint" }, "In the live tool, this sends the clause and these passages to an AI model.") : state.meta.default_backend
           ? h("span", { class: "hint" }, "Sends your clause, instructions and the ticked passages to the model.")
           : h("span", { class: "hint" }, "No model is connected on this computer; use the paste-in route below.")),
       state.meta.default_backend ? null : h("details", { class: "manual no-print" },
         h("summary", {}, "How to connect a model so this runs in one click"),
         h("ul", {}, state.meta.backends.map((item) => h("li", {}, h("strong", {}, item.label + ": "), item.detail))),
         h("p", { class: "hint" }, "Then reload this page.")),
-      manual, h("div", { id: "runStatus" }), list),
+      SAVED ? null : manual, h("div", { id: "runStatus" }), list),
   );
   refresh();
 }
@@ -716,6 +772,7 @@ async function startAnalysis(spanIds, backend) {
     const view = await api(`/api/matter/${state.matter.matter_id}/analyse`, { span_ids: spanIds, backend });
     Object.assign(state.matter, view);
   } catch (error) { status.replaceChildren(notice("bad", error.message)); return; }
+  if (SAVED) { renderResult(); return; }
   const started = Date.now();
   const clock = h("span", {}, "0:00");
   status.replaceChildren(h("div", { class: "notice info running", style: "margin-top:12px" }, h("span", { class: "spinner" }),
@@ -838,10 +895,13 @@ function renderResult() {
         h("td", {}, `${precedent.source_start_offset}–${precedent.source_end_offset}`), h("td", {}, METHOD[(resolution[precedent.span_id] || {}).method] || "recorded offsets"),
         h("td", {}, h("code", {}, String(precedent.source_file_hash_sha256).slice(0, 16) + "…")))))) : null,
     dropped.length ? h("div", { style: "margin-top:8px" }, h("b", {}, "Discarded before display"), h("ul", { class: "plain" }, dropped.map((item) => h("li", {}, `${item.span_id || "No span ID"}: ${item.reason}`)))) : h("p", { class: "hint", style: "margin-top:8px" }, "No proposed precedent was discarded."),
-    h("p", { class: "hint", style: "margin-top:8px" }, `Model: ${result.model.backend} (${result.model.model}). Files saved in ${result.output_dir}.`));
+    h("p", { class: "hint", style: "margin-top:8px" }, `Model: ${result.model.backend} (${result.model.model}).${SAVED ? "" : ` Files saved in ${result.output_dir}.`}`));
 
   const base = `/runs/${matter.matter_id}`;
-  const exportRow = h("div", { class: "export no-print" },
+  const exportRow = SAVED ? h("div", { class: "export no-print" },
+    h("a", { class: "btn small", href: SAVED.files, target: "_blank", rel: "noopener noreferrer" }, "This run’s files on GitHub ↗"),
+    h("button", { type: "button", class: "btn small", onclick: () => window.print() }, "Print or save as PDF"))
+    : h("div", { class: "export no-print" },
     h("a", { class: "btn small", href: `${base}/file/recommendation.md` }, "Report (.md)"),
     result.files.includes("redline.diff") ? h("a", { class: "btn small", href: `${base}/file/redline.diff` }, "Redline (.diff)") : null,
     h("a", { class: "btn small", href: `${base}/file/sources.json` }, "Sources (.json)"),
@@ -877,7 +937,8 @@ function renderResult() {
       h("p", { class: "hint", style: "margin-top:12px" }, rec.limitations),
       h("div", { style: "margin-top:12px" }, verification), exportRow),
   );
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (SAVED) $("work").scrollIntoView();
+  else window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 init();

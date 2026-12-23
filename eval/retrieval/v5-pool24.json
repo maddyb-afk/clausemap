@@ -1,0 +1,168 @@
+{
+  "clausemap_version": "5.0.0",
+  "probe_version": "1.0.0",
+  "pool": 24,
+  "summary": {
+    "development": {
+      "matters": 1,
+      "issue_searches": 10,
+      "with_a_match": 7,
+      "with_two_or_more": 6,
+      "shared_between_wordings": 0.583
+    },
+    "other_clause_types": {
+      "matters": 6,
+      "issue_searches": 58,
+      "with_a_match": 57,
+      "with_two_or_more": 55,
+      "shared_between_wordings": 0.361
+    }
+  },
+  "matters": [
+    {
+      "id": "liability",
+      "split": "development",
+      "matching_candidates": [
+        {
+          "greater_of_floor": 0,
+          "confidentiality_carve_out": 7,
+          "ip_indemnity_carve_out": 5,
+          "gross_negligence_carve_out": 9,
+          "data_restoration_direct": 0
+        },
+        {
+          "greater_of_floor": 1,
+          "confidentiality_carve_out": 10,
+          "ip_indemnity_carve_out": 7,
+          "gross_negligence_carve_out": 7,
+          "data_restoration_direct": 0
+        }
+      ],
+      "shared_between_wordings": 0.583
+    },
+    {
+      "id": "termination",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "convenience": 10,
+          "cure_period": 18,
+          "insolvency": 16,
+          "transition": 8,
+          "refund": 6
+        },
+        {
+          "convenience": 7,
+          "cure_period": 12,
+          "insolvency": 19,
+          "transition": 4,
+          "refund": 4
+        }
+      ],
+      "shared_between_wordings": 0.333
+    },
+    {
+      "id": "confidentiality",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "compelled_disclosure": 2,
+          "return_destroy": 15,
+          "survival": 6,
+          "injunction": 15,
+          "independent_development": 8
+        },
+        {
+          "compelled_disclosure": 2,
+          "return_destroy": 6,
+          "survival": 5,
+          "injunction": 1,
+          "independent_development": 1
+        }
+      ],
+      "shared_between_wordings": 0.167
+    },
+    {
+      "id": "indemnification",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "ip_claims": 17,
+          "settlement_consent": 10,
+          "control_defence": 12,
+          "replace_modify": 12,
+          "prompt_notice": 15
+        },
+        {
+          "ip_claims": 14,
+          "settlement_consent": 9,
+          "control_defence": 9,
+          "replace_modify": 9,
+          "prompt_notice": 15
+        }
+      ],
+      "shared_between_wordings": 0.583
+    },
+    {
+      "id": "assignment",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "affiliates": 12,
+          "successor": 16,
+          "reasonable_consent": 15,
+          "change_of_control": 16
+        },
+        {
+          "affiliates": 4,
+          "successor": 10,
+          "reasonable_consent": 5,
+          "change_of_control": 6
+        }
+      ],
+      "shared_between_wordings": 0.292
+    },
+    {
+      "id": "data_privacy",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "breach_notice": 7,
+          "remediation_costs": 4,
+          "security_program": 4,
+          "audit": 6,
+          "deletion": 4
+        },
+        {
+          "breach_notice": 9,
+          "remediation_costs": 3,
+          "security_program": 7,
+          "audit": 9,
+          "deletion": 4
+        }
+      ],
+      "shared_between_wordings": 0.375
+    },
+    {
+      "id": "force_majeure",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "termination_long_stop": 7,
+          "mitigate": 15,
+          "notice": 20,
+          "epidemic": 9,
+          "allocation": 3
+        },
+        {
+          "termination_long_stop": 8,
+          "mitigate": 13,
+          "notice": 19,
+          "epidemic": 8,
+          "allocation": 0
+        }
+      ],
+      "shared_between_wordings": 0.417
+    }
+  ]
+}

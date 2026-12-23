@@ -12,7 +12,8 @@ from .index import IndexMissingError, build_index, evidence_package, get_span, l
 from .evaluation import EvaluationError, evaluate_directories
 from .model import BACKENDS, ModelError, describe_backends, resolve_backend
 from .pipeline import (
-    PipelineError, complete, model_request, prepare_matter, project_paths, retrieve, run_matter,
+    PipelineError, complete, model_request, prepare_matter, project_paths, retrieve, retrieve_with_suggestions,
+    run_matter,
 )
 from .recommendation import RecommendationError, finalize_recommendation
 from .retrieval import DEFAULT_POOL, MAX_POOL
@@ -113,6 +114,8 @@ def main(argv=None):
     run_clause.add_argument("--whole-input", action="store_true", help="treat the entire input as the clause")
     run.add_argument("--query", default="", help="extra search terms")
     run.add_argument("--pool", type=int, default=DEFAULT_POOL, help="candidate passages shown to the model")
+    run.add_argument("--suggest-wordings", action="store_true",
+                     help="first ask the model how contracts phrase each point (sends it the client's position)")
     run.add_argument("--backend", choices=("auto",) + BACKENDS + ("manual",), default="auto")
     run.add_argument("--model", default="", help="model name for the chosen backend")
     run.add_argument("--model-reply", type=Path, help="a saved model reply to verify instead of calling a model")
@@ -266,7 +269,13 @@ def _run_end_to_end(args, parser, root):
         extracted = extract_pasted_text(sys.stdin.read()) if args.stdin else extract_input(args.file)
         selection = args.input_span or ({"start": 0, "end": len(extracted["canonical_text"])} if args.whole_input else None)
         prepared = prepare_matter(extracted, args.category, intake, pipeline_paths, selection=selection)
-        pool = retrieve(prepared, pipeline_paths, query=args.query, limit=args.pool)
+        if args.suggest_wordings:
+            if args.backend == "manual" or args.model_reply:
+                parser.error("--suggest-wordings needs a connected model; it cannot be used with a pasted reply")
+            pool = retrieve_with_suggestions(prepared, pipeline_paths, query=args.query, limit=args.pool,
+                                             backend=args.backend, model=args.model or None)
+        else:
+            pool = retrieve(prepared, pipeline_paths, query=args.query, limit=args.pool)
         if args.model_reply:
             outcome = complete(prepared, pool, _read_text(args.model_reply), pipeline_paths, args.output_dir)
         elif args.backend == "manual":
@@ -300,7 +309,8 @@ def _run_end_to_end(args, parser, root):
         "model": outcome["model"],
         "abstention_reason": recommendation["abstention_reason"],
         "precedents": [
-            {"span_id": item["span_id"], "title": item["display_title"], "section_ref": item["section_ref"],
+            {"span_id": item["span_id"], "title": item["display_title"],
+             "section_ref": item.get("quote_section_ref") or "not identified",
              "quote_characters": len(item["exact_quote"]), "confidence": item["confidence"]}
             for item in recommendation["precedents"]
         ],

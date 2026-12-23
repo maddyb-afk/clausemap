@@ -32,3 +32,7 @@ jobs:
           clausemap finalize --prepared demo/limitation-of-liability/prepared-matter.json \
             --analysis demo/limitation-of-liability/model-analysis.json --output-dir /tmp/demo-output
           diff -r /tmp/demo-output demo/limitation-of-liability/output
+      - name: Rebuild the example page exactly
+        run: |
+          python scripts/build_example_page.py --output /tmp/example.html --run-dir /tmp/example-run
+          cmp /tmp/example.html example/index.html

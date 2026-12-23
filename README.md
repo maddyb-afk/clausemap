@@ -16,7 +16,9 @@ with OpenAI Codex; later versions were built with Claude Code.
 
 ## New here?
 
-- **Two minutes, nothing to install.** Read a
+- **Two minutes, nothing to install.** Download
+  [`example/index.html`](example/index.html) and open it in a browser: it is the real
+  workbench with one finished example saved inside it. Or read the same
   [finished report](demo/limitation-of-liability/output/recommendation.md) on a
   one-sided limitation of liability clause, and the
   [changes it proposes](demo/limitation-of-liability/output/redline.diff).
@@ -34,43 +36,36 @@ carve-outs), and the client's confirmed position: the customer wants a cap of at
 least 12 months' fees with a fixed floor, and confidentiality, data protection, IP
 indemnity and gross negligence outside the cap.
 
-**Output:** a real run of 2026-12-11, with Claude as the model, started from the
-workbench's Analyse button. Excerpt from
+**Output:** a run of 2026-12-24, with Claude Opus 5.6 as the model, through the
+copy-and-paste route. Excerpt from
 [`demo/limitation-of-liability/output/recommendation.md`](demo/limitation-of-liability/output/recommendation.md):
 
-> **1. Inspirato Inc — Master Services Agreement** (Section 17, Limitation of Liability)
+> **3. Aspen Insurance Holdings Ltd — Master Services Agreement** (Section 22, Limitation of Liability and Insurance)
 >
 > Exact source quotation, inserted by code from the stored filing:
 >
-> "17.3 The limitations set forth in Sections 17.1 and 17.2 shall not apply with respect to any of the following: (i) damages occasioned by the fraud or gross negligence of Service Provider and claims that are the subject of indemnification pursuant to Article 16, which damages are uncapped; (ii) damages occasioned by a Party's breach of its obligations with respect to “Confidential Information” (excluding indemnification for such damages/claims) and damages occasioned by a Party's breach of its respective obligation under the Agreement to comply with Applicable Laws as set forth in Article 13, for which each Party’s liability shall be limited to an amount equal to Ten Million Dollars U.S. ($10,000,000) in the aggregate; and (iii) damages occasioned by the negligence of Service Provider (excluding indemnification for such damages/claims), for which Service Provider’s liability shall be limited to Ten Million Dollars U.S. ($10,000,000)."
->
-> Why comparable (model analysis, provisional): This is a filed master services agreement with a tiered structure close to the Customer's fallback. Section 17.2 sets a general cap of twelve months' charges. Section 17.3 then puts confidentiality and compliance-with-laws breaches under a separate, higher fixed cap, and leaves Service Provider's fraud or gross negligence and indemnified claims uncapped. The same carve-outs also lift the indirect-loss exclusion in 17.1. It is the only candidate showing a separate super-cap sitting alongside uncapped categories.
->
-> Material differences: The super-cap is a fixed dollar figure ($10,000,000), not a multiple of annual fees. Section 17.2 limits the general cap to twelve months' charges "not to exceed" $2,000,000, which is a ceiling and the opposite of the fixed floor the Customer wants. Data protection is not named; the nearest hook is breach of the obligation to comply with Applicable Laws under Article 13, which is not visible. Wilful misconduct is not listed (fraud and gross negligence are). The uncapped fraud and gross negligence carve-out runs one way against Service Provider, as does a $10,000,000 super-cap for Service Provider's ordinary negligence, which the Customer has not asked for. Governing law is recorded as New York; the present matter's law is unknown.
->
-> Super-cap for confidentiality and compliance with laws: `mutual`. This supports the fallback structure of a separate, higher cap for confidentiality breaches. It is a fixed sum, not 2-3x annual fees, and covers data protection only if Article 13 reaches it. It binds the customer equally.
 
-The other two precedents are an agreement that leaves confidentiality, data
-protection, gross negligence and indemnities outside any limit, and one with a
-"greater of" cap. The report also says what the library does not support: no passage
-it was shown treats the cost of restoring data as direct loss, so that part of the
-proposed clause rests on the lawyer's judgment alone.
+>
+> Why comparable (model analysis, provisional): This supports the point that the current clause directly contradicts. The parties agree a list of losses that "shall be deemed to be direct losses", and "the cost of restoring lost or damaged data caused or contributed to by the Service Provider" is on it. It is a master services agreement and the list protects the customer (Aspen) alone. The surrounding clause is useful too: it leaves confidentiality and indemnity claims unlimited, and gives data protection breaches their own separate limit, which is the structure of Customer's fallback.
+>
+> Material differences: The listed losses remain "subject to the other limitations of liability contained in this clause 22", so they are recoverable but still capped. The list is wider than Customer's instruction (replacement services, wasted wages, regulatory fines and work-arounds). The amounts of the general cap and the data protection cap are redacted, so it shows the structure and not a figure. The carve-out for misconduct is limited to "Wilful Abandonment"; gross negligence is not named in the passage. Governing law is recorded as England and Wales, where the line between direct and indirect loss is drawn by case law the present agreement may not share.
+
+The other two precedents are an agreement with a cap at the greater of US$5 million and
+twelve months' payments, and one that leaves confidentiality, data protection, indemnities
+and gross negligence outside any limit. The report also says what the passages it was
+shown do not support: none sets the fallback's 2-3x super-cap with a figure.
 
 How this example was made, so it can be checked:
 
-- The search that day ran on the earlier, smaller library and showed the model 12
-  passages. The model's first reply was refused by the checks and its second was
-  accepted: it chose three passages, ranked 12th, 7th and 4th, and all three
-  quotations matched the stored text exactly.
-- The accepted reply is saved unedited (`model-reply.txt`). The report in the
-  repository is produced from it by this version's code, which shows each quotation
-  as whole sentences and names the filing company. An automated check on GitHub
-  rebuilds the report on every change and fails if one character differs.
-- The library has since tripled. Today's search, over 3,325 eligible passages, still
-  ranks two of the three in its first twelve (6th and 7th) and the third 23rd.
-- Labels were corrected after the run: one precedent the model's notes call "of
-  unknown execution status" is now recorded as appearing executed, because its
-  signature block is now read.
+- The search showed the model 24 of 3,325 eligible passages. The reply was accepted the
+  first time: it chose three passages, ranked 11th, 8th and 2nd, and all three quotations
+  matched the stored text exactly.
+- The reply was written by the same AI assistant that built this version, in the same
+  working session, so it is a demonstration and not an independent test. An earlier run
+  (v5) had reported no support for treating data restoration costs as direct loss; the
+  library did contain some, which is what prompted this version's change to the search.
+- The accepted reply is saved unedited (`model-reply.txt`). An automated check on GitHub
+  rebuilds the report from it on every change and fails if one character differs.
 
 Each run also exports the sources (URLs and hashes), a review log, and a mechanical
 redline (`redline.diff`).
@@ -93,13 +88,19 @@ redline (`redline.diff`).
    indemnification, confidentiality, data privacy, governing law and 12 more).
 3. **Intake.** The lawyer supplies the clause (pasted text, `.txt`, `.docx` or a
    text-based PDF) and confirms the client's position before any analysis runs.
-4. **Candidate search.** The clause and the confirmed position, in plain language,
-   are ranked against every stored span in the category. Each candidate shows why it
+4. **Candidate search.** The confirmed position is split into its separate points (the
+   cap, the floor, each carve-out). Every stored span in the category is ranked for the
+   position as a whole and again for each point, and the places in the list are shared
+   between them, so a passage that settles one point is not lost because it is silent on
+   the others. A published list of
+   [legal synonyms](taxonomy/legal-synonyms.v1.json) lets "data restoration costs" find
+   "costs of recreating or reloading data". Optionally, a model first suggests further
+   wordings. Each candidate shows why it
    surfaced (heading, shared terms, agreement type, governing law) and what to be
    wary of (standard-form terms, unknown execution status, redactions). The confirmed
    precedent policy is a hard gate, and no single source can fill the list.
 5. **Model step.** A large language model (LLM) compares the candidates and proposes
-   up to three precedents. It names each by span ID and copies the words it relies
+   up to three precedents. It is shown 24 passages by default. It names each by span ID and copies the words it relies
    on; it also drafts three alternatives and a proposed revision.
 6. **Deterministic verification.** Code, not the model, finds each copied passage in
    the stored span, replaces it with the stored characters, and discards any
@@ -180,7 +181,9 @@ anything is shown.
 
 **Confidentiality.** The workbench listens only on this computer and refuses requests
 from other sites. The search step is entirely local. The analysis step sends your
-clause, your instructions and the ticked public passages to the model you chose, so
+clause, your instructions and the ticked public passages to the model you chose. If you
+turn on "Ask the AI for other wordings first" (`--suggest-wordings`), what the client
+wants is sent to the model before the search as well, but not the clause. So
 use a model you are permitted to use for the matter. Uploads are parsed in a
 temporary folder and deleted; run files are written only to the git-ignored `runs/`
 folder.
@@ -217,19 +220,34 @@ results per case, exact-quotation accuracy, abstentions)._
 Already machine-checked: every one of the 108 candidate quotations in the review sheet
 matches its stored source offsets character for character.
 
-The sheet grades the same candidate search the product uses, against a plain keyword
+The sheet grades the candidate search as it was in v5, against a plain keyword
 baseline that searches on the category name. The baseline is deliberately simple, so
 treat the comparison as indicative, not as evidence of a retrieval advantage.
 
-No performance figure is claimed until the review is finished. See
+**Search check (automatic, not a lawyer's review).** Seven clause types, each with the
+same instructions in two different wordings. For every point in the instructions, a text
+pattern checks whether any candidate deals with it:
+
+| | v5 (12 passages) | v5 (24 passages) | v6 (24 passages) |
+| --- | --- | --- | --- |
+| Points with at least one matching passage | 60 of 68 | 64 of 68 | 68 of 68 |
+| Results that stay the same when the instructions are reworded, liability clause | 50% | 58% | 79% |
+| The same, average of six other clause types | 31% | 36% | 52% |
+
+The patterns and the search were written by the same AI assistant, and results on all
+seven were seen while the search was being adjusted, so read this as a check that it
+improved, not as a measure of quality. Details: [`eval/retrieval/`](eval/retrieval/README.md).
+
+No figure for usefulness to a lawyer is claimed until the review is finished. See
 [`eval/README.md`](eval/README.md) and the
 [lawyer validation guide](docs/LAWYER_VALIDATION_GUIDE.md).
 
 ## Limitations
 
-- Retrieval ranks by keyword overlap (BM25 with category cues and document
-  metadata), not semantic search. The ranking is a starting point, not a judgment
-  of legal relevance.
+- Retrieval matches words and listed synonyms, not meaning. It does not understand a
+  clause, and it cannot tell one that grants a point from one that refuses it. The
+  synonym list was written with an AI assistant and has not been reviewed by a lawyer.
+  The ranking is a starting point, not a judgment of legal relevance.
 - When a model paraphrases instead of copying, the verifier shows the continuous
   stored passage its copy pointed to and says so; the lawyer must confirm it is the
   passage the analysis describes.

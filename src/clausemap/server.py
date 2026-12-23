@@ -31,7 +31,8 @@ from .input import SUPPORTED_SUFFIXES, InputError, extract_input, extract_pasted
 from .model import ModelError, describe_backends, resolve_backend
 from .pipeline import (
     PRECEDENT_POLICIES, RUN_FILES, WHOLE_INPUT_LIMIT, PipelineError, chunk_input, complete,
-    current_clause, input_sections, model_request, prepare_matter, project_paths, retrieve, run_matter,
+    current_clause, input_sections, model_request, prepare_matter, project_paths, retrieve,
+    retrieve_with_suggestions, run_matter,
 )
 from .retrieval import DEFAULT_POOL, MAX_POOL
 
@@ -185,7 +186,11 @@ class Workbench:
             limit = int(payload.get("limit") or DEFAULT_POOL)
         except (TypeError, ValueError):
             limit = DEFAULT_POOL
-        pool = retrieve(prepared, self.paths, query=query, limit=limit)
+        if payload.get("suggest_wordings") is True:
+            pool = retrieve_with_suggestions(prepared, self.paths, query=query, limit=limit,
+                                             backend=str(payload.get("backend") or "auto"))
+        else:
+            pool = retrieve(prepared, self.paths, query=query, limit=limit)
         matter_id = f"m-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(3)}"
         matter = {
             "matter_id": matter_id, "prepared": prepared, "pool": pool, "status": "ready",

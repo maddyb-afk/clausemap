@@ -56,8 +56,9 @@ Last updated: 2026-12-11
   come from one filing agent, accession numbers beginning 0001193125). Their passages are cut by length, so section labels are
   often missing, and stray page numbers, footers and "Page N of M" lines appear
   inside some quotations.
-- The first search in a clause category takes 3 to 9 seconds on a laptop, and a
-  repeat under a second, now that the corpus is three times its v4 size.
+- The first search in a clause category takes several seconds longer than in v5, because
+  passages are also searched point by point (9.6 seconds against 4.5 on one cloud
+  machine); a repeat still takes under a second.
 - Agreements published as PDF are read from the PDF's text layer. Words the PDF
   itself splits ("agre ement") stay split, tables and signature blocks become loose
   lines, and a scanned PDF cannot be read at all, since there is no OCR.
@@ -66,11 +67,22 @@ Last updated: 2026-12-11
 - The 30-executed-agreement/15-independent-cluster gate has not been established.
 - Counts in `corpus/coverage.json` are deterministic search candidates, not
   lawyer-confirmed clauses or evidence of representativeness.
-- Candidate search ranks by keyword overlap (BM25 within the category, plus heading,
-  agreement-type, governing-law and execution-status signals). It is not semantic
-  search, its weights were tuned by hand on one demo matter, and no evaluation yet
-  shows how useful its ranking is to a lawyer. The older `clausemap search` command
-  still requires every query word to appear.
+- Candidate search matches words, not meaning: BM25 within the category, plus a list of
+  legal synonyms applied to each point in the position, plus heading, agreement-type,
+  governing-law and execution-status signals. It cannot tell a clause that grants a point
+  from one that refuses it ("cost of recreating lost data" is found whether it is
+  recoverable or excluded). A colloquial instruction whose words are not in the list is
+  searched by its plain words, which is weak; ask for legal wordings from the model, or
+  use ordinary contract terms.
+- `taxonomy/legal-synonyms.v1.json` was written with an AI assistant. Terms are grouped
+  because they help find passages, not because they mean the same thing in law. No lawyer
+  has reviewed it.
+- A position is split into points by punctuation and a few joining words. A long sentence
+  without them stays one point, and only the first eight points are searched separately.
+- The automatic search check (`eval/retrieval/`) uses text patterns, was written by the
+  same assistant as the search, and was looked at while the search was being adjusted.
+- `--suggest-wordings` has been tested with simulated model replies only, not yet with a
+  live model.
 - The automated model step tolerates imperfect copying: when a model changes spacing,
   case, or elides the middle of a passage, the verifier shows the continuous stored
   text the copy points to and adds a caveat. That text is always genuine source text,

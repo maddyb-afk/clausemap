@@ -1,6 +1,6 @@
 # ClauseMap verified claims
 
-Last verified: 2026-12-11
+Last verified: 2026-12-24
 
 Each statement below can be checked against the repository. ClauseMap grew out of an
 earlier project, DealBrief; its archived material is in `docs/archive/`.
@@ -104,10 +104,9 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 - Automated screening flags 2,410 potential executed, non-template, non-duplicate
   agreements across 2,410 provisional clusters. This is a review queue, not a legal
   validation.
-- On this corpus the first candidate search in a clause category takes 2.7 to 9.0
-  seconds and a repeat 0.2 to 0.6 seconds, measured on one laptop for five categories
-  (the corpus is three times the size it was in v4, when the same measurements were
-  0.5 to 2.1 and 0.05 to 0.2 seconds).
+- The first candidate search in the limitation-of-liability category took 9.6 seconds and
+  a repeat 0.2 seconds, measured once on one cloud machine (v5 on the same machine: 4.5
+  and 0.2).
 - All 18 categories return machine-generated search candidates; these are not
   lawyer-validated clause classifications.
 - Input accepts pasted text, text files (UTF-8, UTF-16 or Windows-1252), `.docx` and
@@ -126,8 +125,8 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   capital, with common abbreviations allowed for), so an unusual abbreviation can
   end a quotation early; it can never add or change a word.
 - One canonical `SKILL.md` workflow installs through thin Codex and Claude adapters.
-- Two non-confidential demos. The limitation-of-liability demo is the saved live
-  run of 2026-12-11 (below): its three precedents are SEC filings, its report
+- Two non-confidential demos. The limitation-of-liability demo is the saved
+  run of 2026-12-24 (below): its three precedents are SEC filings, its report
   reproduces character for character from a fresh copy, and the repository's
   automated check rebuilds it on every change. The assignment demo uses published
   online terms, which must be fetched first
@@ -135,8 +134,9 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 - `clausemap run` takes a clause and confirmed position to an exported, verified
   recommendation in one command; `clausemap candidates` shows the ranked candidate
   passages without calling a model.
-- Candidate search accepts the clause and position in plain language, ranks every
-  stored span in the category, applies the confirmed precedent policy as a hard
+- Candidate search accepts the clause and position in plain language, splits the position
+  into points, ranks every stored span in the category for the whole and for each point
+  using a list of 78 groups of legal synonyms (`src/clausemap/issues.py`), applies the confirmed precedent policy as a hard
   gate, limits how many candidates one source can contribute, and records for each
   candidate why it surfaced and what to be wary of (`src/clausemap/retrieval.py`).
 - The automated model step asks the model to copy the words it relies on. Code finds
@@ -155,7 +155,7 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   the terminal and the workbench): three precedents proposed, all three quotations
   matched the stored source exactly, and every exported file validated against its
   schema.
-- 179 automated tests pass (`python -m unittest discover -s tests`), including JSON
+- 197 automated tests pass (`python -m unittest discover -s tests`), including JSON
   Schema validation of the demo, the taxonomy, all 18 development cases and their
   draft labels, and tests of the search, quotation matching, pipeline and workbench
   server against a small fictional corpus, and tests of the text extractor, the
@@ -163,7 +163,7 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 - An 18-case development packet, one machine-selected case per category across 16
   distinct source documents, prepared for lawyer review. Its review sheet
   (`eval/review/review_sheet.csv`) was regenerated on this corpus on 2026-12-11 from
-  the product's own candidate search: 108 rows (37 of them the same passages as on
+  the product's own candidate search as it was in v5: 108 rows (37 of them the same passages as on
   the v4 corpus), every quotation matching its stored offsets, no reviewer answers
   entered yet.
 
@@ -174,9 +174,21 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   It took about five minutes on a slow connection. The first reply was rejected by
   the checks and the automatic retry was accepted; the rejected reply was not kept,
   so the reason is unknown. Rejected replies are now saved in the run folder with
-  the reason. That run is the README's worked example: the accepted reply is saved
-  unedited in `demo/limitation-of-liability/model-reply.txt`, and the report beside
-  it is produced from it by the current code.
+  the reason. That run was v5's worked example and is in the repository's history.
+- The current worked example is a run of 2026-12-24 through the paste-in route, on 24
+  candidate passages, with a reply written by Claude Opus 5.6. The first reply was
+  accepted and all three quotations matched the stored source text exactly. The same
+  assistant built this version in the same session, so it is not an independent test.
+  The reply is saved unedited in `demo/limitation-of-liability/model-reply.txt`, and the
+  report beside it is produced from it by the current code.
+- `example/index.html` is generated from that run by `scripts/build_example_page.py`,
+  makes no network requests, and was clicked through in Chromium at desktop and phone
+  sizes. The repository's automated check rebuilds it on every change.
+- On the automatic search check, v6 found a matching passage for 68 of 68 points, where
+  v5 found 60 with its 12 passages and 64 with 24 (`eval/retrieval/`). This is a pattern
+  match, not a lawyer's view of usefulness.
+- Asking a model for other wordings (`--suggest-wordings`) is tested with simulated
+  replies only.
 
 ## Pre-publication review (2026-12-11)
 

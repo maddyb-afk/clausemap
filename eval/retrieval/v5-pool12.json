@@ -1,0 +1,168 @@
+{
+  "clausemap_version": "5.0.0",
+  "probe_version": "1.0.0",
+  "pool": 12,
+  "summary": {
+    "development": {
+      "matters": 1,
+      "issue_searches": 10,
+      "with_a_match": 6,
+      "with_two_or_more": 6,
+      "shared_between_wordings": 0.5
+    },
+    "other_clause_types": {
+      "matters": 6,
+      "issue_searches": 58,
+      "with_a_match": 54,
+      "with_two_or_more": 49,
+      "shared_between_wordings": 0.305
+    }
+  },
+  "matters": [
+    {
+      "id": "liability",
+      "split": "development",
+      "matching_candidates": [
+        {
+          "greater_of_floor": 0,
+          "confidentiality_carve_out": 4,
+          "ip_indemnity_carve_out": 2,
+          "gross_negligence_carve_out": 4,
+          "data_restoration_direct": 0
+        },
+        {
+          "greater_of_floor": 0,
+          "confidentiality_carve_out": 6,
+          "ip_indemnity_carve_out": 5,
+          "gross_negligence_carve_out": 4,
+          "data_restoration_direct": 0
+        }
+      ],
+      "shared_between_wordings": 0.5
+    },
+    {
+      "id": "termination",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "convenience": 3,
+          "cure_period": 7,
+          "insolvency": 9,
+          "transition": 7,
+          "refund": 4
+        },
+        {
+          "convenience": 5,
+          "cure_period": 9,
+          "insolvency": 8,
+          "transition": 3,
+          "refund": 3
+        }
+      ],
+      "shared_between_wordings": 0.333
+    },
+    {
+      "id": "confidentiality",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "compelled_disclosure": 0,
+          "return_destroy": 7,
+          "survival": 3,
+          "injunction": 5,
+          "independent_development": 3
+        },
+        {
+          "compelled_disclosure": 0,
+          "return_destroy": 2,
+          "survival": 1,
+          "injunction": 1,
+          "independent_development": 0
+        }
+      ],
+      "shared_between_wordings": 0.25
+    },
+    {
+      "id": "indemnification",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "ip_claims": 12,
+          "settlement_consent": 3,
+          "control_defence": 6,
+          "replace_modify": 8,
+          "prompt_notice": 8
+        },
+        {
+          "ip_claims": 9,
+          "settlement_consent": 3,
+          "control_defence": 5,
+          "replace_modify": 6,
+          "prompt_notice": 8
+        }
+      ],
+      "shared_between_wordings": 0.583
+    },
+    {
+      "id": "assignment",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "affiliates": 5,
+          "successor": 6,
+          "reasonable_consent": 6,
+          "change_of_control": 10
+        },
+        {
+          "affiliates": 4,
+          "successor": 6,
+          "reasonable_consent": 2,
+          "change_of_control": 3
+        }
+      ],
+      "shared_between_wordings": 0.25
+    },
+    {
+      "id": "data_privacy",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "breach_notice": 2,
+          "remediation_costs": 2,
+          "security_program": 2,
+          "audit": 4,
+          "deletion": 1
+        },
+        {
+          "breach_notice": 4,
+          "remediation_costs": 1,
+          "security_program": 4,
+          "audit": 7,
+          "deletion": 1
+        }
+      ],
+      "shared_between_wordings": 0.167
+    },
+    {
+      "id": "force_majeure",
+      "split": "other_clause_types",
+      "matching_candidates": [
+        {
+          "termination_long_stop": 3,
+          "mitigate": 7,
+          "notice": 12,
+          "epidemic": 6,
+          "allocation": 2
+        },
+        {
+          "termination_long_stop": 3,
+          "mitigate": 8,
+          "notice": 9,
+          "epidemic": 7,
+          "allocation": 0
+        }
+      ],
+      "shared_between_wordings": 0.25
+    }
+  ]
+}
