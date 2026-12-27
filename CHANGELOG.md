@@ -4,7 +4,7 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
-## v6 — 2026-12-24 — Search point by point, and an example anyone can open
+## v6 — 2026-12-27 — Search point by point, and an example anyone can open
 
 The corpus is unchanged. This version changes how candidates are found.
 
@@ -24,7 +24,16 @@ The corpus is unchanged. This version changes how candidates are found.
   the client wants, not the clause. If it fails, the local search runs as usual.
 - **An example that needs no installation.** `example/index.html` is the workbench with
   one finished run saved inside it, built by `scripts/build_example_page.py`.
-- **A new worked example.** The limitation-of-liability demo was run again.
+- **The clause comes back redlined.** The report now opens with the clause marked up,
+  and the written report shows it too. Sub-clauses are paired before they are compared, and
+  a word or two left between changes is taken into them, so it reads like a lawyer's
+  markup and not a word-by-word comparison (`src/clausemap/redline.py`).
+- **A shorter form.** The workbench no longer asks which precedents count, or for extra
+  search terms. It uses everything but recorded duplicates, and each passage says whether
+  it appears executed. The command line keeps both options.
+- **A new worked example.** The limitation-of-liability demo was run again, now under New
+  York law and drafted as targeted edits.
+- Page numbers and footnote marks picked up from filings no longer show in titles.
 - **A repeatable search check.** `scripts/check_retrieval.py` compares versions on seven
   clause types, each instructed in two wordings. See `eval/retrieval/README.md`.
 - The command line's summary now names the section a quotation is from, not the one its

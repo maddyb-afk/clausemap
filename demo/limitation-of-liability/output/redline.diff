@@ -1,24 +1,15 @@
 --- current-clause
 +++ proposed-clause
-@@ -1,7 +1,18 @@
+@@ -1,7 +1,9 @@
  12. LIMITATION OF LIABILITY
  
 -12.1 Exclusion of Certain Losses. Neither party shall be liable to the other, whether in contract, tort (including negligence), breach of statutory duty or otherwise, for any indirect, incidental, special, consequential, exemplary or punitive loss or damage, or for any loss of profits, revenue, business, goodwill or anticipated savings, or for any loss, corruption or destruction of data or the cost of restoring or recovering any data, in each case arising out of or in connection with this Agreement, even if advised of the possibility of such loss.
-+12.1 Liability That Is Not Limited. Nothing in this Agreement limits or excludes a party's liability for:
-+(a) breach of Section 9 (Confidentiality);
-+(b) in the case of Supplier, breach of Section 10 (Data Protection);
-+(c) in the case of Supplier, its obligations under Section 11 (Indemnities) in respect of third-party claims of infringement or misappropriation of intellectual property;
-+(d) its gross negligence or wilful misconduct; or
-+(e) fraud, or any other liability that cannot be limited or excluded under applicable law.
++12.1 Exclusion of Certain Losses. Subject to Sections 12.3 and 12.4, neither party shall be liable to the other, whether in contract, tort (including negligence), breach of statutory duty or otherwise, for any indirect, incidental, special, consequential, exemplary or punitive loss or damage, or for any loss of profits, revenue, business, goodwill or anticipated savings, in each case arising out of or in connection with this Agreement, even if advised of the possibility of such loss.
  
 -12.2 Liability Cap. Supplier's total aggregate liability arising out of or in connection with this Agreement, whether in contract, tort (including negligence), breach of statutory duty or otherwise, shall not exceed the Fees actually paid by Customer to Supplier under this Agreement during the three (3) months immediately preceding the event giving rise to the claim.
-+12.2 Exclusion of Certain Losses. Subject to Sections 12.1 and 12.3, neither party shall be liable to the other, whether in contract, tort (including negligence), breach of statutory duty or otherwise, for any indirect, incidental, special, consequential, exemplary or punitive loss or damage, or for any loss of profits, revenue, business, goodwill or anticipated savings, in each case arising out of or in connection with this Agreement, even if advised of the possibility of such loss.
++12.2 Liability Cap. Subject to Section 12.3, Supplier's total aggregate liability arising out of or in connection with this Agreement, whether in contract, tort (including negligence), breach of statutory duty or otherwise, shall not exceed the greater of (a) [US$ amount] and (b) the Fees paid and payable by Customer to Supplier under this Agreement during the twelve (12) months immediately preceding the event giving rise to the claim.
  
 -12.3 Application. The limitations and exclusions in this Section 12 apply to all claims, including claims under Section 9 (Confidentiality), Section 10 (Data Protection) and Section 11 (Indemnities), and apply notwithstanding any failure of essential purpose of any limited remedy.
-+12.3 Data Restoration Costs. The parties agree that the reasonable costs of restoring, recovering or recreating any [Customer data] that is lost, corrupted or destroyed, to the extent caused or contributed to by Supplier, are direct losses recoverable by Customer. Section 12.2 does not exclude them. Unless Section 12.1 applies, they count towards the cap in Section 12.4.
++12.3 Exceptions. The limitations and exclusions in this Section 12 do not apply to a party's liability for: (a) breach of Section 9 (Confidentiality); (b) in Supplier's case, breach of Section 10 (Data Protection); (c) in Supplier's case, its obligations under Section 11 (Indemnities) for third-party claims of infringement or misappropriation of intellectual property; (d) gross negligence or wilful misconduct; or (e) fraud, or any other liability that cannot be limited or excluded under applicable law. Otherwise they apply to all claims, and apply notwithstanding any failure of essential purpose of any limited remedy.
 +
-+12.4 Liability Cap. Subject to Section 12.1, Supplier's total aggregate liability arising out of or in connection with this Agreement, whether in contract, tort (including negligence), breach of statutory duty or otherwise, shall not exceed the greater of:
-+(a) [currency and amount]; and
-+(b) the Fees paid and payable by Customer to Supplier under this Agreement for the twelve (12) months immediately preceding the event giving rise to the claim.
-+
-+12.5 Application. Sections 12.2 and 12.4 apply notwithstanding any failure of essential purpose of any limited remedy.
++12.4 Data Restoration Costs. The reasonable costs of restoring, recovering or recreating any [Customer data] that is lost, corrupted or destroyed, to the extent caused or contributed to by Supplier, are direct losses recoverable by Customer and are not excluded by Section 12.1. Unless Section 12.3 applies, they count towards the cap in Section 12.2.

@@ -7,7 +7,7 @@
 - **Category:** limitation\_of\_liability
 - **Represented party:** Customer
 - **Commercial role:** customer
-- **Governing law:** unknown
+- **Governing law:** New York
 
 ## Current provision
 
@@ -59,7 +59,7 @@ giving rise to such liability that is either: (a) received by Cisco from Supplie
 
 **Why comparable:** This is the closest match for the two points on the cap itself. It sets the limit at the greater of a stated sum (US$5,000,000) and the money paid in the preceding twelve months, so the floor is an actual figure and not a redaction. The same sentence takes the supplier's indemnities (with exceptions), breach of confidentiality and infringement of a third party's intellectual property outside the limit. The text refers throughout to Cisco as the buyer, which is the position Customer is in here.
 
-**Material differences:** It is a master purchase agreement for goods ("Products"), not a services agreement, and the machine-assigned type is equipment purchase. The cap is mutual ("a Party to the other Party"), and it is a single limit across this agreement and a second one (the "CSI Agreement"). The indemnity carve-out is qualified: Replacement Product Costs and the obligations in clause (ii) of Section 19.1 stay under a limit. Data protection, gross negligence and wilful misconduct are not named in the passage, and Section 22.3 of the same agreement excludes "loss of data" as a consequential loss. Governing law is recorded as New York.
+**Material differences:** It is a master purchase agreement for goods ("Products"), not a services agreement, and the machine-assigned type is equipment purchase. The cap is mutual ("a Party to the other Party"), and it is a single limit across this agreement and a second one (the "CSI Agreement"). The indemnity carve-out is qualified: Replacement Product Costs and the obligations in clause (ii) of Section 19.1 stay under a limit. Data protection, gross negligence and wilful misconduct are not named in the passage, and Section 22.3 of the same agreement excludes "loss of data" as a consequential loss. Governing law is recorded as New York, as here.
 
 **Confidence and caveats:** medium — Goods, not services: use it for the shape of the cap, not as a comparable services deal.; Section 19 and Section 22.4, which qualify the indemnity carve-out, are not fully visible in the passage.; Execution status is machine-read from the filing and has not been checked against a signature page.
 
@@ -92,7 +92,7 @@ been actually provided; or (viii) a Party’s violation of applicable law.
 
 **Why comparable:** A master services agreement in which one list takes nearly every category Customer has asked for outside the limits: confidentiality, the provider's data obligations, any data incident, indemnities, and gross negligence or willful misconduct. The two data items run against the service provider alone, which is the allocation Customer wants. The general cap in the same section is twelve months of amounts paid. The words "the limitations of liability contained in this Section 9" appear to lift the waiver of consequential damages as well as the cap, since both sit in that section, but the drafting leaves some room for argument.
 
-**Material differences:** The list goes further than the instructions: it also uncaps any violation of applicable law, personal injury and property damage, and the customer's own duty to pay undisputed fees. The cap has no fixed floor. The customer's name and some other terms are redacted. "Data Incident" and the obligations in Section 5 are defined elsewhere and are not visible. Data restoration costs are not mentioned. Governing law is recorded as New York.
+**Material differences:** The list goes further than the instructions: it also uncaps any violation of applicable law, personal injury and property damage, and the customer's own duty to pay undisputed fees. The cap has no fixed floor. The customer's name and some other terms are redacted. "Data Incident" and the obligations in Section 5 are defined elsewhere and are not visible. Data restoration costs are not mentioned. Governing law is recorded as New York, as here.
 
 **Confidence and caveats:** high — Check the definition of "Data Incident" and Section 5 in the full filing before borrowing the wording.; Filed very recently (November 2026) and partly redacted.; Execution status is machine-read from the filing and has not been checked against a signature page.
 
@@ -103,91 +103,92 @@ been actually provided; or (viii) a Party’s violation of applicable law.
 - Indemnities uncapped: `mutual` — "(v) a Party’s indemnification obligations in this Agreement" Alignment: Covers an IP indemnity, but also every other indemnity either party gives, including any given by Customer.
 - Gross negligence and wilful misconduct uncapped: `mutual` — "(vi) a Party’s fraud, gross negligence, or willful misconduct" Alignment: Matches the preferred position.
 
-### 3. ASPEN INSURANCE HOLDINGS LTD — Master Services Agreement
+### 3. LEVI STRAUSS & CO — Master Services Agreement
 
-- **Section:** 22\. LIMITATION OF LIABILITY AND INSURANCE
+- **Section:** 27\.2 Direct Damages .
 - **Agreement type:** services
 - **Execution status:** appears\_executed\_unverified
-- **Governing law:** England and Wales
-- **Public source:** [canonical page](https://www.sec.gov/Archives/edgar/data/1267395/000162828024015065/exhibit1016-fx1a2.htm)
-- **Span ID:** `span-d3eaf1dd510d5f1cf7ce`
+- **Governing law:** United States and the State of California
+- **Public source:** [canonical page](https://www.sec.gov/Archives/edgar/data/94845/000009484515000008/lvis11302014ex-1024.htm)
+- **Span ID:** `span-433a0ef03daa1cad6cf2`
 
 **Exact source quotation**
 
 ```text
-22.4 The exclusions in clause 22.3 shall not exclude liability for the following heads of losses which the Parties agree shall be deemed to be direct losses or damages suffered by Aspen but subject to the other limitations of liability contained in this clause 22:
-
-22.4.1 the costs of procuring and implementing an alternative to the Services provided (or not provided) by the Service Provider;
-
-22.4.2 the cost of restoring lost or damaged data caused or contributed to by the Service Provider;
+For the purposes of this Agreement, the Parties agree that direct damages shall include the reasonable: (i) costs of reconstructing or reloading data (including such reconstruction costs as are allocated pursuant to Section 13.1 ); (ii) costs of implementing and performing work-arounds regarding a service failure; (iii) costs of replacing lost, stolen or damaged goods or materials; (iv) costs to procure replacement services from an alternate source as a result of a failure to perform, to the extent in excess of the applicable Charges; (v) overtime, straight time and other related expenses as a result of a failure to perform; (vi) payments or penalties imposed by a governmental or regulatory body as a result of a failure to comply; (vii) costs incurred by LS&Co. in transitioning the Services to another supplier or to LS&Co.’s internal staff in connection with LS&Co.’s termination of this Agreement in whole or in part in accordance with Section 23.4(a) ; and (viii) attorney’s fees.
 ```
 
-**Why comparable:** This supports the point that the current clause directly contradicts. The parties agree a list of losses that "shall be deemed to be direct losses", and "the cost of restoring lost or damaged data caused or contributed to by the Service Provider" is on it. It is a master services agreement and the list protects the customer (Aspen) alone. The surrounding clause is useful too: it leaves confidentiality and indemnity claims unlimited, and gives data protection breaches their own separate limit, which is the structure of Customer's fallback.
+**Why comparable:** This supports the point that the current clause directly contradicts. The parties agree that "direct damages shall include the reasonable ... costs of reconstructing or reloading data". It is a master services agreement governed by US law, and the opening words of the section make the supplier liable to the customer (Levi Strauss) for these losses. The next section also takes the supplier's obligations on the customer's data, expressly including certain reconstruction costs, outside the cap.
 
-**Material differences:** The listed losses remain "subject to the other limitations of liability contained in this clause 22", so they are recoverable but still capped. The list is wider than Customer's instruction (replacement services, wasted wages, regulatory fines and work-arounds). The amounts of the general cap and the data protection cap are redacted, so it shows the structure and not a figure. The carve-out for misconduct is limited to "Wilful Abandonment"; gross negligence is not named in the passage. Governing law is recorded as England and Wales, where the line between direct and indirect loss is drawn by case law the present agreement may not share.
+**Material differences:** Governing law is recorded as California, not New York. The list is wider than Customer's instruction: it also covers work-arounds, replacement services, overtime, regulatory penalties, transition costs and attorney's fees. The number of months in the general cap is redacted, so the passage does not help with the amount. Section 13.1, which allocates some reconstruction costs, is not visible.
 
-**Confidence and caveats:** high — If the present agreement is not governed by English law, check how that law treats an agreed list of direct losses.; The list has six items; only the opening words and the first two are quoted.; Execution status is machine-read from the filing and has not been checked against a signature page.
+**Confidence and caveats:** high — Check how New York law treats an agreed list of direct damages before relying on a California-law clause.; Filed in 2015 and partly redacted; read Section 13.1 in the full filing.; Execution status is machine-read from the filing and has not been checked against a signature page.
 
 **Issue-level orientation**
 
-- Data restoration costs are direct loss: `favours_represented_party` — "deemed to be direct losses or damages suffered by Aspen" and "the cost of restoring lost or damaged data caused or contributed to by the Service Provider" Alignment: Matches the instruction almost word for word.
-- Whether those costs sit under the cap: `mixed` — "but subject to the other limitations of liability contained in this clause 22" Alignment: Recoverable up to the cap, unless the loss also falls within an uncapped category. The instruction asks for recoverability, not for an uncapped amount.
+- Data restoration costs are direct loss: `favours_represented_party` — "direct damages shall include the reasonable: (i) costs of reconstructing or reloading data" Alignment: Matches the instruction.
+- Whether those costs sit under the cap: `mixed` — Section 27.2(b) caps "direct damages"; Section 27.3(d) lifts the cap for "Supplier obligations with respect to LS&Co. Data ... including such reconstruction costs as are allocated pursuant to Section 13.1" Alignment: At least as good as the instruction, which asks for recoverability and not for an uncapped amount.
 
 ## Drafting alternatives
 
 ### Preferred Position
 
-Approach: open Section 12 with a short list of liabilities that nothing in the Agreement limits, make the exclusion of indirect loss and the cap subject to it, state that data restoration costs are direct loss, and set the cap at the greater of a fixed sum and twelve months' Fees. Key wording: "Nothing in this Agreement limits or excludes a party's liability for: (a) breach of Section 9 (Confidentiality); (b) in Supplier's case, breach of Section 10 (Data Protection); (c) its indemnity for third-party intellectual property claims under Section 11; or (d) its gross negligence or wilful misconduct. Subject to that, Supplier's total aggregate liability shall not exceed the greater of \[amount\] and the Fees paid and payable in the twelve (12) months immediately preceding the event giving rise to the claim."
+Approach: keep the structure of Section 12 and turn 12.3 from a clause that closes the exceptions into one that lists them. Key wording: "The limitations and exclusions in this Section 12 do not apply to a party's liability for: (a) breach of Section 9 (Confidentiality); (b) in Supplier's case, breach of Section 10 (Data Protection); (c) in Supplier's case, its obligations under Section 11 (Indemnities) for third-party claims of infringement or misappropriation of intellectual property; or (d) gross negligence or wilful misconduct." The cap becomes the greater of \[US$ amount\] and twelve months' Fees, and data restoration costs are stated to be direct loss.
 
 ### Moderate Fallback
 
-Approach: keep the twelve-month cap, the fixed floor and the data restoration wording, but move confidentiality and data protection out of the unlimited list and under their own higher limit. Gross negligence, wilful misconduct and the IP indemnity stay unlimited. Key wording: "Supplier's total aggregate liability for breach of Section 9 (Confidentiality) and Section 10 (Data Protection) shall not exceed \[two (2)\] \[three (3)\] times the Fees paid and payable in the twelve (12) months immediately preceding the event giving rise to the claim. This limit is separate from, and is not reduced by claims under, the limit in Section 12.4." The Aspen clause has a separate limit for data protection breaches, but its amount is redacted, so it supports the structure and not the multiple.
+Approach: as the preferred position, but move confidentiality and data protection out of the unlimited list and under their own higher limit. Gross negligence, wilful misconduct and the IP indemnity stay unlimited. Key wording: "Supplier's total aggregate liability for breach of Section 9 (Confidentiality) and Section 10 (Data Protection) shall not exceed \[two (2)\] \[three (3)\] times the Fees paid and payable in the twelve (12) months immediately preceding the event giving rise to the claim. This limit is separate from the limit in Section 12.2 and is not reduced by claims under it." The multiple comes from the client's instruction; no selected precedent supports it.
 
 ### Minimal Amendment
 
-Approach: three edits that leave the structure alone. (1) In 12.1, delete "or for any loss, corruption or destruction of data or the cost of restoring or recovering any data," and add at the end: "The reasonable cost of restoring lost or damaged data is a direct loss." (2) In 12.2, replace "three (3) months" with "twelve (12) months". (3) Replace 12.3 with: "The limitations and exclusions in this Section 12 do not apply to breach of Section 9 (Confidentiality) or Section 10 (Data Protection), to Supplier's indemnity for third-party intellectual property claims under Section 11, or to a party's gross negligence or wilful misconduct." This does not deliver the fixed floor.
+Approach: three edits. (1) In 12.1, delete "or for any loss, corruption or destruction of data or the cost of restoring or recovering any data," and add at the end: "The reasonable cost of restoring lost or damaged data is a direct loss." (2) In 12.2, replace "three (3) months" with "twelve (12) months". (3) Replace 12.3 with: "The limitations and exclusions in this Section 12 do not apply to breach of Section 9 (Confidentiality) or Section 10 (Data Protection), to Supplier's indemnity for third-party intellectual property claims under Section 11, or to a party's gross negligence or wilful misconduct." This does not deliver the fixed floor.
 
-## Proposed revision
+## Redline
+
+Your clause marked up to the proposed revision: <del>deleted</del>, <ins>added</ins>.
+
+12\. LIMITATION OF LIABILITY
+
+12.1 Exclusion of Certain Losses. <del>Neither</del><ins>Subject to Sections 12.3 and 12.4, neither</ins> party shall be liable to the other, whether in contract, tort (including negligence), breach of statutory duty or otherwise, for any indirect, incidental, special, consequential, exemplary or punitive loss or damage, or for any loss of profits, revenue, business, goodwill or anticipated savings, <del>or for any loss, corruption or destruction of data or the cost of restoring or recovering any data,</del> in each case arising out of or in connection with this Agreement, even if advised of the possibility of such loss.
+
+12.2 Liability Cap. <ins>Subject to Section 12.3,</ins> Supplier's total aggregate liability arising out of or in connection with this Agreement, whether in contract, tort (including negligence), breach of statutory duty or otherwise, shall not exceed the <del>Fees actually paid</del><ins>greater of (a) \[US$ amount\] and (b) the Fees paid and payable</ins> by Customer to Supplier under this Agreement during the <del>three (3)</del><ins>twelve (12)</ins> months immediately preceding the event giving rise to the claim.
+
+12.3 <del>Application.</del><ins>Exceptions.</ins> The limitations and exclusions in this Section 12 <ins>do not apply to a party's liability for: (a) breach of Section 9 (Confidentiality); (b) in Supplier's case, breach of Section 10 (Data Protection); (c) in Supplier's case, its obligations under Section 11 (Indemnities) for third-party claims of infringement or misappropriation of intellectual property; (d) gross negligence or wilful misconduct; or (e) fraud, or any other liability that cannot be limited or excluded under applicable law. Otherwise they</ins> apply to all claims, <del>including claims under Section 9 (Confidentiality), Section 10 (Data Protection) and Section 11 (Indemnities),</del> and apply notwithstanding any failure of essential purpose of any limited remedy.
+
+<ins>12.4 Data Restoration Costs. The reasonable costs of restoring, recovering or recreating any \[Customer data\] that is lost, corrupted or destroyed, to the extent caused or contributed to by Supplier, are direct losses recoverable by Customer and are not excluded by Section 12.1. Unless Section 12.3 applies, they count towards the cap in Section 12.2.</ins>
+
+## Proposed revision (clean)
 
 ```text
 12. LIMITATION OF LIABILITY
 
-12.1 Liability That Is Not Limited. Nothing in this Agreement limits or excludes a party's liability for:
-(a) breach of Section 9 (Confidentiality);
-(b) in the case of Supplier, breach of Section 10 (Data Protection);
-(c) in the case of Supplier, its obligations under Section 11 (Indemnities) in respect of third-party claims of infringement or misappropriation of intellectual property;
-(d) its gross negligence or wilful misconduct; or
-(e) fraud, or any other liability that cannot be limited or excluded under applicable law.
+12.1 Exclusion of Certain Losses. Subject to Sections 12.3 and 12.4, neither party shall be liable to the other, whether in contract, tort (including negligence), breach of statutory duty or otherwise, for any indirect, incidental, special, consequential, exemplary or punitive loss or damage, or for any loss of profits, revenue, business, goodwill or anticipated savings, in each case arising out of or in connection with this Agreement, even if advised of the possibility of such loss.
 
-12.2 Exclusion of Certain Losses. Subject to Sections 12.1 and 12.3, neither party shall be liable to the other, whether in contract, tort (including negligence), breach of statutory duty or otherwise, for any indirect, incidental, special, consequential, exemplary or punitive loss or damage, or for any loss of profits, revenue, business, goodwill or anticipated savings, in each case arising out of or in connection with this Agreement, even if advised of the possibility of such loss.
+12.2 Liability Cap. Subject to Section 12.3, Supplier's total aggregate liability arising out of or in connection with this Agreement, whether in contract, tort (including negligence), breach of statutory duty or otherwise, shall not exceed the greater of (a) [US$ amount] and (b) the Fees paid and payable by Customer to Supplier under this Agreement during the twelve (12) months immediately preceding the event giving rise to the claim.
 
-12.3 Data Restoration Costs. The parties agree that the reasonable costs of restoring, recovering or recreating any [Customer data] that is lost, corrupted or destroyed, to the extent caused or contributed to by Supplier, are direct losses recoverable by Customer. Section 12.2 does not exclude them. Unless Section 12.1 applies, they count towards the cap in Section 12.4.
+12.3 Exceptions. The limitations and exclusions in this Section 12 do not apply to a party's liability for: (a) breach of Section 9 (Confidentiality); (b) in Supplier's case, breach of Section 10 (Data Protection); (c) in Supplier's case, its obligations under Section 11 (Indemnities) for third-party claims of infringement or misappropriation of intellectual property; (d) gross negligence or wilful misconduct; or (e) fraud, or any other liability that cannot be limited or excluded under applicable law. Otherwise they apply to all claims, and apply notwithstanding any failure of essential purpose of any limited remedy.
 
-12.4 Liability Cap. Subject to Section 12.1, Supplier's total aggregate liability arising out of or in connection with this Agreement, whether in contract, tort (including negligence), breach of statutory duty or otherwise, shall not exceed the greater of:
-(a) [currency and amount]; and
-(b) the Fees paid and payable by Customer to Supplier under this Agreement for the twelve (12) months immediately preceding the event giving rise to the claim.
-
-12.5 Application. Sections 12.2 and 12.4 apply notwithstanding any failure of essential purpose of any limited remedy.
+12.4 Data Restoration Costs. The reasonable costs of restoring, recovering or recreating any [Customer data] that is lost, corrupted or destroyed, to the extent caused or contributed to by Supplier, are direct losses recoverable by Customer and are not excluded by Section 12.1. Unless Section 12.3 applies, they count towards the cap in Section 12.2.
 ```
 
 ## Drafting rationale
 
-12\.1 follows the single list in the SOAR AI passage, cut back to the categories Customer asked for, with the data protection item running against Supplier alone as it does there. Fraud and liability that cannot lawfully be limited are added as conventional safeguards and should be confirmed. 12.3 follows the Aspen passage: it names the cost of restoring data, says it is direct loss, and leaves it under the cap unless an unlimited category applies. 12.4 follows the "greater of" mechanism in the SEALSQ passage, where the fixed sum is a stated figure. "Paid and payable" replaces "actually paid" so that late invoicing does not shrink the cap.
+The existing structure is kept so that the changes are easy to follow and to negotiate. 12.3 follows the single list in the SOAR AI passage, cut back to the categories Customer asked for, with the data protection item running against Supplier alone as it does there. Fraud and liability that cannot lawfully be limited are added as conventional safeguards and should be confirmed. 12.4 follows the Levi Strauss passage in stating that the reasonable cost of restoring data is direct loss; it leaves that cost under the cap unless an exception applies. The "greater of" mechanism in 12.2 follows the SEALSQ passage. "Paid and payable" replaces "actually paid" so that late invoicing does not shrink the cap.
 
 ## Negotiation notes
 
-Expect most resistance on unlimited liability for data protection. The fallback is a separate limit of two to three times annual Fees; the Aspen passage shows a customer and provider agreeing a separate limit for that risk, though not its size. Supplier may also ask for the cap to be mutual, and all three source agreements limit the customer's liability in some way (Aspen's own is limited to twelve months' Charges in clause 22.6, outside the words quoted), so they will not help Customer resist that. The fixed floor matters most in the first year, when twelve months of Fees have not yet accrued.
+Expect most resistance on unlimited liability for data protection. The fallback is a separate limit of two to three times annual Fees; a supplier may answer with something nearer the AssetMark agreement noted below, which sets eighteen months' charges for confidentiality and data breaches. Supplier may also ask for the cap to be mutual, and all three source agreements cap the customer's liability too, so they will not help Customer resist that. The fixed floor matters most in the first year, before twelve months of Fees have accrued.
 
-A mechanical comparison is provided in `redline.diff`.
+The same comparison is in `redline.diff` for use with software.
 
 ## Human-review flags
 
-- No passage shown sets a super-cap for confidentiality and data protection at two to three times annual fees with an agreed figure. The separate limits seen are redacted or cover something narrower, so the multiple in the fallback rests on the client's instruction alone.
-- The Levi Strauss passage (section 27.2(a)) also lists the costs of reconstructing or reloading data as direct damages, under a master services agreement recorded as governed by California law. It was not selected because only three precedents are allowed; it is worth reading alongside the Aspen passage.
-- Several passages shown go the other way and exclude loss or recovery of data (for example Kodiak AI section 24.1(d) and Intelimax Media section 10.2). Expect Supplier to point to wording of that kind.
-- The governing law of the present agreement is unknown. The effect of an agreed list of direct losses, of "gross negligence" and of unlimited liability depends on it.
+- The AssetMark passage (section 17(c), recorded as New York law) has a separate limit for confidentiality and data breaches at eighteen months' charges, against twelve for other claims. That supports the structure of the fallback but is lower than the two to three times annual fees the client would accept. No passage shown supports that multiple.
+- The governing law is New York. New York courts may decline to enforce a limit on liability for gross negligence or intentional wrongdoing whatever the clause says. A New York lawyer should confirm how that affects the exceptions in 12.3 and Supplier's likely response.
+- The Aspen Insurance passage (section 22.4) also deems the cost of restoring lost data to be direct loss. It was not selected because it is recorded as governed by the law of England and Wales.
+- Some passages shown go the other way on data: the Comscore agreement (section 11.04, recorded as New York law) treats lost data as an indirect loss, and the SEALSQ agreement itself lists loss of data as consequential. Expect Supplier to point to wording of that kind.
 - Sections 9, 10 and 11 of the present agreement were not supplied. Check that Section 11 contains an IP indemnity from Supplier, and whether "Customer data" is a defined term.
-- Carve-outs (a) and (d) in the proposed 12.1 are mutual, so Customer's own breach of confidence or gross negligence is also unlimited. Confirm the client accepts that.
+- Exceptions (a) and (d) in 12.3 are mutual, so Customer also loses the protection of 12.1 for its own breach of confidence or gross negligence. Confirm the client accepts that.
 
 ## Limitations (as stated by the model)
 

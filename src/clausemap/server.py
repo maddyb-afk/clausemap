@@ -120,7 +120,7 @@ class Workbench:
         }
 
     def _example(self):
-        """The repository's fictional demo matter, offered as a one-click example."""
+        """The repository's indicative demo matter, offered as a one-click example."""
         folder = self.paths["root"] / "demo" / "limitation-of-liability"
         try:
             prepared = json.loads((folder / "prepared-matter.json").read_text(encoding="utf-8"))

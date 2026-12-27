@@ -8,6 +8,7 @@ from pathlib import Path
 from .canonical import _looks_like_heading
 from .index import get_span
 from .quotes import MIN_QUOTE_CHARS, _snap_to_words, widen_to_sentences
+from .redline import word_diff
 
 
 ORIENTATION_VALUES = {
@@ -84,11 +85,19 @@ def report_title(span):
     title alone does not say which one a precedent comes from.
     """
     title = (span.get("title") or "").strip()
+    # Titles are read from the filing by machine and can pick up a page number in front
+    # or a footnote mark.
+    title = re.sub(r"^\d{1,2}\s+(?=[A-Z][\w\s,&-]*\bAgreement\b)", "", title, flags=re.IGNORECASE)
+    title = re.sub(r"\s+[∗*†]+(?=\s|$)", "", title)
     if title.isupper():
         title = title.title()
     company = (span.get("company") or "").strip()
     if not company or company.casefold() in {"unknown", "none_identified", "n/a", "none"}:
         return title
+    # "… By and Between <the filing company>" with nobody else named repeats the prefix.
+    match = re.match(r"(.*\bagreement)\s+(?:by and )?between\s+(.+)$", title, re.IGNORECASE)
+    if match and company.casefold().startswith(match.group(2).casefold().rstrip(" .,")):
+        title = match.group(1)
     return f"{company} — {title}"
 
 
@@ -132,6 +141,32 @@ def _fenced(text, language="text"):
     longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
     fence = "`" * max(3, longest + 1)
     return [f"{fence}{language}", text, fence]
+
+
+def _redline_markdown(original, revised):
+    """The redline as Markdown paragraphs: ~~deleted~~ and <ins>added</ins>, text inert."""
+    paragraphs = [[]]
+    for operation in word_diff(original, revised):
+        for index, part in enumerate(re.split(r"\n\s*\n", operation["text"])):
+            if index:
+                paragraphs.append([])
+            if not part.strip():
+                paragraphs[-1].append(" " if part else "")
+                continue
+            before = " " if part[0].isspace() else ""
+            after = " " if part[-1].isspace() else ""
+            text = _MARKDOWN_SPECIAL.sub(r"\\\1", re.sub(r"\s+", " ", part).strip())
+            if operation["op"] == "delete":
+                text = f"<del>{text}</del>"
+            elif operation["op"] == "insert":
+                text = f"<ins>{text}</ins>"
+            paragraphs[-1].append(before + text + after)
+    lines = []
+    for paragraph in paragraphs:
+        text = re.sub(r" {2,}", " ", "".join(paragraph)).strip()
+        if text:
+            lines.extend([re.sub(r"^(\d+)([.)])(?=\s)", r"\1\\\2", text), ""])
+    return lines
 
 
 def _render_markdown(result):
@@ -186,10 +221,13 @@ def _render_markdown(result):
     if result["adaptation"]:
         adaptation = result["adaptation"]
         lines.extend([
-            "## Proposed revision", "", *_fenced(adaptation["proposed_revision"]), "",
+            "## Redline", "",
+            "Your clause marked up to the proposed revision: <del>deleted</del>, <ins>added</ins>.", "",
+            *_redline_markdown(current["exact_text"], adaptation["proposed_revision"]),
+            "## Proposed revision (clean)", "", *_fenced(adaptation["proposed_revision"]), "",
             "## Drafting rationale", "", _md(adaptation["drafting_rationale"]), "",
             "## Negotiation notes", "", _md(adaptation["negotiation_notes"]), "",
-            "A mechanical comparison is provided in `redline.diff`.", "",
+            "The same comparison is in `redline.diff` for use with software.", "",
         ])
     lines.extend(["## Human-review flags", ""])
     lines.extend([f"- {_md(flag)}" for flag in result["human_review_flags"]] or ["- None stated."])

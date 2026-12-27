@@ -647,7 +647,7 @@ def build_candidate_pool(
     if unmatched:
         warnings.append(
             "No candidate clearly addresses: " + "; ".join(unmatched)
-            + ". Try other words for it under extra search terms."
+            + ". Try describing that point in other words."
         )
     if standard_terms_skipped:
         warnings.append(

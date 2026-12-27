@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from clausemap.index import build_index, search  # noqa: E402
 from clausemap.input import extract_pasted_text, prepare_input  # noqa: E402
-from clausemap.recommendation import RecommendationError, finalize_recommendation  # noqa: E402
+from clausemap.recommendation import RecommendationError, finalize_recommendation, report_title  # noqa: E402
 
 
 class RecommendationTests(unittest.TestCase):
@@ -213,6 +213,29 @@ class RecommendationTests(unittest.TestCase):
             analysis["category_id"] = "governing_law"
             result = finalize_recommendation(prepared, analysis, database, root / "run")
             self.assertTrue(any("not tagged as a governing_law" in c for c in result["precedents"][0]["caveats"]))
+
+    def test_titles_lose_page_furniture_but_keep_the_counterparty(self):
+        for title, company, expected in (
+            ("24 MASTER SERVICES AGREEMENT ∗ BY AND BETWEEN LEVI STRAUSS & CO", "LEVI STRAUSS & CO",
+             "LEVI STRAUSS & CO — Master Services Agreement"),
+            ("MASTER SERVICES AGREEMENT BETWEEN LIVEWIRE AND CORPTECH", "LiveWire",
+             "LiveWire — Master Services Agreement Between Livewire And Corptech"),
+            ("2024 Supply Agreement", "Acme", "Acme — 2024 Supply Agreement"),
+        ):
+            self.assertEqual(report_title({"title": title, "company": company}), expected)
+
+    def test_the_report_shows_the_redline_and_keeps_markup_inert(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            database, prepared, analysis, _ = self.make_fixture(root)
+            analysis["adaptation"]["proposed_revision"] += " <script>alert(1)</script></ins> [x](http://x)"
+            finalize_recommendation(prepared, analysis, database, root / "run")
+            report = (root / "run/recommendation.md").read_text(encoding="utf-8")
+            redline = report.split("## Redline")[1].split("## Proposed revision")[0]
+            self.assertIn("<ins>", redline)
+            self.assertNotIn("<script>", redline)
+            self.assertNotIn("[x](", redline)
+            self.assertEqual(redline.count("<ins>"), redline.count("</ins>"))
 
 
 if __name__ == "__main__":

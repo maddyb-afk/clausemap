@@ -26,8 +26,8 @@ DEMO = "demo/limitation-of-liability"
 MATTER_ID = "saved-example"
 MODEL = {"backend": "pasted reply", "model": "Claude Opus 5.6"}
 ABOUT = (
-    "This is a saved example, not a live tool: a run of 24 December 2026, with Claude Opus 5.6 as the model. "
-    "The matter is fictional; the agreements quoted are real filings with the US Securities and Exchange Commission. "
+    "This is a saved example, not a live tool: a run of 27 December 2026, with Claude Opus 5.6 as the model. "
+    "The matter is indicative, written for this example, and is not a real client's; the agreements quoted are real filings with the US Securities and Exchange Commission. "
     "No lawyer has reviewed the analysis, and it is not legal advice."
 )
 

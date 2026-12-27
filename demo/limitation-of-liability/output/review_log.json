@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "input_sha256": "e8d9e4dc7549ae94bfcc1d4b13305d44beea499ff48f456811da5c084e37d81e",
+  "input_sha256": "5099abffc194240cc64bad8f0d4cd943b605d1d52dfe3975d9f0c6ab0a4e3af9",
   "confirmed_intake": {
     "agreement_type": "services agreement",
     "represented_party": "Customer",
     "commercial_role": "customer",
-    "governing_law": "unknown",
+    "governing_law": "New York",
     "category_id": "limitation_of_liability",
     "preferred_outcome": "cap of at least 12 months' fees with a fixed monetary floor; uncapped or super-capped carve-outs for confidentiality and data protection breach, IP indemnity, and gross negligence or wilful misconduct; data restoration costs recoverable as direct loss",
     "acceptable_fallback": "a separate super-cap of 2-3x annual fees for data protection and confidentiality breaches, with gross negligence, wilful misconduct and IP indemnity uncapped",
@@ -17,12 +17,12 @@
     "The current clause caps Supplier's liability alone, and Customer's instructions do not ask for a cap on Customer's own liability; the revision leaves that as it is."
   ],
   "unresolved_issues": [
-    "No passage shown sets a super-cap for confidentiality and data protection at two to three times annual fees with an agreed figure. The separate limits seen are redacted or cover something narrower, so the multiple in the fallback rests on the client's instruction alone.",
-    "The Levi Strauss passage (section 27.2(a)) also lists the costs of reconstructing or reloading data as direct damages, under a master services agreement recorded as governed by California law. It was not selected because only three precedents are allowed; it is worth reading alongside the Aspen passage.",
-    "Several passages shown go the other way and exclude loss or recovery of data (for example Kodiak AI section 24.1(d) and Intelimax Media section 10.2). Expect Supplier to point to wording of that kind.",
-    "The governing law of the present agreement is unknown. The effect of an agreed list of direct losses, of \"gross negligence\" and of unlimited liability depends on it.",
+    "The AssetMark passage (section 17(c), recorded as New York law) has a separate limit for confidentiality and data breaches at eighteen months' charges, against twelve for other claims. That supports the structure of the fallback but is lower than the two to three times annual fees the client would accept. No passage shown supports that multiple.",
+    "The governing law is New York. New York courts may decline to enforce a limit on liability for gross negligence or intentional wrongdoing whatever the clause says. A New York lawyer should confirm how that affects the exceptions in 12.3 and Supplier's likely response.",
+    "The Aspen Insurance passage (section 22.4) also deems the cost of restoring lost data to be direct loss. It was not selected because it is recorded as governed by the law of England and Wales.",
+    "Some passages shown go the other way on data: the Comscore agreement (section 11.04, recorded as New York law) treats lost data as an indirect loss, and the SEALSQ agreement itself lists loss of data as consequential. Expect Supplier to point to wording of that kind.",
     "Sections 9, 10 and 11 of the present agreement were not supplied. Check that Section 11 contains an IP indemnity from Supplier, and whether \"Customer data\" is a defined term.",
-    "Carve-outs (a) and (d) in the proposed 12.1 are mutual, so Customer's own breach of confidence or gross negligence is also unlimited. Confirm the client accepts that."
+    "Exceptions (a) and (d) in 12.3 are mutual, so Customer also loses the protection of 12.1 for its own breach of confidence or gross negligence. Confirm the client accepts that."
   ],
   "model_output_status": "provisional_unvalidated"
 }

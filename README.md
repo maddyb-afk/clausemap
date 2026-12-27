@@ -20,8 +20,7 @@ with OpenAI Codex; later versions were built with Claude Code.
   [`example/index.html`](example/index.html) and open it in a browser: it is the real
   workbench with one finished example saved inside it. Or read the same
   [finished report](demo/limitation-of-liability/output/recommendation.md) on a
-  one-sided limitation of liability clause, and the
-  [changes it proposes](demo/limitation-of-liability/output/redline.diff).
+  one-sided limitation of liability clause, with the clause redlined.
 - **Ten minutes.** Follow [Quick start](#quick-start), run `clausemap serve`, choose
   **Load the worked example**, then **Find precedents**. The search runs on your own
   computer.
@@ -31,44 +30,51 @@ with OpenAI Codex; later versions were built with Claude Code.
 ## What it looks like
 
 **Input:** a supplier-friendly limitation of liability clause from a technology
-services agreement (a cap of three months' fees, loss of data excluded, no
-carve-outs), and the client's confirmed position: the customer wants a cap of at
-least 12 months' fees with a fixed floor, and confidentiality, data protection, IP
-indemnity and gross negligence outside the cap.
+services agreement governed by New York law (a cap of three months' fees, loss of data
+excluded, no carve-outs), and the client's confirmed position: the customer wants a cap
+of at least 12 months' fees with a fixed floor; confidentiality, data protection, IP
+indemnity and gross negligence outside the cap; and data restoration costs recoverable.
 
-**Output:** a run of 2026-12-24, with Claude Opus 5.6 as the model, through the
-copy-and-paste route. Excerpt from
-[`demo/limitation-of-liability/output/recommendation.md`](demo/limitation-of-liability/output/recommendation.md):
+**Output:** the clause redlined for the customer, with the precedents behind it. This is
+a run of 2026-12-27, with Claude Opus 5.6 as the model, through the copy-and-paste route.
+Two excerpts from the
+[full report](demo/limitation-of-liability/output/recommendation.md):
 
-> **3. Aspen Insurance Holdings Ltd — Master Services Agreement** (Section 22, Limitation of Liability and Insurance)
+> **Redline** (generated drafting; <del>deleted</del>, <ins>added</ins>)
+>
+> 12.2 Liability Cap. <ins>Subject to Section 12.3,</ins> Supplier's total aggregate liability arising out of or in connection with this Agreement, whether in contract, tort (including negligence), breach of statutory duty or otherwise, shall not exceed the <del>Fees actually paid</del><ins>greater of (a) \[US$ amount\] and (b) the Fees paid and payable</ins> by Customer to Supplier under this Agreement during the <del>three (3)</del><ins>twelve (12)</ins> months immediately preceding the event giving rise to the claim.
+>
+> 12.3 <del>Application.</del><ins>Exceptions.</ins> The limitations and exclusions in this Section 12 <ins>do not apply to a party's liability for: (a) breach of Section 9 (Confidentiality); (b) in Supplier's case, breach of Section 10 (Data Protection); (c) in Supplier's case, its obligations under Section 11 (Indemnities) for third-party claims of infringement or misappropriation of intellectual property; (d) gross negligence or wilful misconduct; or (e) fraud, or any other liability that cannot be limited or excluded under applicable law. Otherwise they</ins> apply to all claims, <del>including claims under Section 9 (Confidentiality), Section 10 (Data Protection) and Section 11 (Indemnities),</del> and apply notwithstanding any failure of essential purpose of any limited remedy.
+>
+> <ins>12.4 Data Restoration Costs. The reasonable costs of restoring, recovering or recreating any \[Customer data\] that is lost, corrupted or destroyed, to the extent caused or contributed to by Supplier, are direct losses recoverable by Customer and are not excluded by Section 12.1. Unless Section 12.3 applies, they count towards the cap in Section 12.2.</ins>
+
+> **Precedent 3. Levi Strauss & Co — Master Services Agreement** (Section 27.2, Direct Damages)
 >
 > Exact source quotation, inserted by code from the stored filing:
 >
-
+> For the purposes of this Agreement, the Parties agree that direct damages shall include the reasonable: (i) costs of reconstructing or reloading data (including such reconstruction costs as are allocated pursuant to Section 13.1 ); (ii) costs of implementing and performing work-arounds regarding a service failure; (iii) costs of replacing lost, stolen or damaged goods or materials; (iv) costs to procure replacement services from an alternate source as a result of a failure to perform, to the extent in excess of the applicable Charges; (v) overtime, straight time and other related expenses as a result of a failure to perform; (vi) payments or penalties imposed by a governmental or regulatory body as a result of a failure to comply; (vii) costs incurred by LS&Co. in transitioning the Services to another supplier or to LS&Co.’s internal staff in connection with LS&Co.’s termination of this Agreement in whole or in part in accordance with Section 23.4(a) ; and (viii) attorney’s fees.
 >
-> Why comparable (model analysis, provisional): This supports the point that the current clause directly contradicts. The parties agree a list of losses that "shall be deemed to be direct losses", and "the cost of restoring lost or damaged data caused or contributed to by the Service Provider" is on it. It is a master services agreement and the list protects the customer (Aspen) alone. The surrounding clause is useful too: it leaves confidentiality and indemnity claims unlimited, and gives data protection breaches their own separate limit, which is the structure of Customer's fallback.
->
-> Material differences: The listed losses remain "subject to the other limitations of liability contained in this clause 22", so they are recoverable but still capped. The list is wider than Customer's instruction (replacement services, wasted wages, regulatory fines and work-arounds). The amounts of the general cap and the data protection cap are redacted, so it shows the structure and not a figure. The carve-out for misconduct is limited to "Wilful Abandonment"; gross negligence is not named in the passage. Governing law is recorded as England and Wales, where the line between direct and indirect loss is drawn by case law the present agreement may not share.
+> Material differences (model analysis, provisional): Governing law is recorded as California, not New York. The list is wider than Customer's instruction: it also covers work-arounds, replacement services, overtime, regulatory penalties, transition costs and attorney's fees. The number of months in the general cap is redacted, so the passage does not help with the amount. Section 13.1, which allocates some reconstruction costs, is not visible.
 
 The other two precedents are an agreement with a cap at the greater of US$5 million and
 twelve months' payments, and one that leaves confidentiality, data protection, indemnities
 and gross negligence outside any limit. The report also says what the passages it was
-shown do not support: none sets the fallback's 2-3x super-cap with a figure.
+shown do not support: none sets a separate cap as high as the client's fallback of 2-3
+times annual fees, and the nearest has eighteen months' charges.
 
 How this example was made, so it can be checked:
 
-- The search showed the model 24 of 3,325 eligible passages. The reply was accepted the
-  first time: it chose three passages, ranked 11th, 8th and 2nd, and all three quotations
-  matched the stored text exactly.
-- The reply was written by the same AI assistant that built this version, in the same
-  working session, so it is a demonstration and not an independent test. An earlier run
-  (v5) had reported no support for treating data restoration costs as direct loss; the
-  library did contain some, which is what prompted this version's change to the search.
+- The search showed the model 24 of 3,325 eligible passages. The reply chose three,
+  ranked 13th, 9th and 14th, and all three quotations matched the stored text exactly.
+- The reply was written by the same AI assistant that built this version, so it is a
+  demonstration and not an independent test. An earlier run (v5) had reported no support
+  for treating data restoration costs as direct loss; the library did contain some, which
+  is what prompted this version's change to the search.
 - The accepted reply is saved unedited (`model-reply.txt`). An automated check on GitHub
   rebuilds the report from it on every change and fails if one character differs.
 
-Each run also exports the sources (URLs and hashes), a review log, and a mechanical
-redline (`redline.diff`).
+Each run also exports the sources (URLs and hashes), a review log, and the redline
+as a `.diff` file.
 
 ## How it works
 
@@ -97,18 +103,21 @@ redline (`redline.diff`).
    "costs of recreating or reloading data". Optionally, a model first suggests further
    wordings. Each candidate shows why it
    surfaced (heading, shared terms, agreement type, governing law) and what to be
-   wary of (standard-form terms, unknown execution status, redactions). The confirmed
-   precedent policy is a hard gate, and no single source can fill the list.
+   wary of (standard-form terms, unknown execution status, redactions). Recorded
+   duplicates are left out, and no single source can fill the list. From the command
+   line, `--precedent-policy executed_only` also leaves out anything that does not
+   appear executed.
 5. **Model step.** A large language model (LLM) compares the candidates and proposes
-   up to three precedents. It is shown 24 passages by default. It names each by span ID and copies the words it relies
-   on; it also drafts three alternatives and a proposed revision.
+   up to three precedents. It is shown 24 passages by default. It names each by span ID
+   and copies the words it relies on; it also drafts three alternatives and a proposed
+   revision.
 6. **Deterministic verification.** Code, not the model, finds each copied passage in
    the stored span, replaces it with the stored characters, and discards any
    precedent whose copy it cannot find, whose copy changes or adds words, or whose
    quotation is too short to prove anything. The quotation is widened to the whole
    stored sentence, so "be liable" is shown as "shall not be liable". The finalizer
-   then re-checks every offset and exports the report, sources, review log and a
-   mechanical redline.
+   then re-checks every offset and exports the report, sources and review log.
+   The redline is made by code too, by comparing your clause with the proposed revision.
 
 The model can be wrong about relevance. It cannot put words into a quotation: each
 one is a continuous run of the stored source text, placed there by code. A sentence
@@ -142,10 +151,10 @@ clausemap serve
 It opens `http://127.0.0.1:8377`. Paste a clause or upload the agreement, pick the
 category, confirm who you act for and what they want, and choose **Find precedents**.
 Review the candidate passages, untick any you do not want considered, then run the
-analysis. The report shows each precedent's quotation exactly as stored, an
-issue-by-issue orientation table, three drafting alternatives, a proposed revision as
-a redline, and how every quotation was verified. Everything can be downloaded or
-printed. **Load the worked example** fills the form with a fictional matter.
+analysis. The report opens with your clause redlined, then shows each precedent's
+quotation exactly as stored, an issue-by-issue orientation table, three drafting
+alternatives, and how every quotation was verified. Everything can be downloaded or
+printed. **Load the worked example** fills the form with an indicative matter.
 
 **From the terminal.** One command from clause to exported report:
 
@@ -196,7 +205,7 @@ surrounding context), `clausemap verify-quote SPAN_ID "exact words"`, and
 
 - [Limitation of liability, customer-side technology services agreement](demo/limitation-of-liability/README.md)
 
-It uses a fictional, non-confidential clause.
+It uses an indicative, non-confidential clause.
 
 ## Use it from Claude or Codex
 

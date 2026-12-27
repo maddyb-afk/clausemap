@@ -361,6 +361,24 @@ class PipelineTests(unittest.TestCase):
         self.assertIn({"op": "delete", "text": "six"}, operations)
         self.assertIn({"op": "insert", "text": "twelve"}, operations)
 
+    def test_word_diff_reads_as_a_redline(self):
+        original = "1. TERMS\n\n1.1 Cap. Liability shall not exceed the fees paid in the prior three months.\n\n1.2 Law. New York law applies."
+        revised = ("1. TERMS\n\n1.1 Cap. Liability shall not exceed the greater of $1 and the fees paid in the prior twelve months."
+                   "\n\n1.2 Law. New York law applies.\n\n1.3 Data. Data restoration costs are direct loss.")
+        operations = word_diff(original, revised)
+        self.assertEqual("".join(o["text"] for o in operations if o["op"] != "insert"), original)
+        self.assertEqual("".join(o["text"] for o in operations if o["op"] != "delete"), revised)
+        # The untouched sub-clause is not marked, and the new one is shown whole.
+        self.assertTrue(any(o["op"] == "equal" and "1.2 Law. New York law applies." in o["text"] for o in operations))
+        self.assertTrue(any(o["op"] == "insert" and "1.3 Data. Data restoration costs are direct loss." in o["text"]
+                            for o in operations))
+        # No single kept word is stranded between two changes.
+        for before, kept, after in zip(operations, operations[1:], operations[2:]):
+            if kept["op"] == "equal" and "equal" not in (before["op"], after["op"]):
+                self.assertGreater(len(kept["text"].split()), 2)
+        self.assertEqual(word_diff(original, original), [{"op": "equal", "text": original}])
+        self.assertEqual(word_diff("", "new words"), [{"op": "insert", "text": "new words"}])
+
 
 if __name__ == "__main__":
     unittest.main()

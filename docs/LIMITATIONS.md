@@ -113,7 +113,7 @@ Last updated: 2026-12-11
   does not prove visible-source fidelity, completeness, or correct interpretation.
 - Matter profiling, comparability, orientation, and drafting are model-mediated and
   provisional, not deterministic or lawyer-validated.
-- The showcase demo is one live model run on a fictional clause. It is not a market
+- The showcase demo is one live model run on an indicative clause. It is not a market
   survey, benchmark, or enforceability analysis, and one run says nothing about how
   often a model's reply passes the checks.
 - No held-out performance percentage exists. Provenance-cluster assignments and lawyer

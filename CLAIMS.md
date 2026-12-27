@@ -1,6 +1,6 @@
 # ClauseMap verified claims
 
-Last verified: 2026-12-24
+Last verified: 2026-12-27
 
 Each statement below can be checked against the repository. ClauseMap grew out of an
 earlier project, DealBrief; its archived material is in `docs/archive/`.
@@ -126,7 +126,7 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   end a quotation early; it can never add or change a word.
 - One canonical `SKILL.md` workflow installs through thin Codex and Claude adapters.
 - Two non-confidential demos. The limitation-of-liability demo is the saved
-  run of 2026-12-24 (below): its three precedents are SEC filings, its report
+  run of 2026-12-27 (below): its three precedents are SEC filings, its report
   reproduces character for character from a fresh copy, and the repository's
   automated check rebuilds it on every change. The assignment demo uses published
   online terms, which must be fetched first
@@ -150,12 +150,12 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   refuses requests addressed to another host or sent from another site, loads no
   external resources, parses uploads in a temporary folder, and writes run files only
   to `runs/`.
-- One end-to-end run with a genuine Claude reply, on the fictional
+- One end-to-end run with a genuine Claude reply, on the indicative
   limitation-of-liability demo matter (2026-12-10, through the paste-in route in both
   the terminal and the workbench): three precedents proposed, all three quotations
   matched the stored source exactly, and every exported file validated against its
   schema.
-- 197 automated tests pass (`python -m unittest discover -s tests`), including JSON
+- 201 automated tests pass (`python -m unittest discover -s tests`), including JSON
   Schema validation of the demo, the taxonomy, all 18 development cases and their
   draft labels, and tests of the search, quotation matching, pipeline and workbench
   server against a small fictional corpus, and tests of the text extractor, the
@@ -175,10 +175,10 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
   the checks and the automatic retry was accepted; the rejected reply was not kept,
   so the reason is unknown. Rejected replies are now saved in the run folder with
   the reason. That run was v5's worked example and is in the repository's history.
-- The current worked example is a run of 2026-12-24 through the paste-in route, on 24
-  candidate passages, with a reply written by Claude Opus 5.6. The first reply was
-  accepted and all three quotations matched the stored source text exactly. The same
-  assistant built this version in the same session, so it is not an independent test.
+- The current worked example is a run of 2026-12-27 through the paste-in route, on 24
+  candidate passages, with a reply written by Claude Opus 5.6. All three
+  quotations matched the stored source text exactly. The same assistant built this
+  version, so it is not an independent test.
   The reply is saved unedited in `demo/limitation-of-liability/model-reply.txt`, and the
   report beside it is produced from it by the current code.
 - `example/index.html` is generated from that run by `scripts/build_example_page.py`,

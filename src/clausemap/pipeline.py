@@ -7,7 +7,6 @@ quotation is shown.
 """
 
 import datetime
-import difflib
 import json
 import re
 from pathlib import Path
@@ -20,6 +19,7 @@ from .model import (
     ModelError, build_prompt, manual_prompt, parse_reply, resolve_draft, run_model, suggest_wordings,
 )
 from .recommendation import RecommendationError, finalize_recommendation
+from .redline import word_diff
 from .retrieval import DEFAULT_POOL, RETRIEVAL_VERSION, build_candidate_pool
 
 
@@ -248,23 +248,6 @@ def model_request(prepared, pool, paths):
     _, categories = load_taxonomy(paths["taxonomy"])
     system, user = build_prompt(prepared, current_clause(prepared), pool, categories[prepared["intake"]["category_id"]])
     return {"system": system, "user": user, "prompt": manual_prompt(system, user)}
-
-
-def word_diff(original, revised):
-    """Word-level comparison as `[{"op": equal|delete|insert, "text": ...}]`."""
-    before = re.findall(r"\s+|\S+", original)
-    after = re.findall(r"\s+|\S+", revised)
-    operations = []
-    matcher = difflib.SequenceMatcher(None, before, after, autojunk=False)
-    for tag, a_start, a_end, b_start, b_end in matcher.get_opcodes():
-        if tag == "equal":
-            operations.append({"op": "equal", "text": "".join(before[a_start:a_end])})
-            continue
-        if tag in ("delete", "replace"):
-            operations.append({"op": "delete", "text": "".join(before[a_start:a_end])})
-        if tag in ("insert", "replace"):
-            operations.append({"op": "insert", "text": "".join(after[b_start:b_end])})
-    return operations
 
 
 def _validate(instance, schema_path):

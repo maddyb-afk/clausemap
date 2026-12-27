@@ -12,7 +12,7 @@
   --warn-bg: #fcf1d8; --warn-ink: #6f4b00; --bad-bg: #fbe6e1; --bad-ink: #8f2c19;
   --ok: #2a6a45; --ok-bg: #e2f1e7; --blue: #2a5795; --blue-bg: #e3ecf8;
   --amber: #8a5c00; --amber-bg: #fbeecb; --grey: #555d6b; --grey-bg: #eceae4;
-  --mark: #fff1b8; --ins-bg: #dff3e4; --ins-ink: #1d5e38; --del-bg: #fbe3df; --del-ink: #9a2f1c;
+  --mark: #fff1b8; --ins-ink: #1246b8; --del-ink: #c01f1f;
   --shadow: 0 1px 2px rgba(20, 28, 40, .06), 0 4px 14px rgba(20, 28, 40, .05);
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
@@ -26,7 +26,7 @@
     --warn-bg: #382d12; --warn-ink: #f1c869; --bad-bg: #3b1d18; --bad-ink: #f3a595;
     --ok: #7fd3a1; --ok-bg: #18301f; --blue: #8fb8f0; --blue-bg: #18273d;
     --amber: #f0c56a; --amber-bg: #382d12; --grey: #b2b8c2; --grey-bg: #262b33;
-    --mark: #5a4a10; --ins-bg: #173522; --ins-ink: #8fe0ad; --del-bg: #40201b; --del-ink: #f5a999;
+    --mark: #5a4a10; --ins-ink: #9dbdff; --del-ink: #ff9a8f;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4);
   }
 }
@@ -173,14 +173,14 @@ ul.plain { margin: 4px 0 0 18px; padding: 0; font-size: 14px; }
 ul.plain li { margin-bottom: 4px; }
 
 .draft { background: var(--draft-bg); border: 1px dashed var(--draft-line); border-radius: 8px; padding: 12px 14px; }
-.draft .label { color: var(--draft-line); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.draft .label { color: var(--draft-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
 .draft-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; margin-top: 6px; }
 .alts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 @media (max-width: 1200px) { .alts { grid-template-columns: 1fr; } }
 .alts .draft h3 { font: 600 14.5px/1.3 var(--sans); margin-top: 6px; }
 .support { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
-ins { background: var(--ins-bg); color: var(--ins-ink); text-decoration: none; border-radius: 2px; }
-del { background: var(--del-bg); color: var(--del-ink); border-radius: 2px; }
+ins { color: var(--ins-ink); text-decoration: underline double 1px; text-underline-offset: 3px; }
+del { color: var(--del-ink); text-decoration: line-through; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
 .seg button { border: 0; background: var(--panel); padding: 4px 11px; cursor: pointer; font-size: 12.5px; }
 .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
@@ -270,16 +270,6 @@ table.verify td, table.verify th { text-align: left; padding: 4px 8px 4px 0; bor
         <textarea id="acceptableFallback" placeholder="What the client would settle for."></textarea>
       </div>
 
-      <h2>4 &middot; Which precedents count</h2>
-      <label class="radio"><input type="radio" name="policy" value="executed_only">
-        <div><b>Filed agreements that appear executed</b><span>Excludes online terms, templates and filings whose execution status is unknown.</span></div></label>
-      <label class="radio"><input type="radio" name="policy" value="executed_and_standard_terms" checked>
-        <div><b>All filed agreements and published online terms</b><span>Online terms are click-through documents, not negotiated deals; they are ranked lower unless your document is one too.</span></div></label>
-      <div class="field" style="margin-top:10px">
-        <label for="extraTerms">Extra search terms <span class="hint" style="font-weight:400">(optional)</span></label>
-        <input type="text" id="extraTerms" placeholder="e.g. gross negligence super-cap">
-      </div>
-
       <label class="radio" id="suggestRow" hidden style="margin-bottom:10px"><input type="checkbox" id="suggestWordings">
         <div><b>Ask the AI for other wordings first</b><span>Finds clauses that make the same point in different language. Sends what the client wants, but not the clause, to the connected model.</span></div></label>
       <button class="btn primary wide" type="submit" id="findBtn">Find precedents</button>
@@ -297,6 +287,9 @@ const $ = (id) => document.getElementById(id);
 // Set only on the published example page (scripts/build_example_page.py), which shows a
 // finished run without a server: saved answers replace the calls, and nothing is editable.
 const SAVED = window.CLAUSEMAP_SAVED || null;
+// Everything in the corpus except recorded duplicates. Each passage says whether it
+// appears executed. `clausemap run --precedent-policy executed_only` is stricter.
+const PRECEDENT_POLICY = "executed_and_standard_terms";
 
 function h(tag, attrs, ...kids) {
   const node = document.createElement(tag);
@@ -445,16 +438,15 @@ function showSavedExample() {
   for (const field of $("matterForm").elements) if (field.id !== "findBtn") field.disabled = true;
   for (const id of ["loadExample", "suggestRow", "searchNote"]) $(id).hidden = true;
   document.querySelector(".filebar").hidden = true;
-  $("extraTerms").closest(".field").hidden = true;
   $("topMeta").replaceChildren(h("span", {}, `${plural(state.meta.corpus.documents, "public agreement")} · ${plural(state.meta.corpus.spans, "passage")}`),
     h("a", { class: "btn small", href: SAVED.repository, target: "_blank", rel: "noopener noreferrer" }, "Code and method on GitHub ↗"));
   setWork(h("div", { class: "card" },
     h("h2", {}, "See ClauseMap work through one clause"),
-    h("p", { class: "sub" }, "A customer has been sent a one-sided limitation of liability clause. ClauseMap looks through agreements that public companies filed with the US Securities and Exchange Commission (SEC) for passages that support what the customer wants, quotes them exactly, and drafts a counter-proposal."),
+    h("p", { class: "sub" }, "A customer has been sent a one-sided limitation of liability clause. ClauseMap looks through agreements that public companies filed with the US Securities and Exchange Commission (SEC) for passages that support what the customer wants, quotes them exactly, and redlines the clause."),
     h("div", { class: "steps" },
-      h("div", { class: "step" }, h("b", {}, "1 · The matter"), h("span", {}, "The clause and the client’s instructions are filled in. Both are fictional.")),
+      h("div", { class: "step" }, h("b", {}, "1 · The matter"), h("span", {}, "The clause and the client’s instructions are filled in. Both are indicative.")),
       h("div", { class: "step" }, h("b", {}, "2 · The candidates"), h("span", {}, "The passages the search found, with a link to each SEC filing.")),
-      h("div", { class: "step" }, h("b", {}, "3 · The recommendation"), h("span", {}, "Three precedents, drafting options and a redline."))),
+      h("div", { class: "step" }, h("b", {}, "3 · The redline"), h("span", {}, "The clause marked up for the customer, with the precedents behind it and fallback wording."))),
     h("div", { class: "toolbar" }, h("button", { type: "button", class: "btn primary", onclick: () => findPrecedents() }, "Show the precedents it found")),
     h("div", { style: "margin-top:12px" }, notice("info", SAVED.about))));
 }
@@ -512,8 +504,6 @@ $("loadExample").addEventListener("click", () => {
   $("governingLaw").value = example.intake.governing_law;
   $("preferredOutcome").value = example.intake.preferred_outcome;
   $("acceptableFallback").value = example.intake.acceptable_fallback;
-  const radio = document.querySelector(`input[name=policy][value="${example.intake.precedent_policy}"]`);
-  if (radio) radio.checked = true;
 });
 $("matterForm").addEventListener("submit", (event) => { event.preventDefault(); state.selection = null; findPrecedents(); });
 
@@ -522,7 +512,7 @@ function intake() {
     agreement_type: $("agreementType").value.trim(), represented_party: $("representedParty").value.trim(),
     commercial_role: $("commercialRole").value.trim(), governing_law: $("governingLaw").value.trim(),
     preferred_outcome: $("preferredOutcome").value.trim(), acceptable_fallback: $("acceptableFallback").value.trim(),
-    precedent_policy: (document.querySelector("input[name=policy]:checked") || {}).value || "",
+    precedent_policy: PRECEDENT_POLICY,
   };
 }
 
@@ -563,7 +553,7 @@ async function findPrecedents(retried) {
     }
     state.matter = await api("/api/matter", {
       input_id: input.input_id, category_id: categoryId, intake: intake(), selection: state.selection,
-      query: $("extraTerms").value.trim(), limit: state.meta.default_pool,
+      limit: state.meta.default_pool,
       suggest_wordings: Boolean(state.meta.default_backend && $("suggestWordings").checked),
     });
     renderMatter();
@@ -634,7 +624,7 @@ function clauseCard(matter) {
   return h("div", { class: "card" },
     h("div", { class: "label" }, "Your clause · as supplied"),
     h("h2", { style: "margin-top:4px" }, clause.section_ref.startsWith("offset:") ? "Selected text" : clause.section_ref.slice(0, 110)),
-    h("p", { class: "sub", style: "margin-bottom:10px" }, `${matter.input.filename} · ${plural(clause.text.length, "character")} ${SAVED ? "· fictional, written for this example" : "· held in memory until you build a report, which is saved in runs/ on this computer"}`),
+    h("p", { class: "sub", style: "margin-bottom:10px" }, `${matter.input.filename} · ${plural(clause.text.length, "character")} ${SAVED ? "· indicative, written for this example" : "· held in memory until you build a report, which is saved in runs/ on this computer"}`),
     body, clause.text.length > 700 ? null : (body.classList.remove("clamp"), null),
     h("div", { class: "toolbar no-print", style: "margin-top:8px" }, clause.text.length > 700 ? toggle : null, change),
     (matter.input.warnings || []).map((warning) => notice("warn", warning)),
@@ -702,7 +692,7 @@ function renderMatter() {
   const ticked = () => [...list.querySelectorAll("input[type=checkbox]:checked")].map((box) => box.value);
   const refresh = () => {
     const count = ticked().length;
-    analyseButton.textContent = SAVED ? "Show the recommendation" : `Analyse ${plural(count, "passage")}`;
+    analyseButton.textContent = SAVED ? "Show the redline" : `Analyse ${plural(count, "passage")}`;
     analyseButton.disabled = !count || matter.confirmation_required.length > 0 || !state.meta.default_backend;
   };
   for (const candidate of pool.candidates) list.append(candidateCard(candidate, pool.highlight_stems, refresh));
@@ -746,7 +736,7 @@ function renderMatter() {
     h("div", { class: "card", id: "candCard" },
       h("h2", {}, pool.candidates.length ? `${plural(pool.candidates.length, "candidate passage")} for ${pool.category_label.toLowerCase()}` : "No candidate passages"),
       h("p", { class: "sub" }, `Drawn from ${plural(stats.eligible_spans, "eligible passage")} in ${plural(stats.eligible_documents, "document")} across ${plural(stats.eligible_provenance_clusters, "independent source")}.`
-        + (excluded ? ` ${plural(excluded, "passage")} excluded by your precedent policy.` : "")
+        + (excluded ? ` ${plural(excluded, "passage")} left out as duplicates.` : "")
         + " Each point in your position is searched separately, then the results are combined. The order is not a judgment of legal relevance."),
       issueTable(pool),
       pool.warnings.map((warning) => notice("warn", warning)),
@@ -875,10 +865,11 @@ function renderResult() {
       h("button", { type: "button", "data-view": "redline", onclick: () => { state.view = "redline"; paint(); } }, "Redline"),
       h("button", { type: "button", "data-view": "clean", onclick: () => { state.view = "clean"; paint(); } }, "Clean"));
     revision = h("div", { class: "card" },
-      h("h2", {}, "Proposed revision"),
-      h("p", { class: "sub", style: "margin-bottom:10px" }, `Drafted against your confirmed position, leaning most on precedent ${number[rec.adaptation.selected_precedent_span_id] || "—"}. The comparison with your clause is mechanical.`),
+      h("h2", {}, "Redline"),
+      h("p", { class: "sub", style: "margin-bottom:10px" }, `Your clause marked up to your instructions, leaning most on precedent ${number[rec.adaptation.selected_precedent_span_id] || "—"}. `,
+        h("ins", {}, "Added"), " ", h("del", {}, "Deleted")),
       h("div", { class: "draft" },
-        h("div", { class: "label" }, h("span", {}, "Generated drafting · not a quotation"), h("span", { style: "display:flex;gap:8px;align-items:center" }, seg, copyButton(() => rec.adaptation.proposed_revision, "Copy clean text"))),
+        h("div", { class: "label" }, h("span", {}, "Proposed revision · generated drafting, not a quotation"), h("span", { style: "display:flex;gap:8px;align-items:center" }, seg, copyButton(() => rec.adaptation.proposed_revision, "Copy clean text"))),
         body),
       h("div", { class: "analysis", style: "margin-top:12px" }, h("div", { class: "label" }, "Model analysis · provisional"),
         h("h4", {}, "Drafting rationale"), h("p", {}, rec.adaptation.drafting_rationale),
@@ -921,7 +912,8 @@ function renderResult() {
         h("div", { class: "evidence", style: "margin-top:8px" }, rec.current_provision.exact_text),
         h("p", { style: "margin-top:8px;font-size:14px" }, h("b", {}, "Preferred outcome: "), position.preferred_outcome),
         h("p", { style: "margin-top:4px;font-size:14px" }, h("b", {}, "Acceptable fallback: "), position.acceptable_fallback),
-        h("p", { style: "margin-top:4px;font-size:14px" }, h("b", {}, "Governing law: "), position.governing_law, h("b", {}, " · Precedent policy: "), words(position.precedent_policy)))),
+        h("p", { style: "margin-top:4px;font-size:14px" }, h("b", {}, "Governing law: "), position.governing_law))),
+    revision,
     h("div", { class: "card" },
       h("h2", {}, rec.abstention_reason ? "No sufficiently comparable precedent" : (rec.precedents.length === 1 ? "One precedent" : `${rec.precedents.length} precedents`)),
       rec.abstention_reason
@@ -930,7 +922,6 @@ function renderResult() {
       rec.precedents.map((precedent, index) => precedentCard(precedent, index, resolution[precedent.span_id]))),
     h("div", { class: "card" }, h("h2", {}, "Drafting alternatives"),
       h("p", { class: "sub" }, "Three positions against your instructions. Figures in square brackets are for you to set."), h("div", { class: "alts" }, alternatives)),
-    revision,
     h("div", { class: "card" }, h("h2", {}, "For your review"),
       rec.human_review_flags.length ? h("ul", { class: "plain flags" }, rec.human_review_flags.map((flag) => h("li", {}, flag))) : h("p", { class: "sub" }, "The model raised no review flags."),
       (result.analysis.assumptions || []).length ? h("div", { style: "margin-top:12px" }, h("div", { class: "label" }, "Assumptions made"), h("ul", { class: "plain" }, result.analysis.assumptions.map((item) => h("li", {}, item)))) : null,

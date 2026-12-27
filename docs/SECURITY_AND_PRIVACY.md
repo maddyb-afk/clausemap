@@ -21,7 +21,7 @@ must be reviewed by the user or organization.
   leaves the computer until the user starts the analysis step; see "Automated model
   step" below for what is sent then.
 
-The checked-in `demo/` input is fictional and intentionally non-confidential. Do not
+The checked-in `demo/` input is indicative and intentionally non-confidential. Do not
 replace it with a client agreement in a public branch.
 
 ## Automated model step

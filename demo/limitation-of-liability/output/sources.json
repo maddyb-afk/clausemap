@@ -32,19 +32,19 @@
       "exact_quote": "Notwithstanding the foregoing, the limitations of liability contained in this Section 9 will not apply to liabilities that arise out\nof or in connection with (i) a Party’s breach of its confidentiality obligations in this Agreement; (ii) claims for personal injury,\ndeath, or damage to tangible property to the extent arising out of negligence or willful misconduct of the liable Party; (iii) Service\nProvider’s breach of its obligations in Section 5 (Data Obligations and Security); (iv) Service Provider’s liability for\nany Data Incident; (v) a Party’s indemnification obligations in this Agreement; (vi) a Party’s fraud, gross negligence, or\nwillful misconduct; (vii) [***]’ obligation to pay undisputed Service Provider Fees under this Agreement for Services which have\nbeen actually provided; or (viii) a Party’s violation of applicable law."
     },
     {
-      "span_id": "span-d3eaf1dd510d5f1cf7ce",
-      "document_id": "cm-136f62893f4ba9e9",
-      "title": "Master Services Agreement",
-      "display_title": "ASPEN INSURANCE HOLDINGS LTD — Master Services Agreement",
-      "section_ref": "22. LIMITATION OF LIABILITY AND INSURANCE",
-      "quote_section_ref": "22. LIMITATION OF LIABILITY AND INSURANCE",
-      "source_url": "https://www.sec.gov/Archives/edgar/data/1267395/000162828024015065/exhibit1016-fx1a2.htm",
-      "source_file_hash_sha256": "585d1a23a31d4ed9b71f3aed30221bbb13d3bb668042ca779d6cdfffb2e058c6",
-      "canonical_text_hash_sha256": "8d42165b564e3ce454a765f158847bd439b02d63da58442c7bd574c8f43b9569",
+      "span_id": "span-433a0ef03daa1cad6cf2",
+      "document_id": "cm-8092c1fdb38b1c38",
+      "title": "24 MASTER SERVICES AGREEMENT ∗ BY AND BETWEEN LEVI STRAUSS & CO",
+      "display_title": "LEVI STRAUSS & CO — Master Services Agreement",
+      "section_ref": "27.2 Direct Damages .",
+      "quote_section_ref": "27.2 Direct Damages .",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/94845/000009484515000008/lvis11302014ex-1024.htm",
+      "source_file_hash_sha256": "26910dad148acefadd654b1bd8c381ca1eb81e2c90746740c7d01e9a76304a6e",
+      "canonical_text_hash_sha256": "6cac4d59414253012bf04abc216d338f65bc465f616fbfd771058ed0efa6a62f",
       "extraction_pipeline_version": "clausemap-canonical-v1",
-      "source_start_offset": 105307,
-      "source_end_offset": 105803,
-      "exact_quote": "22.4 The exclusions in clause 22.3 shall not exclude liability for the following heads of losses which the Parties agree shall be deemed to be direct losses or damages suffered by Aspen but subject to the other limitations of liability contained in this clause 22:\n\n22.4.1 the costs of procuring and implementing an alternative to the Services provided (or not provided) by the Service Provider;\n\n22.4.2 the cost of restoring lost or damaged data caused or contributed to by the Service Provider;"
+      "source_start_offset": 179018,
+      "source_end_offset": 180012,
+      "exact_quote": "For the purposes of this Agreement, the Parties agree that direct damages shall include the reasonable: (i) costs of reconstructing or reloading data (including such reconstruction costs as are allocated pursuant to Section 13.1 ); (ii) costs of implementing and performing work-arounds regarding a service failure; (iii) costs of replacing lost, stolen or damaged goods or materials; (iv) costs to procure replacement services from an alternate source as a result of a failure to perform, to the extent in excess of the applicable Charges; (v) overtime, straight time and other related expenses as a result of a failure to perform; (vi) payments or penalties imposed by a governmental or regulatory body as a result of a failure to comply; (vii) costs incurred by LS&Co. in transitioning the Services to another supplier or to LS&Co.’s internal staff in connection with LS&Co.’s termination of this Agreement in whole or in part in accordance with Section 23.4(a) ; and (viii) attorney’s fees."
     }
   ]
 }
