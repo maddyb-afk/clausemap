@@ -120,7 +120,15 @@ Customer may assign this Agreement to an Affiliate or a successor to substantial
 
 Customer may not assign this Agreement without Supplier's prior written consent, which consent will not be unreasonably withheld, conditioned, or delayed.
 
-## Proposed revision
+## Redline
+
+Your clause marked up to the proposed revision: <del>deleted</del>, <ins>added</ins>.
+
+9\. ASSIGNMENT
+
+<del>Customer may not assign this Agreement without Supplier's prior written consent. Supplier may assign this Agreement to any affiliate or successor without Customer's consent. Any permitted assignee must assume the assigning party's obligations.</del><ins>Either party may assign this Agreement without the other party's consent to an affiliate or to a successor in connection with a merger, reorganization, change of control, or sale of all or substantially all of the assigning party's business or assets to which this Agreement relates, provided the assignee assumes the assigning party's obligations in writing. Any other assignment requires the other party's prior written consent, not to be unreasonably withheld, conditioned, or delayed.</ins>
+
+## Proposed revision (clean)
 
 ```text
 9. ASSIGNMENT
@@ -136,7 +144,7 @@ The proposal makes the transfer rule mutual, adds the confirmed affiliate and tr
 
 Present the change as parity rather than unrestricted transfer: internal reorganizations and business-successor transactions should not require consent when the assignee assumes the contract; consent remains for unrelated transfers and cannot be unreasonably withheld, conditioned, or delayed.
 
-A mechanical comparison is provided in `redline.diff`.
+The same comparison is in `redline.diff` for use with software.
 
 ## Human-review flags
 
