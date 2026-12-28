@@ -20,7 +20,10 @@ with OpenAI Codex; later versions were built with Claude Code.
   [`example/index.html`](example/index.html) and open it in a browser: it is the real
   workbench with one finished example saved inside it. Or read the same
   [finished report](demo/limitation-of-liability/output/recommendation.md) on a
-  one-sided limitation of liability clause, with the clause redlined.
+  one-sided limitation of liability clause, with the clause redlined. There are three
+  more in the same folder: [indemnification](example/indemnification.html),
+  [termination](example/termination.html) and
+  [data protection](example/data-protection.html).
 - **Ten minutes.** Follow [Quick start](#quick-start), run `clausemap serve`, choose
   **Load the worked example**, then **Find precedents**. The search runs on your own
   computer.
@@ -204,8 +207,12 @@ surrounding context), `clausemap verify-quote SPAN_ID "exact words"`, and
 ## Demos
 
 - [Limitation of liability, customer-side technology services agreement](demo/limitation-of-liability/README.md)
+- [Indemnification, licensee-side software license](demo/indemnification/README.md)
+- [Termination, customer-side services agreement](demo/termination/README.md)
+- [Data protection, customer-side services agreement](demo/data-protection/README.md)
 
-It uses an indicative, non-confidential clause.
+Each uses an indicative, non-confidential clause, and each has a page in `example/`
+that opens in a browser with nothing installed.
 
 ## Use it from Claude or Codex
 

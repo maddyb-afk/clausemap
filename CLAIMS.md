@@ -1,6 +1,6 @@
 # ClauseMap verified claims
 
-Last verified: 2026-12-27
+Last verified: 2026-12-29
 
 Each statement below can be checked against the repository. ClauseMap grew out of an
 earlier project, DealBrief; its archived material is in `docs/archive/`.
@@ -184,6 +184,15 @@ earlier project, DealBrief; its archived material is in `docs/archive/`.
 - `example/index.html` is generated from that run by `scripts/build_example_page.py`,
   makes no network requests, and was clicked through in Chromium at desktop and phone
   sizes. The repository's automated check rebuilds it on every change.
+- Three more worked examples (indemnification, termination and data protection) are runs
+  of 2026-12-29 through the paste-in route, each on 24 candidate passages, with replies
+  written by Claude Fable 5.2. All nine quotations matched the stored source text
+  exactly on the first reply. The assistant read every passage's opening but only some
+  passages in full, and it copied its quotations from the passages with a short script;
+  each demo's README says so. The same assistant wrote the clauses and the instructions,
+  so these are not independent tests. Each has a page in `example/`, generated the same
+  way and rebuilt by the automated check; the three new pages were opened and clicked
+  through to the redline in the desktop app's browser.
 - On the automatic search check, v6 found a matching passage for 68 of 68 points, where
   v5 found 60 with its 12 passages and 64 with 24 (`eval/retrieval/`). This is a pattern
   match, not a lawyer's view of usefulness.

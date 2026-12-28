@@ -4,6 +4,22 @@ Each version is a tag in this repository (`git checkout v1`, `v2`, ...). Dates a
 when the work was finished. What is and is not verified at each point is recorded in
 [CLAIMS.md](CLAIMS.md).
 
+## v6.1 — 2026-12-29 — Three more worked examples
+
+The search, the corpus and the checks are unchanged.
+
+- **Three more examples that open in a browser.** `example/` now holds four pages:
+  limitation of liability (as before), indemnification in a software license,
+  termination of a services agreement, and data protection in a services agreement.
+  Each page links to the others. Each has its own folder in `demo/` with the clause,
+  the model's reply and the finished report.
+- The three new runs were made on 2026-12-29 with Claude Fable 5.2 through the paste-in
+  route. Each folder's README says how, including what the model did not read in full.
+- `scripts/build_example_page.py` builds every page; the automated check on GitHub
+  rebuilds all four reports and all four pages and compares them with the saved ones.
+
+Not done: no lawyer has reviewed any of the four analyses.
+
 ## v6 — 2026-12-27 — Search point by point, and an example anyone can open
 
 The corpus is unchanged. This version changes how candidates are found.
