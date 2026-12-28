@@ -1,0 +1,9 @@
+SOFTWARE LICENSE AGREEMENT (INDICATIVE EXCERPT)
+
+10. INDEMNIFICATION
+
+10.1 Indemnification by Licensee. Licensee shall indemnify, defend and hold harmless Licensor and its affiliates, officers, directors and employees from and against any and all claims, losses, damages, liabilities, costs and expenses (including attorneys' fees) arising out of or relating to Licensee's use of the Software.
+
+10.2 Infringement Claims. Licensor shall have no obligation to indemnify or defend Licensee against any claim that the Software infringes or misappropriates any patent, copyright, trade secret or other intellectual property right of a third party. If any such claim is made, Licensor may, at its option and as Licensee's sole and exclusive remedy, terminate this Agreement on written notice.
+
+10.3 Conduct of Claims. Licensor shall have sole control of the defense and settlement of any claim relating to the Software, and may settle any such claim on such terms as it sees fit, which terms shall bind Licensee.

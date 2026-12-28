@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "input_sha256": "d584d09ca1a2285f158dde2e318da587d863fe5a93339cd454ed1d2e6453661e",
+  "confirmed_intake": {
+    "agreement_type": "services agreement",
+    "represented_party": "Customer",
+    "commercial_role": "customer",
+    "governing_law": "Delaware",
+    "category_id": "termination",
+    "preferred_outcome": "Customer may terminate for convenience on written notice; either party may terminate for the other's material breach not cured within thirty days; either party may terminate on the other's insolvency; Supplier provides transition assistance after termination; prepaid fees for the period after termination are refunded",
+    "acceptable_fallback": "termination for convenience only after an initial period, with fees payable through the notice period; transition assistance charged at Supplier's then-current rates",
+    "precedent_policy": "executed_and_standard_terms"
+  },
+  "assumptions": [
+    "Customer pays some Fees in advance, so that a refund of prepaid Fees has something to bite on.",
+    "The Agreement defines \"Fees\", \"Services\" and \"Statement of Work\".",
+    "Customer wants the Services to continue during the transition period and is willing to pay the Fees for them."
+  ],
+  "unresolved_issues": [
+    "Supplier's right to terminate for convenience: the instructions say nothing about it. The revision keeps it and gives Customer the same right. A supplier that can leave on thirty days' notice may be a larger risk to Customer than any other term in the clause; the client should confirm whether it wants that right removed, lengthened or tied to transition assistance.",
+    "Refund on every termination: no passage selected refunds prepaid fees on a termination for convenience. The second precedent, and one other passage shown (a subscription agreement with no governing law recorded), give the refund where the customer terminates for cause.",
+    "Fallback, initial period: no passage selected limits termination for convenience to the time after an initial period. One other passage shown (recorded as New York law) lets either party terminate for any reason only after the first anniversary and only when no order form is in effect.",
+    "Fallback, then-current rates: no passage shown charges transition assistance at the supplier's then-current rates. The third precedent uses \"further reasonable cost\".",
+    "Insolvency: whether a right to terminate on the other party's bankruptcy can be exercised is a question of bankruptcy law that has not been considered here.",
+    "Two precedents are recorded as governed by Delaware law and one by New York law. All three are recorded as appearing executed; none has been checked against its signature page.",
+    "Figures in square brackets (notice period, dismissal period, refund period, transition period) are placeholders for the lawyer to settle."
+  ],
+  "model_output_status": "provisional_unvalidated"
+}

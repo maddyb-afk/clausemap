@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "span_id": "span-94ec6099bb3914f12424",
+      "document_id": "cm-f3623a35b10cc96b",
+      "title": "SOFTWARE AS A SERVICE (SAAS) AGREEMENT, DATED NOVEMBER 13, 2024, BY AND BETWEEN",
+      "display_title": "Brag House Holdings, Inc. — Software As A Service (Saas) Agreement, Dated November 13, 2024, By And Between",
+      "section_ref": "12. Term and Termination.",
+      "quote_section_ref": "12. Term and Termination.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1903595/000121390025003044/ea020493007ex10-14_brag.htm",
+      "source_file_hash_sha256": "474aa7adb99baf90b5e73bf996c71bcd98181a3a02801d628b8d7f51743af187",
+      "canonical_text_hash_sha256": "f582ef2656a6ce9fef81a0ddd4a952c57f1f14d2202d1d4007d578035a2622b3",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 41315,
+      "source_end_offset": 41709,
+      "exact_quote": "In addition to any other rights of termination granted to Customer under\nthis Agreement, Customer may terminate this Agreement:\n\ni. | in whole or in part, upon providing sixty (60) days’ prior written notice to EVEMeta. In such event,\nEVEMeta shall provide reasonable assistance to transition all Customer Data and ensure an orderly wind-down of services without additional\ncost to Customer; or"
+    },
+    {
+      "span_id": "span-089d0f4a29a7055f90f2",
+      "document_id": "cm-a265bf98180e1e26",
+      "title": "SAVVIS MASTER SERVICES AGREEMENT",
+      "display_title": "ELLIE MAE INC — Savvis Master Services Agreement",
+      "section_ref": "offset:12010",
+      "quote_section_ref": "",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1122388/000119312510102300/dex1012.htm",
+      "source_file_hash_sha256": "4109f2c468b927b4a5f777164f5123049cb74b8c00fbd6f53ff727de1957dfab",
+      "canonical_text_hash_sha256": "42b1b82a0f7e09f7e3687de07b77a453037970909adb6da406b7c3174e6aadae",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 12039,
+      "source_end_offset": 12722,
+      "exact_quote": "Customer may terminate this Agreement\nupon thirty (30) days notice in the event of a material breach of this Agreement by SAVVIS, if such breach is not cured within that period, and Customer will receive as a refund any prorated prepaid fees for Services not rendered by SAVVIS as a\nresult of termination. Customer may terminate this Agreement without early termination charges upon notice if SAVVIS becomes or is declared insolvent or bankrupt or is subject to any voluntary or involuntary petition related to its liquidation,\ninsolvency or for the appointment of a receiver or similar officer for it; provided that, if such petition is involuntary it is not withdrawn or dismissed."
+    },
+    {
+      "span_id": "span-8e0376bd60c190c96c8f",
+      "document_id": "cm-3371e702ecb4c6c4",
+      "title": "Master Services Agreement",
+      "display_title": "Pelthos Therapeutics Inc. — Master Services Agreement",
+      "section_ref": "12.5 Effect of Termination .",
+      "quote_section_ref": "12.5 Effect of Termination .",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1919246/000175392625001500/g084946_ex10-23.htm",
+      "source_file_hash_sha256": "032c648de2043dabd9ac5e543cc52560edc687628e7a2323bf24f22c4ea199bc",
+      "canonical_text_hash_sha256": "a92d09fcb7584f01aa52b5634d42a087394a4f4a7b1f7d69cc8c9b9bb59f4774",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 56151,
+      "source_end_offset": 56447,
+      "exact_quote": "d. | Supplier\nshall provide all reasonable assistance for further reasonable cost to the Applicable\nLigand Parties to facilitate the orderly transfer of the provision of Services to the\nApplicable Ligand Parties or to enable a Third Party to commence the provision of all\nor part of the Services."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "span_id": "span-e7859464e3b990eee24e",
+      "document_id": "cm-8018772fd92f71f6",
+      "title": "Master Services Agreement",
+      "display_title": "iShares Bitcoin Premium Income ETF — Master Services Agreement",
+      "section_ref": "13.2 | Data Safeguards and Security.",
+      "quote_section_ref": "13.2 | Data Safeguards and Security.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2089969/000143774926027004/ex_992013.htm",
+      "source_file_hash_sha256": "10950caf21af3b88b4e9c7b45b0e6fecae9eb16b8cbca1bfb2ac8ebdc6b330ac",
+      "canonical_text_hash_sha256": "479ada80a2fcf3c922972e40921d61774c3a22a690efc16e8500fbe82b40ad2d",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 131743,
+      "source_end_offset": 132943,
+      "exact_quote": "Provider shall reimburse BFA for all Notification Related Costs incurred by BFA arising out of or in connection with any such Data Security Breach resulting in a requirement for legally required notifications (as determined in accordance with the previous sentence). “ Notification Related Costs ” shall include, but are not limited to, BFA’s internal and external costs associated with addressing and responding to the Data Security Breach, including: (A) preparation and mailing or other transmission of legally required notifications; (B) preparation and mailing or other transmission of such other communications to customers, agents or others as BFA deems reasonably appropriate; (C) establishment of a call center or other communications procedures in response to such Data Security Breach ( e.g. , customer service FAQs, talking points and training); (D) public relations and other similar crisis management services; (E) legal and accounting fees and expenses associated with BFA’s investigation of and response to such event; and (F) costs for commercially reasonable credit reporting services that are associated with legally required notifications or are advisable under the circumstances."
+    },
+    {
+      "span_id": "span-be4a39f5a89c85c4b62a",
+      "document_id": "cm-5d0c5937bc7a9cae",
+      "title": "Master Services Agreement",
+      "display_title": "SOAR AI, Inc. — Master Services Agreement",
+      "section_ref": "5. | Data",
+      "quote_section_ref": "5. | Data Obligations and Security",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1853070/000149315226053621/ex10-7.htm",
+      "source_file_hash_sha256": "083ad8717fe1bfe924c3e61823a3d9cac01061f32064ed740d43d5dc8b72b2ee",
+      "canonical_text_hash_sha256": "582cdd2782e72da51f2df9c3005de0df9d3875a1434af405d6975699392586c5",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 23033,
+      "source_end_offset": 23588,
+      "exact_quote": "Service Provider will only process Personal Data within\nthe [***] Data: (i) for the sole and specific purpose of providing the Services, or otherwise as instructed by [***] in writing; (ii) as\nexpressly permitted by this Agreement; or (iii) as required by law or regulation. Service Provider is prohibited from “selling”\n(as defined by the CCPA) or sharing Personal Data for any purpose, using or disclosing the Personal Data outside the direct business\nrelationship with [***], or combining Personal Data received from [***] with data from other sources."
+    },
+    {
+      "span_id": "span-649421b30ef2599d8974",
+      "document_id": "cm-10c9b97cb8f3b199",
+      "title": "TOKEN FACTORY MASTER SERVICES AGREEMENT, A SUPPLEMENTAL AGREEMENT NO. 1 AND A SE",
+      "display_title": "Quanome Technologies, Inc. — Token Factory Master Services Agreement, A Supplemental Agreement No. 1 And A Se",
+      "section_ref": "offset:69918",
+      "quote_section_ref": "",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1996192/000121390026120630/ea031102801ex10-4.htm",
+      "source_file_hash_sha256": "63bd3824cf1c7453a1f44b449e92c749c43dfe8b140db65d269cfb49cf9aa5ae",
+      "canonical_text_hash_sha256": "e178f2418c759b6d74bca74eec281fadd37e0355c491d197d6a7bdc192f44499",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 71069,
+      "source_end_offset": 72123,
+      "exact_quote": "Once every twelve (12) months, on not less than thirty (30) days' prior written notice, Party A may audit Party B's controls relevant to this Agreement (including metering controls) at Party A's cost, by its own personnel or by an independent auditor acceptable to both Parties. Audits are limited so as not to access other tenants' data; on-site audits of third- party facilities are subject to the access rules of the facility operator, and Party B shall use reasonable efforts to facilitate them. Where a material non-conformity is identified, Party B shall submit a remediation plan within thirty (30) days and remediate accordingly; the cost of any re-audit arising from a material non-conformity is borne by Party B. 12.4 Security incidents. Party B shall notify Party A in writing within seventy-two (72) hours of confirming a security incident affecting Customer Content, Customer Weights or Party A's serving capacity, describing what is known, the scope of impact and the measures taken, and shall provide updates as the investigation proceeds."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "input": {
+    "filename": "sample-agreement.txt",
+    "input_format": "txt",
+    "input_sha256": "b0434a881b5cea012f10c5b23b40700e93cfaed952ffeaf389072092c24a8212",
+    "extraction_pipeline_version": "clausemap-canonical-v1",
+    "warnings": [],
+    "persistence": "in_memory_not_added_to_public_corpus"
+  },
+  "intake": {
+    "agreement_type": "software license agreement",
+    "represented_party": "Licensee",
+    "commercial_role": "licensee",
+    "governing_law": "California",
+    "category_id": "indemnification",
+    "preferred_outcome": "Licensor indemnifies and defends Licensee against third-party claims that the Software infringes intellectual property rights; if use is enjoined, Licensor must procure the right to continue, replace or modify the Software, or refund the fees; no settlement that binds Licensee without its consent; Licensee gives prompt notice of claims and may take part in the defense with its own counsel; Licensee's own indemnity limited to claims caused by its breach of the license",
+    "acceptable_fallback": "a Licensor infringement indemnity limited to patents, copyrights and trade secrets, with the usual exclusions for Licensee's modifications and combinations with other products, alongside a Licensee indemnity limited to use outside the scope of the license",
+    "precedent_policy": "executed_and_standard_terms"
+  },
+  "confirmation_required": [],
+  "selected_clause_candidates": [
+    {
+      "input_span_id": "input-span-0001",
+      "start_offset": 49,
+      "end_offset": 1006,
+      "section_ref": "10. INDEMNIFICATION",
+      "text": "10. INDEMNIFICATION\n\n10.1 Indemnification by Licensee. Licensee shall indemnify, defend and hold harmless Licensor and its affiliates, officers, directors and employees from and against any and all claims, losses, damages, liabilities, costs and expenses (including attorneys' fees) arising out of or relating to Licensee's use of the Software.\n\n10.2 Infringement Claims. Licensor shall have no obligation to indemnify or defend Licensee against any claim that the Software infringes or misappropriates any patent, copyright, trade secret or other intellectual property right of a third party. If any such claim is made, Licensor may, at its option and as Licensee's sole and exclusive remedy, terminate this Agreement on written notice.\n\n10.3 Conduct of Claims. Licensor shall have sole control of the defense and settlement of any claim relating to the Software, and may settle any such claim on such terms as it sees fit, which terms shall bind Licensee.",
+      "classification_status": "machine_candidate_unvalidated"
+    }
+  ],
+  "review_flags": []
+}

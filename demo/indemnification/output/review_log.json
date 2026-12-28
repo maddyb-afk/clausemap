@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "input_sha256": "b0434a881b5cea012f10c5b23b40700e93cfaed952ffeaf389072092c24a8212",
+  "confirmed_intake": {
+    "agreement_type": "software license agreement",
+    "represented_party": "Licensee",
+    "commercial_role": "licensee",
+    "governing_law": "California",
+    "category_id": "indemnification",
+    "preferred_outcome": "Licensor indemnifies and defends Licensee against third-party claims that the Software infringes intellectual property rights; if use is enjoined, Licensor must procure the right to continue, replace or modify the Software, or refund the fees; no settlement that binds Licensee without its consent; Licensee gives prompt notice of claims and may take part in the defense with its own counsel; Licensee's own indemnity limited to claims caused by its breach of the license",
+    "acceptable_fallback": "a Licensor infringement indemnity limited to patents, copyrights and trade secrets, with the usual exclusions for Licensee's modifications and combinations with other products, alongside a Licensee indemnity limited to use outside the scope of the license",
+    "precedent_policy": "executed_and_standard_terms"
+  },
+  "assumptions": [
+    "Licensee pays fees to Licensor under the Agreement, so that a refund is a meaningful remedy.",
+    "The Agreement defines \"Software\" and contains a license grant with restrictions that Licensee could breach.",
+    "The client is content for the conduct-of-claims rules in 10.3 to apply to both parties."
+  ],
+  "unresolved_issues": [
+    "Use enjoined: no passage selected uses an injunction as the trigger. The first precedent's duty arises when the asset is held to infringe, the second's on a claim. One other passage shown (Coro Global, recorded as Texas law) is triggered when use is, or in the licensor's opinion is likely to be, enjoined, but leaves the choice of remedy to the licensor. The revision uses both a claim and an injunction as triggers.",
+    "Licensee's own indemnity: the passage selected for this point is a closed list that is wider than breach of the licence. I did not select any passage that limits a licensee's indemnity to breach alone.",
+    "Only the third precedent is recorded as governed by California law. Whether California law affects how an indemnity or a duty to defend is read has not been considered here and should be checked.",
+    "All three precedents are recorded as appearing executed; none has been checked against its signature page. Governing law is not recorded for the second precedent, and its machine-assigned type conflicts with its title.",
+    "The limitation of liability clause of this Agreement was not supplied. Whether each indemnity sits inside or outside any cap is not addressed by the revision.",
+    "The cross-reference in 10.1 and the refund measure in 10.2 are in square brackets for the lawyer to complete."
+  ],
+  "model_output_status": "provisional_unvalidated"
+}

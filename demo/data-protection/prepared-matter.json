@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "input": {
+    "filename": "sample-agreement.txt",
+    "input_format": "txt",
+    "input_sha256": "3fb05980eb9771a22185a6a5bae6fc11152e19b1c11ac0ddcbfb0838f4d97e0f",
+    "extraction_pipeline_version": "clausemap-canonical-v1",
+    "warnings": [],
+    "persistence": "in_memory_not_added_to_public_corpus"
+  },
+  "intake": {
+    "agreement_type": "services agreement",
+    "represented_party": "Customer",
+    "commercial_role": "customer",
+    "governing_law": "New York",
+    "category_id": "data_privacy",
+    "preferred_outcome": "Supplier notifies Customer promptly, within a fixed number of hours, of any security breach affecting Customer Data; Supplier pays the costs of notifying individuals, credit monitoring and remediation; Supplier maintains a written information security program; Customer may audit Supplier's security; Supplier uses Customer Data only to provide the Services and returns or deletes it at the end of the agreement",
+    "acceptable_fallback": "notice without undue delay; Supplier bears breach costs only where the breach results from its failure to comply with the agreement; audit satisfied by an annual independent security report",
+    "precedent_policy": "executed_and_standard_terms"
+  },
+  "confirmation_required": [],
+  "selected_clause_candidates": [
+    {
+      "input_span_id": "input-span-selection",
+      "start_offset": 48,
+      "end_offset": 855,
+      "section_ref": "10. DATA PROTECTION",
+      "text": "10. DATA PROTECTION\n\n10.1 Compliance. Supplier shall comply with the privacy laws that apply to it as a provider of the Services.\n\n10.2 Use of Customer Data. Supplier may use Customer Data, including any personal information contained in it, to provide the Services and for its other business purposes, including developing and improving its products and services.\n\n10.3 Security Incidents. Supplier shall notify Customer of a security breach affecting Customer Data where and when notification is required by applicable law. Customer shall be responsible for all notifications to individuals and regulators and for all costs arising from a security breach.\n\n10.4 Retention. Supplier may retain Customer Data after termination or expiry of this Agreement in accordance with its standard retention practices.",
+      "classification_status": "machine_candidate_unvalidated"
+    }
+  ],
+  "review_flags": []
+}

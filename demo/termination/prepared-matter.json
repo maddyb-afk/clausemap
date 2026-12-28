@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "input": {
+    "filename": "sample-agreement.txt",
+    "input_format": "txt",
+    "input_sha256": "d584d09ca1a2285f158dde2e318da587d863fe5a93339cd454ed1d2e6453661e",
+    "extraction_pipeline_version": "clausemap-canonical-v1",
+    "warnings": [],
+    "persistence": "in_memory_not_added_to_public_corpus"
+  },
+  "intake": {
+    "agreement_type": "services agreement",
+    "represented_party": "Customer",
+    "commercial_role": "customer",
+    "governing_law": "Delaware",
+    "category_id": "termination",
+    "preferred_outcome": "Customer may terminate for convenience on written notice; either party may terminate for the other's material breach not cured within thirty days; either party may terminate on the other's insolvency; Supplier provides transition assistance after termination; prepaid fees for the period after termination are refunded",
+    "acceptable_fallback": "termination for convenience only after an initial period, with fees payable through the notice period; transition assistance charged at Supplier's then-current rates",
+    "precedent_policy": "executed_and_standard_terms"
+  },
+  "confirmation_required": [],
+  "selected_clause_candidates": [
+    {
+      "input_span_id": "input-span-selection",
+      "start_offset": 48,
+      "end_offset": 899,
+      "section_ref": "14. TERM AND TERMINATION",
+      "text": "14. TERM AND TERMINATION\n\n14.1 Termination by Supplier. Supplier may terminate this Agreement or any Statement of Work at any time, for any reason or no reason, on thirty (30) days' written notice to Customer.\n\n14.2 Termination by Customer. Customer may terminate this Agreement only if Supplier commits a material breach of this Agreement and fails to remedy that breach within ninety (90) days after receiving written notice from Customer describing the breach in reasonable detail.\n\n14.3 Effect of Termination. On any termination of this Agreement, all Fees for the remainder of the then-current term shall become immediately due and payable. Fees paid are non-refundable in all circumstances.\n\n14.4 No Further Obligations. Supplier shall have no obligation to provide any Services or assistance to Customer after the effective date of termination.",
+      "classification_status": "machine_candidate_unvalidated"
+    }
+  ],
+  "review_flags": []
+}

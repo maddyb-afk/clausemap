@@ -1,0 +1,18 @@
+--- current-clause
++++ proposed-clause
+@@ -1,9 +1,11 @@
+ 10. DATA PROTECTION
+ 
+-10.1 Compliance. Supplier shall comply with the privacy laws that apply to it as a provider of the Services.
++10.1 Compliance and Security. Supplier shall comply with the privacy laws that apply to its handling of Customer Data, and shall maintain a written information security program with administrative, technical and physical safeguards designed to protect Customer Data against unauthorized access, use, disclosure or loss.
+ 
+-10.2 Use of Customer Data. Supplier may use Customer Data, including any personal information contained in it, to provide the Services and for its other business purposes, including developing and improving its products and services.
++10.2 Use of Customer Data. Supplier shall use Customer Data, including any personal information contained in it, only to provide the Services and as Customer instructs in writing, and shall not sell it or use it for any other purpose, including developing and improving its products and services.
+ 
+-10.3 Security Incidents. Supplier shall notify Customer of a security breach affecting Customer Data where and when notification is required by applicable law. Customer shall be responsible for all notifications to individuals and regulators and for all costs arising from a security breach.
++10.3 Security Incidents. Supplier shall notify Customer in writing promptly, and in any event within [seventy-two (72)] hours, after becoming aware of a security breach affecting Customer Data, describing what is known, the data affected and the measures taken. Customer shall decide whether and how individuals and regulators are notified. Supplier shall reimburse Customer for the reasonable costs arising from a security breach, including the costs of notifying individuals and regulators, a call center, credit monitoring for affected individuals and remediation.
+ 
+-10.4 Retention. Supplier may retain Customer Data after termination or expiry of this Agreement in accordance with its standard retention practices.
++10.4 Return and Deletion. On termination or expiry of this Agreement, Supplier shall, at Customer's election, return or delete all Customer Data within [thirty (30)] days and confirm in writing that it has done so, except to the extent applicable law requires Supplier to retain it.
++
++10.5 Audit. Once every twelve (12) months, and after any security breach affecting Customer Data, Customer may audit Supplier's security controls relevant to Customer Data, on not less than [thirty (30)] days' written notice, by its own personnel or by an independent auditor. Supplier shall remedy any material non-conformity the audit identifies within [thirty (30)] days.

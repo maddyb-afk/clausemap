@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "sources": [
+    {
+      "span_id": "span-c96b373275f4208755d7",
+      "document_id": "cm-ef541bcaa37d3bd9",
+      "title": "Technology License Agreement",
+      "display_title": "GLOBETRAC INC — Technology License Agreement",
+      "section_ref": "ARTICLE 15",
+      "quote_section_ref": "ARTICLE 15",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1143238/000143774912002432/ex10-10.htm",
+      "source_file_hash_sha256": "b7904786e6f9b1b3bcccc78ff369af62c4d10f38e19f4daa05a0e46cd346f049",
+      "canonical_text_hash_sha256": "61bc4275d6cb174c9b476aad1c93d6693dc0baa1a0debe6d5f6d272f65835758",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 28688,
+      "source_end_offset": 30087,
+      "exact_quote": "If any such claim or proceeding arises, the Licensee Persons seeking indemnification hereunder will give timely notice of the claim to the Licensor after they receive actual notice of the existence of the claim. The Licensor will have the option, at its expense, to employ counsel reasonably acceptable to the Licensee Persons to defend against such claim and to compromise, settle or otherwise dispose of the claim; provided, however, that no compromise or settlement of any claim admitting liability of or imposing any obligations upon the Licensee Persons may be affected without the prior written consent of such the Licensee Persons. In addition, and at its option and expense, the Licensor may, at any time after any such claim has been asserted, and will, in the event any Licensed Asset is held to constitute an infringement, either procure for the Licensee Persons the right to continue using that Licensed Asset, or replace or modify Licensed Asset so that it becomes non-infringing, provided that such replacement or modified Licensed Asset has the same functional characteristics as the infringing the Licensed Asset, or, if the prior two remedies are commercially impractical, refund to the Licensee all fees, costs, and charges paid by the Licensee to the Licensor for that Licensed Asset and any other Licensed Asset reasonably rendered ineffective as the result of said infringement."
+    },
+    {
+      "span_id": "span-388e2d0085199a34a7e3",
+      "document_id": "cm-30b9e82c9837c677",
+      "title": "SOFTWARE LICENSE AGREEMENT WITH LEFORA",
+      "display_title": "CrowdGather, Inc. — Software License Agreement With Lefora",
+      "section_ref": "6. INDEMNITIES",
+      "quote_section_ref": "6. INDEMNITIES",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1328670/000146929910000218/crwgex102.htm",
+      "source_file_hash_sha256": "6e1ff37bcd638328be2483a1ebc5f71f51f72da23dc9398b669654012fedf396",
+      "canonical_text_hash_sha256": "a1e248b8dfe1a729083ad2d0dc26a51f5c807897649b54be3a1c9ae413855318",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 10004,
+      "source_end_offset": 11699,
+      "exact_quote": "Licensor will indemnify, defend, and hold harmless Licensee, and their respective officers, employees, and agents from and against all Liabilities, arising out of claims that the Software infringes upon or violates any patent, copyright, trade secret, trademark, service mark, or other intellectual property right (collectively \"Intellectual Property Rights\") of any third party. Licensee will give Licensor reasonable notice upon learning of any such claims and will reasonably assist Licensor in the defense and settlement of such claims, provided that Licensor reimburses Licensee for any costs, expenses, and other fees reasonably incurred by Licensee in providing such assistance. Licensor shall have sole control of the defense and settlement of such claims; provided that Licensor shall only settle any claims or actions in which Licensee is named as a party with Licensee's reasonable consent. Licensee shall, at its option, have the right to participate in the defense of such claims with counsel of its choosing at its own expense. If the Software is or will become the subject of a claim of infringement or violation of the Intellectual Property Rights of a third party, in addition to Licensor’s indemnity obligations hereunder, Licensor shall, at its sole expense: (i) procure for Licensee the right to continue using the Software; or (ii) replace or modify the Software so that no infringement or other violation of Intellectual Property Rights occurs, provided that Licensee reasonably determines that the replaced or modified Software will operate in all material respects in conformity with its Specifications and the use and performance of the Software is not impaired thereby."
+    },
+    {
+      "span_id": "span-cfc4e1f681415a7ede06",
+      "document_id": "cm-d6f465a454222ee9",
+      "title": "Software License Agreement",
+      "display_title": "PARETEUM Corp — Software License Agreement",
+      "section_ref": "9. | Indemnification.",
+      "quote_section_ref": "9. | Indemnification.",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1084384/000114420418044040/tv500778_ex10-1.htm",
+      "source_file_hash_sha256": "ec354e3cd93fa06f9595d44a2b1d9699a489951e926ea3206d6adc27dae00091",
+      "canonical_text_hash_sha256": "d464e0358057578d3922063216e59c27f30dac23700b5001e2a56c65b3441267",
+      "extraction_pipeline_version": "clausemap-canonical-v1",
+      "source_start_offset": 20100,
+      "source_end_offset": 21234,
+      "exact_quote": "Subject to the limitations in Section 10 below, Licensee shall indemnify, hold harmless, and, at Licensor's\noption, defend Licensor from and against any Losses resulting from any Third-Party Claim based on Licensee's: (i) negligence or\nwillful misconduct; (ii) use of the Software or Documentation in a manner not authorized or contemplated by this Agreement; (iii)\nuse of the Software in combination with data, software, hardware, equipment or technology not provided by Licensor or authorized\nby Licensor in writing; (iv) modifications to the Software not made by Licensor; or (v) use of any version other than the most\ncurrent version of the Software or Documentation delivered to Licensee, provided that Licensee may not settle any Third-Party Claim\nagainst Licensor unless such settlement completely and forever releases Licensor from all liability with respect to such Third-Party\nClaim or unless Licensor consents to such settlement, and further provided that Licensor will have the right, at its option, to\ndefend itself against any such Third-Party Claim or to participate in the defense thereof by counsel of its own choice."
+    }
+  ]
+}

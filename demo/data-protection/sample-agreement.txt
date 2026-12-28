@@ -1,0 +1,11 @@
+MASTER SERVICES AGREEMENT (INDICATIVE EXCERPT)
+
+10. DATA PROTECTION
+
+10.1 Compliance. Supplier shall comply with the privacy laws that apply to it as a provider of the Services.
+
+10.2 Use of Customer Data. Supplier may use Customer Data, including any personal information contained in it, to provide the Services and for its other business purposes, including developing and improving its products and services.
+
+10.3 Security Incidents. Supplier shall notify Customer of a security breach affecting Customer Data where and when notification is required by applicable law. Customer shall be responsible for all notifications to individuals and regulators and for all costs arising from a security breach.
+
+10.4 Retention. Supplier may retain Customer Data after termination or expiry of this Agreement in accordance with its standard retention practices.

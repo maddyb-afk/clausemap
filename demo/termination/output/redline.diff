@@ -1,0 +1,16 @@
+--- current-clause
++++ proposed-clause
+@@ -1,9 +1,9 @@
+ 14. TERM AND TERMINATION
+ 
+-14.1 Termination by Supplier. Supplier may terminate this Agreement or any Statement of Work at any time, for any reason or no reason, on thirty (30) days' written notice to Customer.
++14.1 Termination for Convenience. Either party may terminate this Agreement or any Statement of Work at any time, for any reason or no reason, on [thirty (30)] days' written notice to the other party.
+ 
+-14.2 Termination by Customer. Customer may terminate this Agreement only if Supplier commits a material breach of this Agreement and fails to remedy that breach within ninety (90) days after receiving written notice from Customer describing the breach in reasonable detail.
++14.2 Termination for Cause. Either party may terminate this Agreement if the other party commits a material breach of this Agreement and fails to remedy that breach within thirty (30) days after receiving written notice from the terminating party describing the breach in reasonable detail. Either party may terminate this Agreement immediately on written notice if the other party becomes insolvent, makes an assignment for the benefit of its creditors, has a receiver or trustee appointed over its assets, or becomes the subject of bankruptcy or insolvency proceedings that are not dismissed within [sixty (60)] days.
+ 
+-14.3 Effect of Termination. On any termination of this Agreement, all Fees for the remainder of the then-current term shall become immediately due and payable. Fees paid are non-refundable in all circumstances.
++14.3 Effect of Termination. On any termination of this Agreement, Customer shall pay the Fees for Services performed up to the effective date of termination, and Supplier shall refund to Customer within [thirty (30)] days all Fees paid in advance for any period after that date.
+ 
+-14.4 No Further Obligations. Supplier shall have no obligation to provide any Services or assistance to Customer after the effective date of termination.
++14.4 Transition Assistance. For up to [ninety (90)] days after the effective date of termination, Supplier shall, at Customer's written request, continue to provide the Services at the Fees then in effect and give reasonable assistance to transfer the Services and Customer's data to Customer or a replacement provider, at no additional charge.
