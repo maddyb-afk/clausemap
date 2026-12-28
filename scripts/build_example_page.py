@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build `example/index.html`: the worked example as one page anyone can open.
+"""Build the pages in `example/`: worked examples that anyone can open.
 
-The page is the real workbench with the limitation-of-liability demo saved inside it.
-It needs no server, no installation and no model, and it sends nothing anywhere. The
-search and the quotation checks are run here, against the local index, so the page
-always matches the current code and corpus. Run `clausemap build` first.
+Each page is the real workbench with one finished demo saved inside it. It needs no
+server, no installation and no model, and it sends nothing anywhere. The search and the
+quotation checks are run here, against the local index, so the pages always match the
+current code and corpus. Run `clausemap build` first.
 """
 
 import argparse
@@ -22,25 +22,52 @@ from clausemap.server import Workbench  # noqa: E402
 
 
 REPOSITORY = "https://github.com/maddyb-afk/clausemap"
-DEMO = "demo/limitation-of-liability"
 MATTER_ID = "saved-example"
-MODEL = {"backend": "pasted reply", "model": "Claude Opus 5.6"}
+# One page per demo folder. The first is the page the README links to.
+EXAMPLES = [
+    {
+        "slug": "limitation-of-liability", "page": "index.html", "label": "Limitation of liability",
+        "model": "Claude Opus 5.6", "run_date": "27 December 2026",
+        "intro": "A customer has been sent a one-sided limitation of liability clause.",
+    },
+    {
+        "slug": "indemnification", "page": "indemnification.html", "label": "Indemnification",
+        "model": "Claude Fable 5.2", "run_date": "29 December 2026",
+        "intro": "A software licensee has been sent a one-sided indemnification clause.",
+    },
+    {
+        "slug": "termination", "page": "termination.html", "label": "Termination",
+        "model": "Claude Fable 5.2", "run_date": "29 December 2026",
+        "intro": "A customer has been sent a one-sided termination clause in a services agreement.",
+    },
+    {
+        "slug": "data-protection", "page": "data-protection.html", "label": "Data protection",
+        "model": "Claude Fable 5.2", "run_date": "29 December 2026",
+        "intro": "A customer has been sent a one-sided data protection clause in a services agreement.",
+    },
+]
+INTRO = (
+    " ClauseMap looks through agreements that public companies filed with the US Securities and Exchange "
+    "Commission (SEC) for passages that support what the client wants, quotes them exactly, and redlines the clause."
+)
 ABOUT = (
-    "This is a saved example, not a live tool: a run of 27 December 2026, with Claude Opus 5.6 as the model. "
+    "This is a saved example, not a live tool: a run of {run_date}, with {model} as the model. "
     "The matter is indicative, written for this example, and is not a real client's; the agreements quoted are real filings with the US Securities and Exchange Commission. "
     "No lawyer has reviewed the analysis, and it is not legal advice."
 )
 
 
-def build(root, output_dir):
-    demo = root / DEMO
+def build(root, output_dir, example=EXAMPLES[0]):
+    folder = "demo/" + example["slug"]
+    demo = root / folder
     paths = project_paths(root)
     workbench = Workbench(root)
     prepared = json.loads((demo / "prepared-matter.json").read_text(encoding="utf-8"))
     reply = (demo / "model-reply.txt").read_text(encoding="utf-8")
+    model = {"backend": "pasted reply", "model": example["model"]}
     pool = retrieve(prepared, paths)
-    outcome = complete(prepared, pool, reply, paths, output_dir, model_meta=MODEL)
-    outcome["output_dir"] = DEMO + "/output"
+    outcome = complete(prepared, pool, reply, paths, output_dir, model_meta=model)
+    outcome["output_dir"] = folder + "/output"
 
     meta = workbench.meta()
     for name in ("runs_dir", "supported_uploads"):
@@ -48,6 +75,9 @@ def build(root, output_dir):
     for category in meta["categories"]:  # counts that depend on documents kept off the repository
         category.pop("candidate_spans")
         category.pop("candidate_documents")
+    # The matter the page fills in: this demo's clause and confirmed position.
+    text = (demo / "sample-agreement.txt").read_text(encoding="utf-8").strip()
+    meta["example"] = {"text": text, "category_id": prepared["intake"]["category_id"], "intake": prepared["intake"]}
     meta["backends"] = [{"id": "saved", "label": "Saved example", "available": True, "detail": ""}]
     meta["default_backend"] = "saved"
 
@@ -67,7 +97,9 @@ def build(root, output_dir):
         answers[candidate["span_id"]] = evidence_package(paths["database"], candidate["span_id"], 1)
 
     saved = {
-        "about": ABOUT, "repository": REPOSITORY, "files": f"{REPOSITORY}/tree/main/{DEMO}", "answers": answers,
+        "about": ABOUT.format(**example), "intro": example["intro"] + INTRO, "label": example["label"],
+        "others": [{"label": other["label"], "href": other["page"]} for other in EXAMPLES if other is not example],
+        "repository": REPOSITORY, "files": f"{REPOSITORY}/tree/main/{folder}", "answers": answers,
     }
     # "<" is escaped so that nothing in a filing can close the script element.
     payload = json.dumps(saved, ensure_ascii=False, sort_keys=True).replace("<", "\\u003c")
@@ -85,13 +117,15 @@ def build(root, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / "example/index.html")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "example", help="folder the pages are written to")
     parser.add_argument("--run-dir", type=Path, default=ROOT / "runs/example-page")
     args = parser.parse_args()
-    page = build(ROOT, args.run_dir)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(page, encoding="utf-8")
-    print(f"{args.output}: {len(page.encode('utf-8')):,} bytes")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    for example in EXAMPLES:
+        page = build(ROOT, args.run_dir / example["slug"], example)
+        output = args.output_dir / example["page"]
+        output.write_text(page, encoding="utf-8")
+        print(f"{output}: {len(page.encode('utf-8')):,} bytes")
 
 
 if __name__ == "__main__":

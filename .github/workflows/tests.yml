@@ -27,12 +27,14 @@ jobs:
           clausemap search --category limitation_of_liability \
             --query "consequential damages" --limit 3 > search.json
           python -c "import json; r = json.load(open('search.json'))['results']; assert r, 'no results'; print(len(r), 'results')"
-      - name: Reproduce the demo exactly
+      - name: Reproduce the demos exactly
         run: |
-          clausemap finalize --prepared demo/limitation-of-liability/prepared-matter.json \
-            --analysis demo/limitation-of-liability/model-analysis.json --output-dir /tmp/demo-output
-          diff -r /tmp/demo-output demo/limitation-of-liability/output
-      - name: Rebuild the example page exactly
+          for demo in limitation-of-liability indemnification termination data-protection; do
+            clausemap finalize --prepared demo/$demo/prepared-matter.json \
+              --analysis demo/$demo/model-analysis.json --output-dir /tmp/demo-output/$demo
+            diff -r /tmp/demo-output/$demo demo/$demo/output
+          done
+      - name: Rebuild the example pages exactly
         run: |
-          python scripts/build_example_page.py --output /tmp/example.html --run-dir /tmp/example-run
-          cmp /tmp/example.html example/index.html
+          python scripts/build_example_page.py --output-dir /tmp/example --run-dir /tmp/example-run
+          diff -r /tmp/example example
