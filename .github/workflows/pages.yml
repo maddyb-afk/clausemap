@@ -1,0 +1,36 @@
+name: pages
+
+# Publishes the saved example pages in example/ as a small website, so a visitor can
+# open them with one click. Only that folder is published. The pages are checked by the
+# "tests" workflow, which rebuilds them from the committed corpus and compares them.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "example/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: example
+      - id: deployment
+        uses: actions/deploy-pages@v5
