@@ -20,6 +20,11 @@ The search, the corpus and the checks are unchanged.
 
 Not done: no lawyer has reviewed any of the four analyses.
 
+- **Added after the tag, the same day:** the four example pages are now served at
+  <https://maddyb-afk.github.io/clausemap/> by GitHub Pages. A new workflow,
+  `.github/workflows/pages.yml`, publishes the `example/` folder and nothing else
+  whenever it changes on `main`.
+
 ## v6 — 2026-12-27 — Search point by point, and an example anyone can open
 
 The corpus is unchanged. This version changes how candidates are found.

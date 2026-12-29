@@ -16,14 +16,16 @@ with OpenAI Codex; later versions were built with Claude Code.
 
 ## New here?
 
-- **Two minutes, nothing to install.** Download
-  [`example/index.html`](example/index.html) and open it in a browser: it is the real
-  workbench with one finished example saved inside it. Or read the same
-  [finished report](demo/limitation-of-liability/output/recommendation.md) on a
-  one-sided limitation of liability clause, with the clause redlined. There are three
-  more in the same folder: [indemnification](example/indemnification.html),
-  [termination](example/termination.html) and
-  [data protection](example/data-protection.html).
+- **Two minutes, nothing to install.** Open the
+  [live example](https://maddyb-afk.github.io/clausemap/): it is the real workbench
+  with one finished example saved inside it, a one-sided limitation of liability
+  clause with the clause redlined. There are three more:
+  [indemnification](https://maddyb-afk.github.io/clausemap/indemnification.html),
+  [termination](https://maddyb-afk.github.io/clausemap/termination.html) and
+  [data protection](https://maddyb-afk.github.io/clausemap/data-protection.html).
+  The same pages are in [`example/`](example/) and work offline once downloaded. Or
+  read the first one as a
+  [finished report](demo/limitation-of-liability/output/recommendation.md).
 - **Ten minutes.** Follow [Quick start](#quick-start), run `clausemap serve`, choose
   **Load the worked example**, then **Find precedents**. The search runs on your own
   computer.
