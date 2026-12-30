@@ -138,6 +138,10 @@ mark.q { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) ins
 code { font: 12px var(--mono); color: var(--muted); }
 
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.examples { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.examples-label { font: 600 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.examples a.btn { text-decoration: none; color: var(--ink); }
+.examples span.btn { cursor: default; }
 .toolbar select { width: auto; }
 details.manual { margin-top: 12px; border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; }
 details.manual summary, details.more summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
@@ -399,7 +403,16 @@ function copyButton(getText, label) {
 }
 
 function notice(tone, ...content) { return h("div", { class: "notice " + tone, role: tone === "bad" ? "alert" : null }, content); }
-function setWork(...nodes) { const work = $("work"); work.replaceChildren(...nodes.flat().filter(Boolean)); }
+function setWork(...nodes) { const work = $("work"); work.replaceChildren(...[SAVED ? exampleChooser() : null, ...nodes.flat()].filter(Boolean)); }
+
+// On a saved page: one button per worked example, on every view, so the others are never out of sight.
+function exampleChooser() {
+  return h("nav", { class: "examples no-print", "aria-label": "Worked examples" },
+    h("span", { class: "examples-label" }, `${SAVED.examples.length} worked examples`),
+    SAVED.examples.map((example) => example.current
+      ? h("span", { class: "btn small primary", "aria-current": "page" }, example.label)
+      : h("a", { class: "btn small", href: example.href }, example.label)));
+}
 
 // ------------------------------------------------------------------ start-up
 async function init() {
@@ -441,15 +454,13 @@ function showSavedExample() {
   $("topMeta").replaceChildren(h("span", {}, `${plural(state.meta.corpus.documents, "public agreement")} · ${plural(state.meta.corpus.spans, "passage")}`),
     h("a", { class: "btn small", href: SAVED.repository, target: "_blank", rel: "noopener noreferrer" }, "Code and method on GitHub ↗"));
   setWork(h("div", { class: "card" },
-    h("h2", {}, "See ClauseMap work through one clause"),
+    h("h2", {}, `See ClauseMap work through a clause: ${SAVED.label.toLowerCase()}`),
     h("p", { class: "sub" }, SAVED.intro),
     h("div", { class: "steps" },
       h("div", { class: "step" }, h("b", {}, "1 · The matter"), h("span", {}, "The clause and the client’s instructions are filled in. Both are indicative.")),
       h("div", { class: "step" }, h("b", {}, "2 · The candidates"), h("span", {}, "The passages the search found, with a link to each SEC filing.")),
       h("div", { class: "step" }, h("b", {}, "3 · The redline"), h("span", {}, "The clause marked up for the client, with the precedents behind it and fallback wording."))),
     h("div", { class: "toolbar" }, h("button", { type: "button", class: "btn primary", onclick: () => findPrecedents() }, "Show the precedents it found")),
-    h("p", { class: "sub", style: "margin-top:12px" }, `This example: ${SAVED.label}. Others: `,
-      ...SAVED.others.flatMap((other, index) => [index ? " · " : "", h("a", { href: other.href }, other.label)])),
     h("div", { style: "margin-top:12px" }, notice("info", SAVED.about))));
 }
 

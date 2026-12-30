@@ -24,6 +24,9 @@ Not done: no lawyer has reviewed any of the four analyses.
   <https://maddyb-afk.github.io/clausemap/> by GitHub Pages. A new workflow,
   `.github/workflows/pages.yml`, publishes the `example/` folder and nothing else
   whenever it changes on `main`.
+- **Added the next day:** every example page now has a row of buttons at the top, one
+  per example, on every view. Before, the links to the other three were a line of
+  small print under the first button, below the first screen on a phone.
 
 ## v6 — 2026-12-27 — Search point by point, and an example anyone can open
 

@@ -61,6 +61,9 @@ class ExamplePageTests(unittest.TestCase):
             with self.subTest(slug):
                 self.assertEqual(sorted(other["href"] for other in saved["others"]),
                                  sorted(other["page"] for other in EXAMPLES if other is not example))
+                # The row of buttons at the top of every view lists all of them, this one marked.
+                self.assertEqual([(item["href"], item["current"]) for item in saved["examples"]],
+                                 [(other["page"], other is example) for other in EXAMPLES])
 
     def test_each_shows_its_committed_demo_and_nothing_private(self):
         for slug, (example, _, saved) in self.pages.items():

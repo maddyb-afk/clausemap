@@ -99,6 +99,7 @@ def build(root, output_dir, example=EXAMPLES[0]):
     saved = {
         "about": ABOUT.format(**example), "intro": example["intro"] + INTRO, "label": example["label"],
         "others": [{"label": other["label"], "href": other["page"]} for other in EXAMPLES if other is not example],
+        "examples": [{"label": other["label"], "href": other["page"], "current": other is example} for other in EXAMPLES],
         "repository": REPOSITORY, "files": f"{REPOSITORY}/tree/main/{folder}", "answers": answers,
     }
     # "<" is escaped so that nothing in a filing can close the script element.
